@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% set analytics = not meta.preview and active != 'missing' and canonical is defined and canonical.startswith('https://fontcommons.org/') %}
+{% if analytics %}
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src https://cloudflareinsights.com/cdn-cgi/rum https://cloudflareinsights.com/cdn-cgi/rum/; form-action 'none'">
+{% else %}
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'">
+{% endif %}
 <title>{{ title }}</title>
 {% if not meta.preview and active!='missing' and canonical is defined %}
 <link rel="canonical" href="{{canonical}}">
@@ -12,7 +18,7 @@
 {% endif %}
 <link rel="icon" href="{{ root }}assets/icon.svg">
 <link rel="stylesheet" href="{{ root }}assets/main.css">
-<script defer src="{{ root }}assets/app.js"></script>
+<script defer src="{{ root }}assets/app.js"{% if analytics %} data-analytics-token="bc87b4d79b2748368b4bb2bf83e53a62"{% endif %}></script>
 </head>
 <body data-expires="{{ meta.expires }}" data-preview="{{ meta.preview|int }}">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>

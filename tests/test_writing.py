@@ -19,6 +19,27 @@ from checks.writing import gaps, grade, registry
 
 
 class WritingTests(unittest.TestCase):
+    def test_analytics_is_limited_to_production_pages(self):
+        from jinja2 import Environment, FileSystemLoader, StrictUndefined
+        template = Environment(loader=FileSystemLoader(ROOT/"site"), undefined=StrictUndefined,
+                               autoescape=True).get_template("base.html")
+        for canonical, preview, active, enabled in [
+            ("https://fontcommons.org/", False, "index", True),
+            ("https://fontcommons.org/f-mv68490v/", False, "family", True),
+            ("https://fontcommons.org/", True, "index", False),
+            ("https://fontcommons.org/404.html", False, "missing", False),
+            (build.PROJECT_URL, False, "index", False),
+        ]:
+            with self.subTest(canonical=canonical, preview=preview, active=active):
+                html = template.render(root="", title="Test", repo="", fonts=[], resource=None,
+                                       canonical=canonical, active=active,
+                                       meta={"preview":preview, "expires":123})
+                self.assertEqual(html.count('data-analytics-token='), int(enabled))
+                self.assertEqual("https://static.cloudflareinsights.com/beacon.min.js" in html, enabled)
+                self.assertEqual("connect-src https://cloudflareinsights.com/cdn-cgi/rum" in html, enabled)
+                self.assertEqual("connect-src 'none'" in html, not enabled)
+                self.assertNotIn("unsafe-inline", html)
+
     def test_evidence(self):
         points = set(map(ord, "ѢѣІіѲѳ"))
         missing = gaps("ѢѣІіѲѳѴѵ", points)

@@ -1,4 +1,14 @@
 "use strict";
+// A verified build may also be opened from disk or served on localhost.
+const analyticsToken = document.currentScript?.dataset.analyticsToken;
+if (analyticsToken && location.origin === 'https://fontcommons.org') {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = JSON.stringify({token: analyticsToken});
+  document.body.append(beacon);
+}
+
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const saved = new Set();

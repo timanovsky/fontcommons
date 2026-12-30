@@ -5,7 +5,13 @@ the terms that accompany them and what a specific file can draw.
 
 Browse by script, language sample, category, publisher, license and intended use.
 Paste text to check the font's character map on your device. Save families in
-local browser storage. The directory uses no analytics, accounts, font hosting or runtime API.
+local browser storage. No account is required. The directory hosts no font files.
+
+Verified pages on `https://fontcommons.org` use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)
+for cookieless page views and performance. The public site token in
+`site/base.html` is read by `site/app.js` only on the production origin.
+Previews, local copies and 404s do not load the beacon. Requests for the
+static JSON and CSV files do not execute JavaScript and are not counted.
 [GitHub Pages logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
 ## See the private preview
