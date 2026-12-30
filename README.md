@@ -378,3 +378,5 @@ dedicated under [CC0-1.0](catalog/LICENSE). Third-party typefaces, notices,
 credits, names and other third-party material retain their existing terms.
 No font binaries are included. Usage summaries are editorial guidance.
 Check the actual source license for your use.
+
+<!-- Temporary documentation-only CI smoke test. -->
