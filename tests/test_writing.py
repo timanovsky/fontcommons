@@ -101,6 +101,16 @@ class WritingTests(unittest.TestCase):
                 build.main()
                 current = out/"v1/f-mv68490v.json"
                 frozen = out/"v1/f-mv68490v@1.json"
+                directory = json.loads((out/"v1/index.json").read_bytes())["families"]
+                self.assertEqual(len(directory), 1)
+                entry = directory[0]
+                self.assertEqual(entry["script_samples"],["Arab"])
+                self.assertEqual(entry["language_samples"],[])
+                self.assertEqual(out/"v1"/entry["metadata"],current)
+                guide = (out/"llms.txt").read_text()
+                self.assertIn(build.PROJECT_URL+"v1/index.json",guide)
+                self.assertIn("font_sha256/"+info["font_hash"]+"/entity.json",guide)
+                self.assertIn('rel="alternate" type="application/json" href="../v1/f-mv68490v.json"',page)
                 snapshot = frozen.read_bytes()
                 self.assertEqual(json.loads(current.read_bytes())["record"]["revision"],1)
                 self.assertNotIn("url", json.loads(snapshot)["file"])
@@ -119,6 +129,8 @@ class WritingTests(unittest.TestCase):
                 self.assertEqual(json.loads(current.read_bytes())["status"],"unavailable")
                 self.assertIsNone(json.loads((out/"v1/f-mv68490v/history.json").read_bytes())["current"])
                 self.assertFalse((out/"f-mv68490v/index.html").exists())
+                self.assertEqual(json.loads((out/"v1/index.json").read_bytes())["families"], [])
+                self.assertNotIn("f-mv68490v", (out/"llms.txt").read_text())
                 self.assertFalse(index.exists())
                 self.assertFalse((out/"v1"/sample["image"]).exists())
                 self.assertFalse((out/"scripts/arab/index.html").exists())

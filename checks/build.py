@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import argparse
 import csv
-import os
 import hashlib
+from html import escape
+import os
 import json
 import shutil
 import re
@@ -40,6 +41,11 @@ def report_email() -> str:
     if address and not re.fullmatch(r"[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}", address):
         raise ValueError("Invalid public reporting address")
     return address
+
+
+def markdown_text(value: str) -> str:
+    # Metadata belongs on a single line and cannot introduce new Markdown links.
+    return re.sub(r"([\\\[\]`*_~|()])", r"\\\1", escape(" ".join(value.split()), quote=False))
 
 
 def stamp(ts: int) -> str:
@@ -117,6 +123,7 @@ def main(preview: bool = False) -> None:
         shutil.copyfile(ROOT/"site"/name, out/"assets"/name)
     env = Environment(loader=FileSystemLoader(ROOT/"site"), autoescape=select_autoescape(),
                       undefined=StrictUndefined, trim_blocks=True,lstrip_blocks=True)
+    env.filters["markdown_text"] = markdown_text
     env.filters["stamp"] = stamp
     env.filters["bytesize"] = lambda n: f"{n/1048576:.1f} MB" if n>=1048576 else f"{n/1024:.0f} KB"
     env.filters["quote"] = lambda value: quote(value,safe="")
@@ -135,7 +142,19 @@ def main(preview: bool = False) -> None:
     def page(destination: str, template: str, title: str, **values: object) -> None:
         target = out/destination
         target.parent.mkdir(parents=True,exist_ok=True)
+        resource = None
+        if template in ("index", "licenses"):
+            resource = template
+        elif template in ("family", "revision"):
+            resource = destination.split("/")[0]
+        elif template == "directory":
+            resource = values["kind"]
+        elif template == "compare":
+            resource = destination.rsplit("/", 1)[0]
+        elif template == "lookup":
+            resource = destination.removeprefix("v1/").removesuffix("index.html")+"entity"
         text = env.get_template(template+".html").render(
+            resource=resource, canonical=base+destination.removesuffix("index.html"),
             root=urlsplit(base).path if template == "missing" else "../"*destination.count("/"), repo=repo, title=title, active=template,
             fonts=records, groups=groups, licenses=licenses, meta=snapshot, views=views,
             by_id=by_id, rules=rules, history=history, **values)
@@ -180,6 +199,10 @@ def main(preview: bool = False) -> None:
         for name, schema in contracts().items():
             export(prefix/"schemas"/(name+".json"), schema)
         docs = documents(records, rules, snapshot) | archive
+        guide = env.get_template("llms.txt").render(base=base, meta=snapshot,
+                                                    families=docs["index"]["families"], by_id=by_id)
+        (out/"llms.txt").write_text(guide.rstrip()+"\n")
+        (out/"robots.txt").write_text(f"Sitemap: {base}sitemap.txt\n")
         for name, data in docs.items():
             export(prefix/(name+".json"), data)
         for classification, public in [("catalog",True),("restricted",False)]:

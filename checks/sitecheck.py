@@ -1,5 +1,6 @@
 """Verify local navigation, download eligibility and static output boundaries."""
 import json
+import re
 from jsonschema import Draft202012Validator
 
 from checks.contracts import contracts, contract_name
@@ -100,6 +101,18 @@ def validate(folder: Path, revision_folder: Path = ROOT/"catalog/revisions") -> 
     if total > 500_000_000:
         raise ValueError("Site over budget")
     if not preview:
+        if (folder/"robots.txt").read_text() != f"Sitemap: {base}sitemap.txt\n":
+            raise ValueError("Wrong sitemap URL")
+        guide = (folder/"llms.txt").read_text()
+        directory = json.loads((folder/"v1/index.json").read_bytes())
+        for url in re.findall(r"\]\(([^)]+)\)", guide):
+            target = (folder/url.removeprefix(base)).resolve()
+            if not url.startswith(base) or not target.is_relative_to(folder) or not (
+                    target.is_file() or (target/"index.html").is_file()):
+                raise ValueError("Invalid guide link: "+url)
+        for entry in directory["families"]:
+            if f'[{entry["id"]}]({base}v1/{entry["metadata"]})' not in guide:
+                raise ValueError("Missing family in guide")
         history = histories(revision_folder)
         validate_exports(folder/"v1", history)
         ids = set()

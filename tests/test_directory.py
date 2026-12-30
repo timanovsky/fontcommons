@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from checks.build import assemble, safe_cell
+from checks.build import assemble, safe_cell, markdown_text
 from checks.catalog import check_url, digest, inspection_key, load, strict
 from checks.fetch import fetch, verify, notice_text_hash
 from checks.scan import unpack, antivirus, inspect
@@ -27,6 +27,12 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(families["f-7ad062ej"]["download"], families["f-nz6b5qk3"]["download"])
         self.assertEqual(len(licenses["OFL-1.1"]["uses"]),10)
         self.assertIn("members",downloads["p-8e9apfbh"])
+
+    def test_guide_metadata(self):
+        text = markdown_text("My [link](https://example.org)\n# Heading <tag>")
+        self.assertNotIn("\n",text)
+        self.assertNotIn("](",text)
+        self.assertNotIn("<tag>",text)
 
     def test_rules(self):
         prefix = "https://downloads.example/fonts/"

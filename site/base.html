@@ -5,6 +5,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'">
 <title>{{ title }}</title>
+{% if not meta.preview and active!='missing' and canonical is defined %}
+<link rel="canonical" href="{{canonical}}">
+<link rel="help" type="text/plain" href="{{root}}llms.txt" title="FontCommons data guide">
+{% if resource %}<link rel="alternate" type="application/json" href="{{root}}v1/{{resource}}.json">{% endif %}
+{% endif %}
 <link rel="icon" href="{{ root }}assets/icon.svg">
 <link rel="stylesheet" href="{{ root }}assets/main.css">
 <script defer src="{{ root }}assets/app.js"></script>
@@ -39,6 +44,7 @@ Free means free to download. Our summaries may contain errors. They grant no rig
 {% block content %}{% endblock %}
 </main>
 <footer><div class="wrap foot"><span>FontCommons · {{fonts|length}} families</span>
-<a href="{{root}}about/index.html#data">Catalog data</a><a href="{{root}}about/index.html#disclaimer">Disclaimer &amp; privacy</a>
+<a href="{{root}}about/index.html#data">Catalog data</a>
+{% if not meta.preview %}<a href="{{root}}llms.txt">AI guide</a>{% endif %}<a href="{{root}}about/index.html#disclaimer">Disclaimer &amp; privacy</a>
 {% if repo %}<a href="{{repo}}">GitHub {{icon('arrow')}}</a>{% endif %}</div></footer>
 </body></html>

@@ -60,7 +60,13 @@ def contracts() -> dict:
     ss = dict(**summary, key={"type":"string","pattern":f"^{script}$"}, standard=string, letters=string, numerals=string)
     ls = dict(**summary, key={"type":"string","pattern":f"^{language}$"}, text=string, repertoire=string,
               scripts=array({"type":"string","pattern":f"^{script}$"}))
+    listing = obj(id=slug, revision=revision, name=string, aliases=array(string), category=string,
+                  style=string, license=string, open=boolean,
+                  metadata={"type":"string","pattern":"^"+id_pattern("f")+"[.]json$"},
+                  script_samples=array({"type":"string","pattern":f"^{script}$"}),
+                  language_samples=array({"type":"string","pattern":f"^{language}$"}))
     payloads = {
+        "index":dict(families=array(listing)),
         "catalog":dict(families=array(record)), "family":dict(record=record),
         "scripts":dict(scripts=array(obj(**ss))), "languages":dict(languages=array(obj(**ls))),
         "script":dict(script=obj(**ss, families=array(obj(id=slug, open=boolean, **writing)))),

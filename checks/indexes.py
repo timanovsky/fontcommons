@@ -32,7 +32,16 @@ def indexes(records: list[dict], rules: dict) -> dict:
 
 
 def documents(records: list[dict], rules: dict, snapshot: dict) -> dict:
-    docs = {}
+    # Compact discovery for clients that do not need full Unicode ranges or samples.
+    docs = {"index": snapshot | {"families": [
+        dict(id=r["id"], revision=r["revision"], name=r["family"]["name"],
+             aliases=r["family"].get("aliases", []), category=r["family"]["category"],
+             style=r["info"]["style"], license=r["terms"]["id"], open=r["terms"]["open"],
+             metadata=r["id"]+".json",
+             script_samples=sorted(k for k,v in r["info"]["writing"].items() if v["samples"]["standard"]["image"]),
+             language_samples=sorted(k for k,v in r["info"]["orthographies"].items() if v["sample"]["image"]))
+        for r in sorted(records, key=lambda row:row["family"]["name"].casefold())
+    ]}}
     for record in records:
         docs[record["id"]] = snapshot | {"record":record}
     for collection, public in (("catalog", True), ("restricted", False)):
