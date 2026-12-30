@@ -12,9 +12,12 @@ login, payment, checkout, tracking credentials, acceptance gate, referrer
 workaround or unofficial mirror. Check that the publisher allows direct
 links and automated checks. Never upload binaries, archives or screenshots.
 
-1. Use one lower-case slug. Copy [Amiri's family](catalog/families/amiri.json)
-   and [download record](catalog/downloads/amiri.json) as a starting point.
-   For a shared ZIP see [IPAex](catalog/downloads/ipaex.json). Include all
+1. Run `python -m checks.catalog --new f a p` before editing. This prints
+   unused candidate IDs in order. Use `catalog/families/<f-id>.json`, set
+   `face_id` to the a-ID and `download` to the p-ID. Create the matching
+   `catalog/downloads/<p-id>.json`. See [Amiri](catalog/families/f-mv68490v.json)
+   and [its package](catalog/downloads/p-ybp1269d.json). Reuse the existing
+   package ID for a shared ZIP like [IPAex](catalog/downloads/p-8e9apfbh.json). Include all
    member paths and hashes. A family references its selected font member.
    Submit only JSON under `catalog/families` and `catalog/downloads`.
 2. Pin the file and notice SHA-256 independently. Prefer a full commit or
@@ -31,8 +34,15 @@ links and automated checks. Never upload binaries, archives or screenshots.
 Initially the verifier accepts TTF, OTF and plain ZIP. For collections,
 web-only formats, new upstream repositories, new source revisions and new
 terms, open an issue first. Maintainers review source and license policy
-changes independently. Existing Google Fonts records use the directory
-name in the pinned upstream revision as the slug.
+changes independently. Google Fonts paths are checked against the upstream
+directory in the family source URL. Maintainers can generate new license
+record IDs with `python -m checks.catalog --new l`. Keep the original license
+identifier in `id` and the generated ID in `catalog_id`.
+
+IDs are random and permanent. The generator checks current records, past
+revisions and the current batch. It does not reserve an ID on another branch.
+Check the merge diff for collisions. Keep existing IDs on corrections or
+renames. Do not change an old revision or reuse an ID.
 
 ## Maintainer checklist
 
@@ -50,6 +60,14 @@ name in the pinned upstream revision as the slug.
   notice matches the actual license. The scanner may exclude individual
   families while still producing a site. Reject unexplained exclusions.
   Repeat after any change. Require up-to-date branches before merge.
+- Before merging a new family or material correction, verify the final
+  candidate in a disposable environment using the README's Docker build
+  and `bash checks/verify.sh`. Run `python -m checks.revisions f-mv68490v`
+  with the affected family ID(s) there. This writes only new snapshots
+  for successfully verified, changed records. Review and commit the
+  resulting `catalog/revisions/<id>@<number>.json` files with the change.
+  A new snapshot is needed for family, file, or license changes. Rescans
+  and specimen regeneration alone never advance the revision number.
 - Confirm the main build and inspect the resulting pages and exports.
   Attribution, script quality, coverage and permissions all need human
   review. A passing antivirus check cannot establish these.

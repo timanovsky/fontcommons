@@ -29,7 +29,7 @@
 {% set r=by_id[entry.id] %}
 {% set sample=entry.samples[mode] if script else entry.sample %}
 <article class="card" data-match="{{(sample.image is not none)|int}}" data-open="{{entry.open|int}}" data-category="{{r.family.category}}" data-license="{{r.terms.short}}">
-<a href="../../fonts/{{entry.id}}/index.html#writing">
+<a href="../../{{entry.id}}/index.html#writing">
 <div class="sample tint{{loop.index0%9}}">
 {% if sample.image %}<img src="../../v1/{{sample.image}}" alt="{{sample.text}}" loading="lazy">
 {% elif script and mode=='standard' and entry.samples.partial.image %}<img src="../../v1/{{entry.samples.partial.image}}" alt="Mapped letters {{entry.samples.partial.text}}" loading="lazy">

@@ -1,32 +1,35 @@
 {% extends 'base.html' %}
 {% block content %}
 {% set f=r.family %}{% set info=r.info %}{% set file=r.file %}
-<a class="back" href="../../index.html">← All fonts</a>
+<a class="back" href="../index.html">← All fonts</a>
 <section class="detail">
-<div class="large sample tint{{fonts.index(r)%9}}"><img src="../../assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}"></div>
+<div class="large sample tint{{fonts.index(r)%9}}"><img src="../assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}"></div>
 <div class="summary"><span class="eyebrow">{{f.category}} · {{info.style}}</span>
 <h1><bdi>{{f.name}}</bdi></h1>
 <p>{{f.designer}}</p>
+<small><code>{{r.id}}</code> · {% if r.revision %}<a class="out" href="../{{r.id}}@{{r.revision}}/index.html">Revision {{r.revision}} &amp; history →</a>{% else %}Unpublished edit{% endif %}</small>
 {% if not r.terms.open %}<p class="notice">Free with restrictions · {{r.terms.summary}}</p>{% endif %}
 <div class="row">
 {% if not meta.preview %}<a hidden class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
 {{save(r)}}</div>
 <a class="out" href="{{f.source}}">{{f.publisher}} source {{icon('arrow')}}</a>
-{% if not meta.preview %}<small>{{file.url.split('/')[2]}} · Checked {{info.checked|stamp}}</small>{% endif %}
+{% if not meta.preview %}<small>{{file.url.split('/')[2]}} · File checked {{info.checked|stamp}}</small>{% endif %}
+<small><a class="out" href="{{file.notice}}">{{r.terms.short}} · Publisher notice ↗</a></small>
+<small>Our license summaries may contain errors. They do not grant permission or provide legal advice. Check the original terms for this file.</small>
 </div></section>
 <section id="writing" class="writing">
-<div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../../scripts/index.html">All scripts →</a></div>
+<div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../scripts/index.html">All scripts →</a></div>
 <p class="small">Rendered from this file. Select a sample to compare the same text across families.</p>
 <div class="grid">
 {% for code,item in info.writing.items() %}
 {% set group=views.scripts[code] %}
 {% set sample=item.samples.standard %}
 {% set shown=sample if sample.image else item.samples.partial %}
-<article class="card"><a href="../../scripts/{{code|lower}}/index.html">
-<div class="sample tint{{(loop.index0+2)%9}}">{% if shown.image %}<img src="../../v1/{{shown.image}}" alt="{{shown.text}}" loading="lazy">{% else %}No verified rendering{% endif %}</div>
+<article class="card"><a href="../scripts/{{code|lower}}/index.html">
+<div class="sample tint{{(loop.index0+2)%9}}">{% if shown.image %}<img src="../v1/{{shown.image}}" alt="{{shown.text}}" loading="lazy">{% else %}No verified rendering{% endif %}</div>
 <div class="info"><div><h3>{{group.name}}</h3>
 <p>{% if sample.image %}Sample verified{% else %}Partial · {{sample.missing|join(' ') or 'No standard rendering'}}{% endif %}</p></div><span class="out">Compare →</span></div></a>
-<div class="examples"><a href="../../scripts/{{code|lower}}/letters.html">Letters</a><a href="../../scripts/{{code|lower}}/numerals.html">Numerals</a></div>
+<div class="examples"><a href="../scripts/{{code|lower}}/letters.html">Letters</a><a href="../scripts/{{code|lower}}/numerals.html">Numerals</a></div>
 </article>
 {% endfor %}</div>
 </section>
@@ -45,18 +48,18 @@
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
 <h2>Language samples</h2>
-<small>{{meta.shaping}} · <a class="out" href="../../about/index.html#evidence">Evidence levels</a> · Registry {{meta.registry_version}}</small>
+<small>{{meta.shaping}} · <a class="out" href="../about/index.html#evidence">Evidence levels</a> · Registry {{meta.registry_version}}</small>
 {% for key,item in info.orthographies.items() %}
 {% set lang=views.languages[key] %}
 <details><summary>{{lang.name}} · {{item.level|replace('-',' ')}}</summary>
-{% if item.sample.image %}<a href="../../v1/{{item.sample.image}}" title="View full size"><img class="language-image" loading="lazy" src="../../v1/{{item.sample.image}}" alt="{{item.sample.text}}"></a>
+{% if item.sample.image %}<a href="../v1/{{item.sample.image}}" title="View full size"><img class="language-image" loading="lazy" src="../v1/{{item.sample.image}}" alt="{{item.sample.text}}"></a>
 {% else %}<p>Incomplete sample · {{item.sample.missing|join(' ') or 'No verified rendering'}}</p>{% endif %}
 {% if item.missing %}<small>Missing from the defined letter set · {{item.missing|join(' ')}}</small>{% endif %}
 {% if item.review %}<small>Reviewed by {{item.review.reviewer}} · {{item.review.date}}</small>{% endif %}
-<a class="out" href="../../languages/{{key}}/index.html">Compare {{lang.name}} →</a></details>
+<a class="out" href="../languages/{{key}}/index.html">Compare {{lang.name}} →</a></details>
 {% endfor %}
 <h2>File details</h2>
-<dl><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
+<dl><dt>Face ID</dt><dd>{{f.face_id}}</dd><dt>Package ID</dt><dd>{{f.download}}</dd><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
 <dt>Version</dt><dd>{{info.version}}</dd>
 <dt>Style</dt><dd>{{info.style}} · {{info.size|bytesize}}</dd>
 {% for axis,limit in info.axes.items() %}<dt>{{axis}}</dt><dd>{{limit[0]}}–{{limit[2]}} · Default {{limit[1]}}</dd>{% endfor %}
@@ -67,9 +70,10 @@
 {% if f.member is defined %}<h3>SHA-256 · extracted font</h3><code>{{info.font_hash}}</code>{% endif %}
 {% if not meta.preview %}
 <h3>SHA-256 · publisher notice</h3><code>{{info.notice}}</code>
+<p><a class="out" href="../v1/font_sha256/{{info.font_hash}}/index.html">Find this font by SHA-256 →</a></p>
 <h3>Inspection</h3><small>HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>No known malware detected · {{meta.generated|stamp}}</p><small>{{meta.engine}} · OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
 {% endif %}
 <p class="small">{{f.credit or info.copyright}}</p>
 </section></div>
-<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../../v1/families/{{r.id}}.json">Family JSON</a>{% endif %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
+<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../v1/{{r.id}}.json">Family JSON</a>{% endif %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
 {% endblock %}

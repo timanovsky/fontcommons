@@ -11,6 +11,7 @@
 <p>These levels apply to the named tests. They cannot establish fluency, complete coverage or typographic quality. The historical Russian test combines the modern alphabet with four pairs of historical letters. Letter and numeral cards are representative comparisons. Some use shared decimal digits.</p>
 <p>Script tags indicate at least ten mapped letters in the script. A language filter matches a short test string shaped without missing glyphs using HarfBuzz. This is sample evidence only. Search and character checks run locally. They cannot test all languages or combinations of marks. Bookmarks stay in this browser.</p>
 <h2 id="data">Catalog data</h2>
+<p>Every family has a permanent ID. For example, <code>f-mv68490v@1</code> identifies a specific catalog revision. Archived records preserve metadata. Download links appear only on current listings.</p>
 <p>Snapshot · {{meta.generated|stamp}}. Original catalog metadata is dedicated to the public domain under CC0. Third-party fonts, specimens, credits and notices retain their own terms.</p>
 {% if not meta.preview %}
 <p>Expires {{meta.expires|stamp}}. Consumers must check the timestamp in each snapshot before using links.</p>
@@ -18,7 +19,7 @@
 {% endif %}
 {% if not meta.preview %}
 <p class="related">Machine-readable indexes {% for name in ['scripts','languages','licenses','specimens','restricted'] %}<a class="live" hidden href="../v1/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
-<p class="related">JSON Schemas {% for name in ['catalog','family','scripts','script','languages','language','licenses','specimens'] %}<a href="../v1/schemas/{{name}}.schema.json">{{name|title}}</a>{% endfor %}</p>
+<p class="related">JSON Schemas {% for name in ['catalog','family','revision','history','lookup','scripts','script','languages','language','licenses','specimens'] %}<a href="../v1/schemas/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
 {% endif %}
 <h2>Help improve the index</h2><p><a href="{{repo}}/blob/main/CONTRIBUTING.md">Read the contributor guide</a>, propose a correction on a font’s page, or <a href="{{repo}}/issues/new?template=font.yml">suggest a family</a>. Submit links and evidence only. Never upload fonts.</p>
 </section>{% endblock %}

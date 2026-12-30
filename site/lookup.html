@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="prose">
+<p class="eyebrow">Font file · SHA-256</p>
+<h1>{{lookup.matches|length}} matching revision{{'s' if lookup.matches|length != 1}}</h1>
+<code>{{lookup.font_sha256}}</code>
+<p>These records refer to the same font bytes. For a ZIP download, this fingerprint identifies the extracted font.</p>
+{% if not meta.preview %}<p><a href="entity.json">Matching metadata · JSON</a></p>{% endif %}
+{% for r in lookup.matches|reverse %}
+<section>
+<h2><bdi>{{r.family.name}}</bdi> · {{r.info.style}}</h2>
+<p>{{r.info.version or 'Version unspecified'}} · {{r.family.face_id}}</p>
+<p><a href="{{root}}{{r.id}}@{{r.revision}}/index.html">{{r.id}}@{{r.revision}}</a>
+{% if r.id in by_id and by_id[r.id].revision == r.revision %}
+ · <a href="{{root}}{{r.id}}/index.html">Current listing →</a>
+{% else %} · Archived{% endif %}</p>
+</section>
+{% endfor %}
+<small>Matching bytes do not establish permission or safety. Check the current listing and publisher’s terms before use.</small>
+</section>
+{% endblock %}

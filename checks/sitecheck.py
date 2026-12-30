@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 from checks.catalog import ROOT
+from checks.revisions import archived, histories
 
 
 class Links(HTMLParser):
@@ -23,7 +24,7 @@ class Links(HTMLParser):
                 self.links.append((key, value))
 
 
-def validate_exports(root: Path) -> None:
+def validate_exports(root: Path, history: dict) -> None:
     validators = {}
     schemas = contracts()
     for name, spec in schemas.items():
@@ -39,9 +40,10 @@ def validate_exports(root: Path) -> None:
     rules = registry()
     if base["registry_version"] != rules["version"]:
         raise ValueError("Wrong registry version")
-    docs = documents(rows, rules, base)
-    expected = {f"schemas/{k}.schema.json" for k in schemas} | {k+".json" for k in docs}
+    docs = documents(rows, rules, base) | archived(history, {row["id"] for row in rows})
+    expected = {f"schemas/{k}.json" for k in schemas} | {k+".json" for k in docs}
     expected.update(("catalog.csv","restricted.csv"))
+    expected.update(k.removesuffix("entity")+"index.html" for k in docs if k.startswith("font_sha256/"))
     for row in rows:
         for sample in images(row["info"]):
             if sample["image"]:
@@ -49,7 +51,7 @@ def validate_exports(root: Path) -> None:
     if expected != {p.relative_to(root).as_posix() for p in paths}:
         raise ValueError("Unexpected or missing export files")
     for name, spec in schemas.items():
-        if json.loads((root/"schemas"/(name+".schema.json")).read_text()) != spec:
+        if json.loads((root/"schemas"/(name+".json")).read_text()) != spec:
             raise ValueError("Schema drift")
     for key, doc in docs.items():
         data = json.loads((root/(key+".json")).read_text())
@@ -58,7 +60,7 @@ def validate_exports(root: Path) -> None:
             raise ValueError("Index differs from catalog: "+key)
 
 
-def validate(folder: Path) -> None:
+def validate(folder: Path, revision_folder: Path = ROOT/"catalog/revisions") -> None:
     preview = folder.name == "preview"
     total = 0
     for path in folder.rglob("*"):
@@ -84,7 +86,8 @@ def validate(folder: Path) -> None:
     if total > 500_000_000:
         raise ValueError("Site over budget")
     if not preview:
-        validate_exports(folder/"v1")
+        history = histories(revision_folder)
+        validate_exports(folder/"v1", history)
         ids = set()
         for classification in ["catalog","restricted"]:
             obj = json.loads((folder/f"v1/{classification}.json").read_text())
@@ -93,9 +96,10 @@ def validate(folder: Path) -> None:
                 ids.add(key)
                 if record["terms"]["open"] != (classification=="catalog"):
                     raise ValueError("Wrong license collection")
-                if not (folder/f"fonts/{key}/index.html").exists():
+                if not (folder/f"{key}/index.html").exists():
                     raise ValueError(key)
-        if {x.parent.name for x in (folder/"fonts").glob("*/index.html")} != ids:
+        ids.update(f"{key}@{r['revision']}" for key, rows in history.items() for r in rows)
+        if {x.parent.name for x in folder.glob("f-*/index.html")} != ids:
             raise ValueError("Export and page counts differ")
     print(f"Local links and output checks passed: {total:,} bytes")
 

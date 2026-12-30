@@ -33,8 +33,8 @@
 <div class="grid">
 {% for r in fonts %}
 {% set f = r.family %}
-<article class="card" data-name="{{f.name}}" data-key="{{r.id}}" data-rank="{{loop.index}}" data-size="{{r.file.bytes}}" data-chars="{{r.info.characters}}" data-variable="{{r.info.axes|length}}" data-collection="{{'open' if r.terms.open else 'restricted'}}" data-category="{{f.category}}" data-language="{{r.info.languages|join('|')}}" data-script="{{r.info.scripts|join('|')}}" data-license="{{r.terms.short}}" data-format="{{r.file.format|upper}}" data-publisher="{{f.publisher}}" data-use="{% for op,rule in r.terms.uses.items() if rule[0]=='Allowed' %}{{op}}|{% endfor %}" data-keywords="{{f.designer}} {{f.aliases|default([])|join(' ')}} {{f.specimen}}" data-ranges="{{r.info.ranges|tojson}}">
-<a href="fonts/{{r.id}}/index.html">
+<article class="card" data-name="{{f.name}}" data-key="{{r.id}}" data-rank="{{loop.index}}" data-size="{{r.file.bytes}}" data-chars="{{r.info.characters}}" data-variable="{{r.info.axes|length}}" data-collection="{{'open' if r.terms.open else 'restricted'}}" data-category="{{f.category}}" data-language="{{r.info.languages|join('|')}}" data-script="{{r.info.scripts|join('|')}}" data-license="{{r.terms.short}}" data-format="{{r.file.format|upper}}" data-publisher="{{f.publisher}}" data-use="{% for op,rule in r.terms.uses.items() if rule[0]=='Allowed' %}{{op}}|{% endfor %}" data-keywords="{{r.info.font_hash}} {{f.face_id}} {{f.download}} {{r.id}}@{{r.revision}} {{f.designer}} {{f.aliases|default([])|join(' ')}} {{f.specimen}}" data-ranges="{{r.info.ranges|tojson}}">
+<a href="{{r.id}}/index.html">
 {% set variants = {} %}
 {% for code,item in r.info.writing.items() %}{% set _=variants.update({views.scripts[code].name:item.samples.standard}) %}{% endfor %}
 {% for key,item in r.info.orthographies.items() %}{% set _=variants.update({'lang-'+rules.languages[key].name:item.sample}) %}{% endfor %}

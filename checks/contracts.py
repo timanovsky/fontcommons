@@ -1,7 +1,8 @@
 """Self-contained Draft 2020-12 schemas for each JSON resource under v1."""
 from __future__ import annotations
 
-from checks.catalog import ROOT, read
+from checks.catalog import ROOT, read, id_pattern
+from checks.revisions import FACTS
 
 
 def obj(**properties: dict) -> dict:
@@ -24,9 +25,10 @@ def contracts() -> dict:
     string = {"type":"string"}
     number = {"type":"integer","minimum":0}
     boolean = {"type":"boolean"}
-    slug = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"}
+    slug = {"type":"string","pattern":"^"+id_pattern("f")+"$","maxLength":10}
+    revision = {"type":"integer","minimum":1}
     sha = {"type":"string","pattern":"^[a-f0-9]{64}$"}
-    path = {"type":"string","pattern":"^specimens/[a-z0-9-]+/[a-z0-9-]+[.]png$"}
+    path = {"type":"string","pattern":"^specimens/"+id_pattern("f")+"/[a-z0-9-]+[.]png$"}
     missing = array({"type":"string","pattern":"^U[+][0-9A-F]{4,6}$"})
     sample = obj(text=string, missing=missing, image=nullable(path))
     script = "[A-Z][a-z]{3}"
@@ -50,7 +52,7 @@ def contracts() -> dict:
     family, download, license_rule = [read(ROOT/f"schema/{name}.json") for name in ("families","downloads","licenses")]
     download["properties"]["publisher"] = string
     download["required"].append("publisher")
-    record = obj(id=slug, rank=number, family=family, file=download, terms=license_rule, info=info)
+    record = obj(id=slug, revision=revision, rank=number, family=family, file=download, terms=license_rule, info=info)
     common = dict(schema={"const":1}, generated=number, expires=number, preview={"const":False},
                   engine=string, shaping=string, policy=sha, commit=string, registry_version=number,
                   samples=mapping(array(string,minItems=2,maxItems=2)))
@@ -67,13 +69,29 @@ def contracts() -> dict:
         "specimens":dict(specimens=array(obj(id=slug, open=boolean, font_hash=sha, text=string, image=path,
             kind={"enum":["script","language"]}, key=string, mode={"enum":["standard","letters","numerals","partial"]})))
     }
+    docs = {name:obj(**common, **fields) for name, fields in payloads.items()}
+    frozen_file = read(ROOT/"schema/downloads.json")
+    frozen_file["properties"].pop("url")
+    frozen_file["required"].remove("url")
+    frozen_file["properties"]["publisher"] = string
+    frozen_file["required"].append("publisher")
+    docs["revision"] = obj(schema={"const":1}, id=slug, revision=revision, family=family,
+                           file=frozen_file, terms=license_rule,
+                           info=obj(**{k:info["properties"][k] for k in FACTS}))
+    docs["lookup"] = obj(schema={"const":1}, font_sha256=sha, matches=array(docs["revision"],minItems=1))
+    docs["history"] = obj(schema={"const":1}, id=slug, current=nullable(revision),
+                          revisions=array(revision, minItems=1))
+    docs["family"] = {"oneOf":[docs["family"], obj(schema={"const":1},id=slug,status={"const":"unavailable"})]}
     return {name:{"$schema":"https://json-schema.org/draft/2020-12/schema",
-                  "title":"FontCommons v1 "+name, **obj(**common, **fields)}
-            for name,fields in payloads.items()}
+                  "title":"FontCommons v1 "+name, **spec} for name, spec in docs.items()}
 
 
 def contract_name(resource: str) -> str:
     folder, sep, _ = resource.partition("/")
+    if folder == "font_sha256":
+        return "lookup"
+    if folder.startswith("f-"):
+        return "history" if sep else "revision" if "@" in folder else "family"
     if sep:
-        return {"families":"family", "languages":"language", "scripts":"script"}[folder]
+        return {"languages":"language", "scripts":"script"}[folder]
     return "catalog" if folder == "restricted" else folder

@@ -4,12 +4,30 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import secrets
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
+
+
+def id_pattern(prefix: str) -> str:
+    return f"{prefix}-[{ALPHABET}]{{8}}"
+
+
+def mint(prefix: str, used: set[str]) -> str:
+    if prefix not in ("f","a","p","l"):
+        raise ValueError("Unknown entity type")
+    while True:
+        key = prefix+"-"+"".join(secrets.choice(ALPHABET) for _ in range(8))
+        if key not in used:
+            used.add(key)
+            return key
 
 
 def digest(data: bytes) -> str:
@@ -63,6 +81,9 @@ def records(root: Path, folder: str) -> dict:
     for path in sorted(parent.iterdir()):
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}\.json", path.name):
             raise ValueError(f"Bad record filename {path}")
+        prefix = {"families":"f","downloads":"p"}.get(folder)
+        if prefix and not re.fullmatch(id_pattern(prefix), path.stem):
+            raise ValueError(f"Invalid {folder} ID: {path.stem}")
         record = read(path)
         validator.validate(record)
         data[path.stem] = record
@@ -79,6 +100,10 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
     for rule in licenses.values():
         if urlsplit(rule["terms"]).scheme != "https" or not urlsplit(rule["terms"]).hostname:
             raise ValueError("Missing license terms")
+    if len({r["catalog_id"] for r in licenses.values()}) != len(licenses):
+        raise ValueError("Duplicate license ID")
+    if len({f["face_id"] for f in families.values()}) != len(families):
+        raise ValueError("Duplicate face ID")
     seen, labels = set(), set()
     for key, family in families.items():
         family.setdefault("credit", "")
@@ -98,8 +123,10 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         if "notice_phrase" in entry and entry["notice_phrase"] != source.get("required_phrase"):
             raise ValueError("Unapproved license evidence")
         if family["publisher"] == "Google Fonts":
-            directory = source["prefix"] + key + "/"
-            if not entry["url"].startswith(directory) or entry["notice"] != directory+"OFL.txt":
+            folder = family["source"].removeprefix(source["project"])
+            directory = source["prefix"] + folder + "/"
+            if (not re.fullmatch("[a-z0-9_-]+", folder) or not entry["url"].startswith(directory)
+                    or "/" in entry["url"][len(directory):] or entry["notice"] != directory+"OFL.txt"):
                 raise ValueError("Mismatched Google Fonts directory")
         if entry["format"] == "zip":
             if family.get("member") not in entry["members"] or not family["member"].lower().endswith((".ttf",".otf")):
@@ -119,4 +146,18 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
 
 
 if __name__ == "__main__":
-    print("Families / downloads / licenses:", *(len(x) for x in load()))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--new", choices=("f","a","p","l"), nargs="+")
+    args = parser.parse_args()
+    families, downloads, licenses = load()
+    if args.new:
+        used = set(families) | set(downloads) | {r["face_id"] for r in families.values()}
+        used.update(r["catalog_id"] for r in licenses.values())
+        for path in (ROOT/"catalog/revisions").glob("*.json"):
+            row = read(path)
+            used.update([row["id"], row["family"]["face_id"], row["family"]["download"], row["terms"]["catalog_id"]])
+        for prefix in args.new:
+            print(mint(prefix, used))
+    else:
+        print("Families / downloads / licenses:", len(families), len(downloads), len(licenses))

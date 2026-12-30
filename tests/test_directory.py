@@ -24,9 +24,9 @@ class CatalogTests(unittest.TestCase):
         families, downloads, licenses = load()
         self.assertGreaterEqual(len(families),30)
         self.assertGreaterEqual(len({f["publisher"] for f in families.values()}),5)
-        self.assertEqual(families["ipaexg"]["download"], families["ipaexm"]["download"])
+        self.assertEqual(families["f-7ad062ej"]["download"], families["f-nz6b5qk3"]["download"])
         self.assertEqual(len(licenses["OFL-1.1"]["uses"]),10)
-        self.assertIn("members",downloads["ipaex"])
+        self.assertIn("members",downloads["p-8e9apfbh"])
 
     def test_rules(self):
         prefix = "https://downloads.example/fonts/"
@@ -56,7 +56,7 @@ class CatalogTests(unittest.TestCase):
     @patch("checks.fetch.fetch")
     def test_publisher_response(self, get):
         _, downloads, _ = load()
-        item = dict(downloads["sakalbharati"])
+        item = dict(downloads["p-kv06dpgv"])
         body = b"sample"
         item.update(sha256=digest(body), bytes=len(body))
         check_url(item["url"], item["url"])
@@ -108,21 +108,21 @@ class CatalogTests(unittest.TestCase):
 
     def test_publication(self):
         families, downloads, licenses = load()
-        record = {"font_hash":downloads["amiri"]["sha256"],"checked":10}
+        record = {"font_hash":downloads["p-ybp1269d"]["sha256"],"checked":10}
         report = dict(preview=False,at=10,records=inspection_key(families, downloads, licenses),
-                      results={"amiri":record},engine="ClamAV test")
-        self.assertEqual(assemble(report,False,11)[0]["id"],"amiri")
-        with patch("checks.build.read",return_value=["amiri"]):
+                      results={"f-mv68490v":record},engine="ClamAV test")
+        self.assertEqual(assemble(report,False,11)[0]["id"],"f-mv68490v")
+        with patch("checks.build.read",return_value=["p-ybp1269d"]):
             self.assertEqual(assemble(report,False,11),[])
         with self.assertRaises(ValueError):
             assemble(report,False,200000)
         with self.assertRaises(ValueError):
             assemble(report,True,11)
-        archive = downloads["ipaex"]["members"]
+        archive = downloads["p-8e9apfbh"]["members"]
         report["results"] = {k: dict(checked=10, font_hash=archive[families[k]["member"]])
-                             for k in ["ipaexg", "ipaexm"]}
+                             for k in ["f-7ad062ej", "f-nz6b5qk3"]}
         self.assertEqual(len(assemble(report, False, 11)), 2)
-        member = report["results"]["ipaexg"]["font_hash"]
+        member = report["results"]["f-7ad062ej"]["font_hash"]
         with patch("checks.build.read", return_value=[member]):
             self.assertEqual(assemble(report, False, 11), [])
         report["records"] = "outdated"

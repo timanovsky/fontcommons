@@ -46,9 +46,8 @@
     },
     "download": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 650,
-      "pattern": "^[a-z0-9-]+$"
+      "pattern": "^p-[0-9abcdefghjkmnpqrstvwxyz]{8}$",
+      "maxLength": 10
     },
     "member": {
       "type": "string",
@@ -69,6 +68,11 @@
     "credit": {
       "type": "string",
       "maxLength": 1000
+    },
+    "face_id": {
+      "type": "string",
+      "pattern": "^a-[0-9abcdefghjkmnpqrstvwxyz]{8}$",
+      "maxLength": 10
     }
   },
   "required": [
@@ -79,7 +83,8 @@
     "publisher",
     "source",
     "license",
-    "download"
+    "download",
+    "face_id"
   ],
   "additionalProperties": false
 }

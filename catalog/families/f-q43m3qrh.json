@@ -1,0 +1,16 @@
+{
+  "face_id": "a-ydnvqmvx",
+  "name": "Russkopis",
+  "designer": "MihailJP",
+  "specimen": "Письмо",
+  "category": "Handwriting",
+  "publisher": "MihailJP",
+  "source": "https://github.com/MihailJP/Russkopis/releases/tag/0.0.1",
+  "license": "LicenseRef-Russkopis",
+  "download": "p-2rrf26gs",
+  "aliases": [
+    "Рускопись"
+  ],
+  "credit": "",
+  "member": "russkopis/Russkopis-Normalny.otf"
+}

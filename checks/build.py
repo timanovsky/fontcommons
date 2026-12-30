@@ -14,6 +14,7 @@ from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
+from checks.revisions import archived, histories, metadata
 from checks.contracts import contracts
 from checks.writing import images, registry
 from checks.indexes import indexes, documents
@@ -68,6 +69,15 @@ def main(preview: bool = False) -> None:
     result = ROOT / ".work/results"
     report = json.loads((result / "report.json").read_text())
     records = assemble(report, preview, now)
+    history = histories(ROOT/"catalog/revisions")
+    for row in records:
+        versions = history.get(row["id"], [])
+        if not versions or metadata(versions[-1]) != metadata(row):
+            if not preview:
+                raise ValueError(f"Pin the reviewed metadata with python -m checks.revisions {row['id']}")
+            row["revision"] = None
+        else:
+            row["revision"] = len(versions)
     expiry = min([report["at"]+2*DAY]+[r["info"]["checked"]+7*DAY for r in records if not preview])
     rules = registry()
     views = indexes(records, rules)
@@ -107,7 +117,7 @@ def main(preview: bool = False) -> None:
         text = env.get_template(template+".html").render(
             root="/fontcommons/" if template == "missing" else "../"*destination.count("/"), repo=REPO, title=title, active=template,
             fonts=records, groups=groups, licenses=licenses, meta=snapshot, views=views,
-            by_id=by_id, rules=rules, **values)
+            by_id=by_id, rules=rules, history=history, **values)
         target.write_text(text)
     page("index.html","index","FontCommons — Free fonts, clear licenses")
     page("licenses/index.html","licenses","License guide · FontCommons")
@@ -135,20 +145,30 @@ def main(preview: bool = False) -> None:
                 (prefix/path).parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(source, prefix/path)
         shutil.copyfile(result/(key+".png"), out/"assets"/(key+".png"))
-        page(f"fonts/{key}/index.html","family",row["family"]["name"]+" · FontCommons", r=row)
+        page(f"{key}/index.html","family",row["family"]["name"]+" · FontCommons", r=row)
+    for key, versions in history.items():
+        for version in versions:
+            page(f"{key}@{version['revision']}/index.html","revision",
+                 version["family"]["name"]+" · Revision "+str(version["revision"]), r=version)
+    archive = archived(history, set(by_id))
+    for resource, data in archive.items():
+        if resource.startswith("font_sha256/"):
+            page(f"v1/font_sha256/{data['font_sha256']}/index.html", "lookup",
+                 "Font fingerprint · FontCommons", lookup=data)
     if not preview:
         for name, schema in contracts().items():
-            export(prefix/"schemas"/(name+".schema.json"), schema)
-        for name, data in documents(records, rules, snapshot).items():
+            export(prefix/"schemas"/(name+".json"), schema)
+        docs = documents(records, rules, snapshot) | archive
+        for name, data in docs.items():
             export(prefix/(name+".json"), data)
         for classification, public in [("catalog",True),("restricted",False)]:
             subset = [r for r in records if r["terms"]["open"] is public]
             with (prefix/(classification+".csv")).open("w",newline="") as f:
                 writer = csv.writer(f)
-                writer.writerow(["id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc","scripts","shaped_samples","registry_version"])
+                writer.writerow(["id","revision","face_id","package_id","license_id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc","scripts","shaped_samples","registry_version"])
                 for r in subset:
                     fam, item, info = r["family"],r["file"],r["info"]
-                    writer.writerow(map(safe_cell,[r["id"],fam["name"],info["style"],fam["license"],
+                    writer.writerow(map(safe_cell,[r["id"],str(r["revision"]),fam["face_id"],fam["download"],r["terms"]["catalog_id"],fam["name"],info["style"],fam["license"],
                         fam["publisher"],fam["source"],item["notice"],item["url"],fam.get("member",""),
                         item["sha256"],info["font_hash"],stamp(info["checked"]),stamp(expiry),
                         "|".join(info["writing"]), "|".join(k for k,v in info["orthographies"].items()

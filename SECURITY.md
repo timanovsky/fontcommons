@@ -26,7 +26,7 @@ parsing, dependencies and CI runners remain part of the trust boundary.
 
 ## Incident response
 
-1. Add affected SHA-256 digests, download slugs or stable URLs to
+1. Add affected SHA-256 digests, package IDs or stable URLs to
    [the blocklist](catalog/blocked.json) and rebuild on main. If a scan
    cannot run during an incident, unpublish the site immediately. Remove
    affected retained artifacts. Check shared ZIPs and matching digests.

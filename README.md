@@ -42,6 +42,24 @@ scheduled job and the Pages upload and deployment jobs.
 - [Contributor guide](CONTRIBUTING.md) covers records and human review.
   [Security policy](SECURITY.md) covers verification, limits and reporting.
 
+## Generate permanent IDs
+
+From the repository root, install the dependencies below and run
+
+```sh
+python -m checks.catalog --new f a p
+python -m checks.catalog --new l
+```
+
+The first command prints a family ID, selected face ID and package ID, one
+per line. The second prints a license record ID. Repeat prefixes for a batch.
+The [generator](checks/catalog.py) draws eight random lowercase Crockford
+Base32 characters from `0123456789abcdefghjkmnpqrstvwxyz` after the prefix
+and dash. It retries collisions against the catalog, archived revisions and
+this batch. It only prints candidates. Commit the records to reserve IDs.
+Keep IDs through renames. Never reuse a retired ID. See [the contributor
+guide](CONTRIBUTING.md) for file names and revision approval.
+
 ## Local development
 
 Python 3.11+ and the dependencies in `requirements.txt` are sufficient
@@ -99,13 +117,46 @@ generated output directory.
 ## Data
 
 The static build contains `v1/catalog.json`, `v1/catalog.csv`, separate
-`restricted.json` and `restricted.csv`, `v1/families/<id>.json` and
+`restricted.json` and `restricted.csv`, `v1/<id>.json` and
 `v1/SHA256SUMS`. The default collection contains open licenses. Restricted
 records require their own explicit license review. JSON timestamps are Unix
 seconds in UTC. Reject expired snapshots. The policy hash binds the catalog, verification code, schemas and sample set. The file digest covers the download,
 while the font digest identifies the selected archive member if applicable.
 Ranges are inclusive Unicode code points. These files are snapshots, not
 guarantees that a publisher will serve identical bytes tomorrow.
+
+### Stable family URLs
+
+| URL relative to the site root | Resource |
+| --- | --- |
+| `f-mv68490v/` | Amiri today |
+| `f-mv68490v@1/` | Revision 1 with links to its other revisions |
+| `v1/f-mv68490v.json` | Current verified metadata or an unavailable status |
+| `v1/f-mv68490v@1.json` | Frozen descriptive metadata without a download URL |
+| `v1/f-mv68490v/history.json` | Revision numbers and current availability |
+| `v1/font_sha256/<sha256>/` | All matching revisions of a font file |
+| `v1/font_sha256/<sha256>/entity.json` | Full frozen records in the `matches` array |
+
+Use a lowercase, 64-character SHA-256 digest of the exact font bytes.
+For ZIPs, hash the extracted font. You can also paste a digest into the
+homepage search for active matches. For example, from a local site build
+
+```sh
+hash=$(shasum -a 256 Amiri-Regular.ttf | cut -d ' ' -f 1)
+cat "dist/v1/font_sha256/$hash/entity.json"
+```
+
+Unknown hashes have no page. Matches describe identity alone. Check
+`v1/<id>.json` for current availability and verify that its selected
+font hash still matches before using a download.
+
+API version, catalog revision and publisher version are independent.
+Only the current listing contains live download and scan information.
+Historical JSON comes from the checked-in revision files. Its technical
+facts refer to the accepted file, including the selected member hash,
+ranges, axes and language samples. A rescan does not create a revision.
+Unavailable records retain their history with `current: null`. Never
+substitute the current file when a specific revision was requested.
 
 ### Writing systems and comparison data
 
@@ -141,11 +192,14 @@ The directory hosts only static PNGs. No test text is sent from the browser.
 
 | Resource under `v1/` | Draft 2020-12 schema under `v1/schemas/` |
 | --- | --- |
-| `catalog.json`, `restricted.json` | `catalog.schema.json` |
-| `families/<id>.json` | `family.schema.json` |
-| `scripts.json`, `scripts/cyrl.json` | `scripts.schema.json`, `script.schema.json` |
-| `languages.json`, `languages/ru-historical.json` | `languages.schema.json`, `language.schema.json` |
-| `licenses.json`, `specimens.json` | `licenses.schema.json`, `specimens.schema.json` |
+| `catalog.json`, `restricted.json` | `catalog.json` |
+| `<id>.json` | `family.json` |
+| `<id>@<revision>.json` | `revision.json` |
+| `<id>/history.json` | `history.json` |
+| `font_sha256/<sha256>/entity.json` | `lookup.json` |
+| `scripts.json`, `scripts/cyrl.json` | `scripts.json`, `script.json` |
+| `languages.json`, `languages/ru-historical.json` | `languages.json`, `language.json` |
+| `licenses.json`, `specimens.json` | `licenses.json`, `specimens.json` |
 
 Resolve image paths relative to `v1/`. Index entries include `open` so
 consumers can exclude restricted licenses. Script and language documents

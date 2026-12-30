@@ -13,6 +13,7 @@ from checks.catalog import inspection_key, load, ROOT
 from checks.contracts import contracts
 from checks.indexes import indexes
 from checks.sitecheck import validate
+from checks.revisions import pin
 from checks.writing import gaps, grade, registry
 
 
@@ -31,10 +32,10 @@ class WritingTests(unittest.TestCase):
     def test_schema_rejects_bad_samples(self):
         check = Draft202012Validator(contracts()["script"]["properties"]["script"]
                   ["properties"]["families"]["items"]["properties"]["samples"])
-        sample = dict(text="ok", missing=[], image="specimens/amiri/arab-standard.png")
+        sample = dict(text="ok", missing=[], image="specimens/f-mv68490v/arab-standard.png")
         group = dict(standard=sample, letters=sample, numerals=sample)
         check.validate(group)
-        for bad in ("../font.ttf", "https://example.org/font.png", "specimens/amiri/bad.svg"):
+        for bad in ("../font.ttf", "https://example.org/font.png", "specimens/f-mv68490v/bad.svg"):
             with self.assertRaises(ValidationError):
                 check.validate(group | {"letters":sample | {"image":bad}})
 
@@ -47,10 +48,10 @@ class WritingTests(unittest.TestCase):
     def test_verified_snapshot_and_withdrawal(self):
         families, downloads, licenses = load()
         now = int(time.time())
-        amiri = downloads["amiri"]
+        amiri = downloads["p-ybp1269d"]
         rules = registry()
         sample = dict(text=rules["scripts"]["Arab"]["standard"], missing=[],
-                      image="specimens/amiri/arab-standard.png")
+                      image="specimens/f-mv68490v/arab-standard.png")
         missing = dict(text="missing", missing=["U+0030"], image=None)
         info = dict(checked=now, font_hash=amiri["sha256"], notice=amiri["notice_sha256"],
                     host="example.com", media="font/ttf", status=200, copyright="", size=100,
@@ -59,7 +60,7 @@ class WritingTests(unittest.TestCase):
                     writing={"Arab":dict(letters=12, samples=dict(standard=sample, letters=missing, numerals=missing))},
                     orthographies={"ar":dict(sample=missing, missing=[], level="partial", review=None)})
         report = dict(preview=False, engine="ClamAV fixture", shaping="test", commit="fixture", at=now,
-                      records=inspection_key(families, downloads, licenses), results={"amiri":info})
+                      records=inspection_key(families, downloads, licenses), results={"f-mv68490v":info})
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             (root/"site").symlink_to(ROOT/"site")
@@ -70,22 +71,35 @@ class WritingTests(unittest.TestCase):
             asset = folder/sample["image"]
             asset.parent.mkdir(parents=True)
             asset.write_bytes(b"fixture")
-            (folder/"amiri.png").write_bytes(b"fixture")
+            (folder/"f-mv68490v.png").write_bytes(b"fixture")
             (folder/"report.json").write_text(json.dumps(report))
             out = root/"dist"
+            folder = root/"catalog/revisions"
+            record = build.assemble(report,False,now)[0]
+            pin(record, [], folder)
             with patch.object(build,"ROOT",root):
                 build.main()
-                validate(out)
+                validate(out,folder)
+                current = out/"v1/f-mv68490v.json"
+                frozen = out/"v1/f-mv68490v@1.json"
+                snapshot = frozen.read_bytes()
+                self.assertEqual(json.loads(current.read_bytes())["record"]["revision"],1)
+                self.assertNotIn("url", json.loads(snapshot)["file"])
+                self.assertTrue((out/"f-mv68490v@1/index.html").is_file())
                 index = out/"v1/scripts/arab.json"
                 self.assertTrue(index.exists())
                 self.assertTrue((out/"scripts/arab/index.html").exists())
                 self.assertIn("Arab", (out/"v1/specimens.json").read_text())
                 (out/"v1"/sample["image"]).write_bytes(b"change")
                 with self.assertRaisesRegex(ValueError, "Checksum"):
-                    validate(out)
+                    validate(out,folder)
                 (root/"catalog/blocked.json").write_text(json.dumps([amiri["sha256"]]))
                 build.main()
-                validate(out)
+                validate(out,folder)
+                self.assertEqual(snapshot, frozen.read_bytes())
+                self.assertEqual(json.loads(current.read_bytes())["status"],"unavailable")
+                self.assertIsNone(json.loads((out/"v1/f-mv68490v/history.json").read_bytes())["current"])
+                self.assertFalse((out/"f-mv68490v/index.html").exists())
                 self.assertFalse(index.exists())
                 self.assertFalse((out/"v1"/sample["image"]).exists())
                 self.assertFalse((out/"scripts/arab/index.html").exists())

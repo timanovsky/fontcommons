@@ -34,7 +34,7 @@ def indexes(records: list[dict], rules: dict) -> dict:
 def documents(records: list[dict], rules: dict, snapshot: dict) -> dict:
     docs = {}
     for record in records:
-        docs["families/"+record["id"]] = snapshot | {"record":record}
+        docs[record["id"]] = snapshot | {"record":record}
     for collection, public in (("catalog", True), ("restricted", False)):
         docs[collection] = snapshot | {"families":[r for r in records if r["terms"]["open"] is public]}
     for kind, groups in indexes(records, rules).items():

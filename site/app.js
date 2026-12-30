@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const saved = new Set();
-const storageKey = 'fontcommons.saved';
+const storageKey = 'fontcommons.saved.ids';
 try {
   const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(data)) data.forEach(id => saved.add(id));

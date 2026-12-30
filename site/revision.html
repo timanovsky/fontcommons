@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="prose">
+<p class="eyebrow">Archived metadata · {{r.id}}@{{r.revision}}</p>
+<h1><bdi>{{r.family.name}}</bdi></h1>
+<p>{{r.family.designer}} · {{r.info.style}} · {{r.info.version or 'Version unspecified'}}</p>
+<p class="notice">This record preserves an earlier catalog assessment. Check the current listing for availability and terms before use.</p>
+{% if r.id in by_id %}<a href="../{{r.id}}/index.html">Current listing →</a>{% else %}<p>Currently unavailable</p>{% endif %}
+{% if not meta.preview %} · <a href="../v1/{{r.id}}@{{r.revision}}.json">Revision JSON</a> · <a href="../v1/{{r.id}}/history.json">History JSON</a>{% endif %}
+<h2>Selected file</h2>
+<dl><dt>Face</dt><dd>{{r.family.face_id}}</dd>
+<dt>Package</dt><dd>{{r.family.download}}</dd>
+<dt>Publisher</dt><dd>{{r.family.publisher}}</dd>
+<dt>File</dt><dd>{{r.file.format|upper}} · {{r.file.bytes|bytesize}}</dd>
+{% if r.family.member is defined %}<dt>ZIP member</dt><dd>{{r.family.member}}</dd>{% endif %}
+<dt>Scripts</dt><dd>{{r.info.scripts|join(' · ')}}</dd>
+<dt>Characters</dt><dd>{{r.info.characters}}</dd></dl>
+<p><a href="../v1/font_sha256/{{r.info.font_hash}}/index.html">Font SHA-256</a><br><code>{{r.info.font_hash}}</code></p>
+{% if r.file.sha256!=r.info.font_hash %}<p>Package SHA-256<br><code>{{r.file.sha256}}</code></p>{% endif %}
+<h2>Recorded license</h2>
+<p>{{r.terms.name}} · {{r.terms.catalog_id}}</p>
+<p>{{r.terms.summary}}</p>
+<small>Editorial assessment only. The applicable license governs. Terms may have changed.</small>
+<p>{{r.family.credit or r.info.copyright}}</p>
+<h2>Revisions</h2>
+<div class="tabs">{% for v in history[r.id]|reverse %}<a href="../{{r.id}}@{{v.revision}}/index.html" {% if r.revision == v.revision %}aria-current="page"{% endif %}>Revision {{v.revision}}</a>{% endfor %}</div>
+</section>
+{% endblock %}
