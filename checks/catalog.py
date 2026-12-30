@@ -74,12 +74,14 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         check_url(entry["notice"], source.get("notice", source["project"] if "notice_phrase" in entry else source["prefix"]))
         if "notice_phrase" in entry and family["publisher"] not in ("C-DAC", "IPA"):
             raise ValueError("Pin notice digest")
+        if "notice_phrase" in entry and entry["notice_phrase"] != source.get("required_phrase"):
+            raise ValueError("Unapproved license evidence")
         if family["publisher"] == "Google Fonts":
             directory = source["prefix"] + key + "/"
             if not entry["url"].startswith(directory) or entry["notice"] != directory+"OFL.txt":
                 raise ValueError("Mismatched Google Fonts directory")
         if entry["format"] == "zip":
-            if family.get("member") not in entry["members"]:
+            if family.get("member") not in entry["members"] or not family["member"].lower().endswith((".ttf",".otf")):
                 raise ValueError("Missing ZIP member")
         elif "member" in family or "members" in entry:
             raise ValueError("Members require a ZIP")

@@ -99,7 +99,7 @@ def inspect(data: bytes, entry: dict, preview: bool) -> dict[str, bytes]:
                 if not preview:
                     proc = subprocess.run(["ots-sanitize", str(item)], capture_output=True, timeout=30)
                     if proc.returncode or b"ERROR:" in proc.stderr or b"discard" in proc.stderr.lower():
-                        raise ValueError("OpenType validation failed")
+                        raise ValueError("OpenType validation failed: " + proc.stderr.decode(errors="replace")[:80])
         return parts
 
 def examine(raw: bytes, family: dict, image: Path) -> dict:

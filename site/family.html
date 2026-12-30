@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set f=r.family %}{% set info=r.info %}{% set file=r.file %}
+<a class="back" href="../../index.html">← All fonts</a>
+<section class="detail">
+<div class="large sample tint{{fonts.index(r)%9}}"><img src="../../assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}"></div>
+<div class="summary"><span class="eyebrow">{{f.category}} · {{info.style}}</span>
+<h1>{{f.name}}</h1>
+<p>{{f.designer}}</p>
+<div class="row">
+{% if not meta.preview %}<a hidden class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
+{{save(r)}}</div>
+<a class="out" href="{{f.source}}">{{f.publisher}} source {{icon('arrow')}}</a>
+{% if not meta.preview %}<small>{{file.url.split('/')[2]}} · Checked {{info.checked|stamp}}</small>{% endif %}
+</div></section>
+<div class="cols">
+<section><h2>{{r.terms.name}}</h2>
+<p>{{r.terms.summary}}</p>
+<p><a class="out" href="{{file.notice}}">Publisher notice {{icon('arrow')}}</a> · <a class="out" href="{{r.terms.terms}}">License text {{icon('arrow')}}</a></p>
+<small>{{r.terms.reference}} · Editorial guidance only. Original terms govern.</small>
+{% for use,rule in r.terms.uses.items() %}
+<details><summary>{{use}} <span class="state {{rule[0]}}">{{rule[0]}}</span></summary><p>{{rule[1]}}</p></details>
+{% endfor %}
+</section>
+<section>
+<h2>Character coverage</h2><p>{{info.scripts|join(' · ')}} · {{'{:,}'.format(info.characters)}} mapped characters</p>
+<div class="interactive"><input type="text" id="probe" data-ranges="{{info.ranges|tojson}}" aria-label="Check text" dir="auto" maxlength="150" autocomplete="off" placeholder="Check your text in this font…">
+<p aria-live="polite" id="answer">Text stays on your device.</p></div>
+<small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
+<h2>File details</h2>
+<dl><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
+<dt>Version</dt><dd>{{info.version}}</dd>
+<dt>Style</dt><dd>{{info.style}} · {{info.size|bytesize}}</dd>
+{% for axis,limit in info.axes.items() %}<dt>{{axis}}</dt><dd>{{limit[0]}}–{{limit[2]}} · Default {{limit[1]}}</dd>{% endfor %}
+<dt>Embedding flag</dt><dd>OS/2 fsType {{info.fsType}} · technical metadata only</dd>
+{% if f.member is defined %}<dt>ZIP member</dt><dd>{{f.member}}</dd>{% endif %}</dl>
+{% if file.members is defined %}<details><summary>Archive contents ({{file.members|length}})</summary>{% for path in file.members %}<p>{{path}}</p>{% endfor %}</details>{% endif %}
+<h3>SHA-256 · {{file.format|upper}}</h3><code>{{file.sha256}}</code>
+{% if f.member is defined %}<h3>SHA-256 · extracted font</h3><code>{{info.font_hash}}</code>{% endif %}
+{% if not meta.preview %}
+<h3>Inspection</h3><p>No known malware detected · {{meta.generated|stamp}}</p><small>{{meta.engine}} · OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
+{% endif %}
+<p class="small">{{f.credit or info.copyright}}</p>
+</section></div>
+<div class="row links"><a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
+{% endblock %}

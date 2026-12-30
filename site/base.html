@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'">
+<title>{{ title }}</title>
+<link rel="icon" href="{{ root }}assets/icon.svg">
+<link rel="stylesheet" href="{{ root }}assets/main.css">
+<script defer src="{{ root }}assets/app.js"></script>
+</head>
+<body data-expires="{{ meta.expires }}" data-preview="{{ meta.preview|int }}">
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.8L5 21V4.5a1 1 0 0 1 1-1Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
+</defs></svg>
+{% macro icon(id) -%}<svg class="icon" aria-hidden="true"><use href="#{{ id }}"/></svg>{%- endmacro %}
+{% macro save(r) -%}<button type="button" class="save interactive" data-save="{{r.id}}" aria-label="Save {{r.family.name}}" aria-pressed="false" title="Save on this device">{{ icon('bookmark') }}</button>{%- endmacro %}
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast">
+<a class="brand" href="{{root}}index.html"><img alt="" src="{{root}}assets/icon.svg" width="37" height="37">FontCommons</a>
+<nav aria-label="Main">
+{% for path, label in [('index','Browse fonts'),('licenses','Licenses'),('about','About')] %}
+<a href="{{root}}{{path+'/' if path!='index' else ''}}index.html" {% if path==active %}aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}
+</nav>
+<div class="actions"><a class="saved interactive" href="{{root}}index.html#saved">{{icon('bookmark')}} Saved <span id="total">0</span></a>
+<a class="btn dark" href="{{repo}}/issues/new?template=font.yml">Suggest a font {{icon('arrow')}}</a></div>
+</div></header>
+<main id="main" class="wrap">
+{% if meta.preview %}<p class="notice">Local preview · Download links and data exports are disabled until verification.</p>{% endif %}
+<p id="stale" class="notice" hidden>Verification expired. Downloads are paused until the next check.</p>
+<noscript><p class="notice">Browse the records below. Enable JavaScript to check freshness and use filters.</p></noscript>
+{% block content %}{% endblock %}
+</main>
+<footer><div class="wrap foot"><span>FontCommons · {{fonts|length}} families</span>
+<a href="{{root}}about/index.html#data">Catalog data</a><a href="{{repo}}">GitHub {{icon('arrow')}}</a></div></footer>
+</body></html>

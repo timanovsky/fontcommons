@@ -5,6 +5,7 @@
     "license": "OFL-1.1"
   },
   "IPA": {
+    "required_phrase": "IPAexfont00401.zip",
     "prefix": "https://moji.or.jp/wp-content/ipafont/IPAexfont/",
     "project": "https://moji.or.jp/ipafont/ipaex00401/",
     "license": "IPA"
@@ -22,6 +23,7 @@
     "license": "LicenseRef-18cent"
   },
   "C-DAC": {
+    "required_phrase": "SIL OFL 1.1",
     "prefix": "https://www.cdac.in/index.aspx?id=dl_SakalBharati_Ship",
     "project": "https://www.cdac.in/index.aspx?id=dl_sakal_bharati_font",
     "license": "OFL-1.1"

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+<div><h1>Free fonts, <em>clear licenses.</em></h1>
+<p>Explore typefaces from around the world with direct sources and license details.</p></div>
+<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+<defs><path id="ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs>
+<circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="39"/>
+<text class="round"><textPath href="#ring" textLength="275">FONT COMMONS ✦ OPEN DIRECTORY ✦ </textPath></text>
+<text class="mark" x="60" y="77" text-anchor="middle">ƒc</text></svg>
+</section>
+<section class="interactive" aria-label="Find fonts">
+<div class="controls">
+<label class="search">{{icon('search')}}<input id="query" type="search" aria-label="Search fonts" placeholder="Search fonts, designers or scripts…" maxlength="150"></label>
+{% for group in ['Category','Script','License'] %}
+<label class="field"><select aria-label="{{group}}" data-field="{{group|lower}}"><option value="">{{group}}</option>{% for item in groups[group] %}<option>{{item}}</option>{% endfor %}</select></label>
+{% endfor %}
+<button class="more" type="button" aria-expanded="false" aria-controls="extra">{{icon('filter')}} Filters</button>
+</div>
+<div id="extra" hidden>
+{% for group in ['Publisher','Use','Format'] %}
+<label class="field"><select aria-label="{{group}}" data-field="{{group|lower}}"><option value="">{{'Allowed use' if group=='Use' else group}}</option>{% for item in groups[group] %}<option>{{item}}</option>{% endfor %}</select></label>
+{% endfor %}
+<label class="field"><select data-field="collection" aria-label="Collection"><option value="open">Open licenses</option><option value="restricted">Free with restrictions</option></select></label>
+<label class="check"><input type="checkbox" id="variable"> Variable only</label>
+<div class="coverage"><input type="text" dir="auto" id="chars" maxlength="120" autocomplete="off" aria-label="Check characters" placeholder="Check my characters…"><small>Find every character · checked on this device</small></div>
+</div></section>
+<div class="bar"><h2 id="count" aria-live="polite">{{fonts|length}} font families</h2><button class="textlink" id="reset" hidden>Clear filters</button>
+<label class="sort interactive"><select id="sort" aria-label="Sort fonts"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="size">Smallest file</option><option value="coverage">Most characters</option></select></label>
+</div>
+<div id="empty" hidden><h2>No matching fonts</h2><p>Try a different search or clear the filters.</p></div>
+<div class="grid">
+{% for r in fonts %}
+{% set f = r.family %}
+<article class="card" data-name="{{f.name}}" data-key="{{r.id}}" data-rank="{{loop.index}}" data-size="{{r.file.bytes}}" data-chars="{{r.info.characters}}" data-variable="{{r.info.axes|length}}" data-collection="{{'open' if r.terms.open else 'restricted'}}" data-category="{{f.category}}" data-script="{{r.info.scripts|join('|')}}" data-license="{{r.terms.short}}" data-format="{{r.file.format|upper}}" data-publisher="{{f.publisher}}" data-use="{% for op,rule in r.terms.uses.items() if rule[0]=='Allowed' %}{{op}}|{% endfor %}" data-keywords="{{f.aliases|default([])|join(' ')}} {{f.specimen}}" data-ranges="{{r.info.ranges|tojson}}">
+<a href="fonts/{{r.id}}/index.html">
+<div class="sample tint{{(loop.index0%9)}}"><img src="assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}" {% if loop.index>6 %}loading="lazy"{% endif %}></div>
+<div class="info"><div><h3>{{f.name}}</h3><p>{{f.category}}<span>·</span>{{'Variable' if r.info.axes else r.info.style}}</p></div><span class="tag">{{r.terms.short}}</span></div>
+</a>{{ save(r) }}
+</article>
+{% endfor %}
+</div>
+{% if not fonts %}<p>No downloads passed the latest checks. Please check back later.</p>{% endif %}
+{% endblock %}

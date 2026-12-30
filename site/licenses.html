@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="prose"><h1>License guide</h1>
+<p>Each record links to the license supplied for that release. Use the guide to narrow your search, then check the publisher’s terms before using a file.</p>
+<p><strong>Allowed</strong> indicates a documented use. <strong>Conditional</strong> means obligations apply. <strong>Unresolved</strong> means we cannot confirm permission. <strong>Prohibited</strong> indicates an explicit restriction. The use filter includes only Allowed results.</p>
+{% for id, rule in licenses.items() %}
+<section><h2>{{rule.name}}</h2>
+<p>{{rule.summary}}</p>
+<p><a class="out" href="{{rule.terms}}">Read terms {{icon('arrow')}}</a> · <a href="../index.html?license={{rule.short|quote}}">Browse fonts</a></p>
+<small>{{rule.reference}}</small>
+{% for use, note in rule.uses.items() %}<details><summary>{{use}} <span class="state {{note[0]}}">{{note[0]}}</span></summary><p>{{note[1]}}</p></details>{% endfor %}
+</section>{% endfor %}
+</section>{% endblock %}
