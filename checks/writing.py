@@ -34,6 +34,11 @@ def registry() -> dict:
     return data
 
 
+def is_text_face(family: dict, rules: dict) -> bool:
+    # Icons and wireframe placeholders can map and shape entire alphabets.
+    return family["category"] != "Icons" and family["face_id"] not in rules["placeholder_faces"]
+
+
 def gaps(text: str, points: set[int]) -> list[str]:
     return [f"U+{n:04X}" for n in dict.fromkeys(map(ord, text)) if n not in points]
 

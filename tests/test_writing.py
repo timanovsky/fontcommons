@@ -10,10 +10,11 @@ from unittest.mock import patch
 from jsonschema import ValidationError, Draft202012Validator
 
 from checks import build
-from checks.browse import deltas
+from checks.browse import deltas, listing
 from checks.catalog import inspection_key, load, ROOT
 from checks.contracts import contracts
 from checks.indexes import indexes
+from checks.scan import script_counts
 from checks.sitecheck import validate
 from checks.revisions import pin
 from checks.writing import gaps, grade, registry
@@ -70,11 +71,52 @@ class WritingTests(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 check.validate(group | {"letters":sample | {"image":bad}})
 
+    def test_browse_requires_a_rendered_standard_for_registered_scripts(self):
+        rules = registry()
+        row = json.loads((ROOT/"catalog/revisions/f-2vrx49fz@1.json").read_bytes())
+        row["availability"] = "verified"
+        partial = dict(text="ЁЅІЇЈАВЕ", image="cyrl-partial.png")
+        standard = dict(text=rules["scripts"]["Cyrl"]["standard"], image=None)
+        latin = dict(text=rules["scripts"]["Latn"]["standard"], image="latn-standard.png")
+        row["info"].update(orthographies={}, writing={
+            "Cyrl": dict(letters=40, samples=dict(standard=standard, partial=partial)),
+            "Latn": dict(letters=100, samples=dict(standard=latin)),
+        })
+        views = indexes([row], rules)
+        card = listing(row, 0, views, {}, rules)
+        self.assertNotIn("Cyrillic", card["variants"])
+        self.assertEqual(card["script"], ["Latin"])
+        self.assertEqual(card["variants"]["Latin"], [latin["image"], latin["text"]])
+        self.assertEqual(views["scripts"]["Cyrl"]["families"][0]["samples"]["partial"], partial)
+
     def test_unregistered_script(self):
-        info = dict(writing={"Brai":{"letters":10,"samples":{"standard":{"image":None}}}},
-                    orthographies={})
-        result = indexes([dict(id="example", terms={"open":True}, info=info)], registry())
-        self.assertEqual(result["scripts"]["Brai"]["verified"],0)
+        rules = registry()
+        row = json.loads((ROOT/"catalog/revisions/f-2vrx49fz@1.json").read_bytes())
+        row["availability"] = "verified"
+        samples = dict(standard=dict(image=None), partial=dict(image="brai-partial.png", text="⠁⠃"))
+        row["info"].update(writing={"Brai":dict(letters=10, samples=samples)}, orthographies={})
+        views = indexes([row], rules)
+        self.assertEqual(views["scripts"]["Brai"]["verified"], 0)
+        self.assertEqual(listing(row, 0, views, {}, rules)["variants"]["Braille"],
+                         ["brai-partial.png", "⠁⠃"])
+
+    def test_placeholder_faces_do_not_supply_text_evidence(self):
+        rules = registry()
+        chars = list(map(ord, "КнигаисловABCDEFGHIJ"))
+        for key in ("f-ywjfchjs", "f-ggrmyhkd", "f-ny22jetn"):
+            with self.subTest(key=key):
+                row = json.loads((ROOT/f"catalog/revisions/{key}@1.json").read_bytes())
+                family = row["family"]
+                self.assertEqual(rules["placeholder_faces"][family["face_id"]], family["name"])
+                self.assertFalse(script_counts(chars, family, rules))
+                row["availability"] = "verified"
+                row["info"].update(writing={}, orthographies={}, languages={})
+                card = listing(row, 0, {}, {}, rules)
+                self.assertFalse(card["textFace"])
+                self.assertEqual(card["specimen"], family["specimen"])
+        ordinary = dict(category="Display", face_id="a-00000000")
+        self.assertEqual(script_counts(chars, ordinary, rules), {"Cyrl":10, "Latn":10})
+        self.assertFalse(script_counts(chars, dict(ordinary, category="Icons"), rules))
 
     @patch.dict(os.environ, PUBLIC_REPO="false", SITE_URL="", REPORT_EMAIL="")
     def test_verified_snapshot_and_withdrawal(self):

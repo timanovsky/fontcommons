@@ -1,5 +1,10 @@
 {
-  "version": 2,
+  "version": 3,
+  "placeholder_faces": {
+    "a-ax8q4rpd": "Flow Block",
+    "a-34ff6zjs": "Flow Circular",
+    "a-z99888fe": "Flow Rounded"
+  },
   "scripts": {
     "Arab": {
       "name": "Arabic",

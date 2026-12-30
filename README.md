@@ -277,9 +277,15 @@ substitute the current file when a specific revision was requested.
 Use `scripts/index.html` and `languages/index.html` to compare a standard
 sample across faces. Script pages also offer letters and numerals. Open
 a specimen at full size for smaller screens. The script filter on the
-home page swaps in the same PNGs. When both filters are active, the more
-specific language sample is displayed. Full matches appear first by default.
-Include partial matches to see missing code points or fallback letters.
+home page requires a rendered standard sample when one is defined. Scripts
+without a standard sample use mapped letters. When both filters are active,
+the more specific language sample is displayed. On comparison pages, select
+**Include partial matches** to see missing code points or fallback letters.
+
+Icon fonts and the layout placeholders listed by face ID in
+`placeholder_faces` keep their family specimens and character maps. They
+are excluded from script, language and character searches because their
+glyphs stand in for text.
 
 The [versioned registry](catalog/writing.json) uses ISO 15924 script codes,
 language tags and local profile keys. The historical Russian profile uses

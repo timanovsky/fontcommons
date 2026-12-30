@@ -23,6 +23,7 @@
 <section id="writing" class="writing">
 <div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../scripts/index.html">All scripts →</a></div>
 {% if f.category == "Icons" %}<p class="small">This font maps characters to icons. These mappings do not establish language support.</p>
+{% elif f.face_id in rules.placeholder_faces %}<p class="small">This placeholder font draws bars in place of letters for layout mockups. Its character mappings are excluded from text searches.</p>
 {% elif not info.writing %}<p class="small">No writing system samples were verified for this file.</p>
 {% else %}<p class="small">Rendered from this file. Select a sample to compare the same text across families.</p>
 <div class="grid">
@@ -50,7 +51,7 @@
 </section>
 <section>
 <h2>Character coverage</h2><p>{% if info.scripts %}{{info.scripts|join(' · ')}} · {% endif %}{{'{:,}'.format(info.characters)}} mapped characters</p>
-{% if f.category != "Icons" %}
+{% if is_text_face(f, rules) %}
 <div class="interactive"><input type="text" id="probe" data-ranges="{{info.ranges|tojson}}" aria-label="Check text" dir="auto" maxlength="150" autocomplete="off" placeholder="Check your text in this font…">
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>

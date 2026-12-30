@@ -7,9 +7,11 @@
     "key": {"type":"string","pattern":"^[a-z]{2,3}(-[a-z]+)?$"}
   },
   "type":"object","additionalProperties":false,
-  "required":["version","scripts","languages","reviews"],
+  "required":["version","scripts","languages","reviews","placeholder_faces"],
   "properties":{
     "version":{"type":"integer","minimum":1},
+    "placeholder_faces":{"type":"object","propertyNames":{"pattern":"^a-[0-9abcdefghjkmnpqrstvwxyz]{8}$"},
+      "additionalProperties":{"$ref":"#/$defs/text"}},
     "scripts":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/script"},
       "additionalProperties":{"type":"object","additionalProperties":false,
         "required":["name","tag","standard","letters","numerals"],

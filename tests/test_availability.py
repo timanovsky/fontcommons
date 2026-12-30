@@ -9,6 +9,7 @@ from unittest.mock import patch
 from checks import build
 from checks.availability import WARNING, cutoff, evidence, outage_status, retained
 from checks.fetch import network_failure
+from checks.writing import registry
 
 
 def utc(year, month, day):
@@ -37,10 +38,43 @@ class AvailabilityTests(unittest.TestCase):
                     ValueError("Blocked"), ValueError("OpenType validation failed")):
             self.assertFalse(network_failure(exc))
 
+    def test_placeholder_keeps_cached_specimen_without_old_language_claims(self):
+        rules = registry()
+        key = "f-ywjfchjs"
+        row = json.loads((build.ROOT/f"catalog/revisions/{key}@1.json").read_bytes())
+        family, file = row["family"], row["file"]
+        file["url"] = "official"
+        last = utc(2024, 1, 31)
+        row["info"].update(checked=last, notice=file["notice_sha256"], status=200,
+                           media="font/ttf", host="example.org")
+        package = family["download"]
+        catalog = ({key:family}, {package:file}, {family["license"]:row["terms"]})
+        report = dict(commit="main", at=last+1, unavailable=[package])
+        with TemporaryDirectory() as tmp, patch.object(build, "ROOT", Path(tmp)), \
+                patch.object(build, "load", return_value=catalog):
+            root = Path(tmp)
+            for name in ("blocked", "featured"):
+                build.export(root/f"catalog/{name}.json", [])
+            prior = root/".work/previous"
+            build.export(prior/"last-verified.json", dict(families={key:evidence(row)}))
+            site = prior/"site"
+            (site/"assets").mkdir(parents=True)
+            (site/f"assets/{key}.png").touch()
+            samples = {m:dict(text=rules["scripts"]["Cyrl"][m], image=f"cyrl-{m}.png")
+                       for m in ("standard", "letters", "numerals")}
+            old_info = dict(row["info"], writing={"Cyrl":dict(samples=samples)},
+                            orthographies={"ru":dict(sample=samples["standard"], review=None)})
+            build.export(site/f"v1/{key}.json", dict(preview=False, record=dict(row, info=old_info),
+                                                    registry_version=2))
+            rows = []
+            self.assertEqual(build.retain_outages(rows, report, {key:[row]}, rules), {key:site})
+            for field in ("scripts", "languages", "writing", "orthographies"):
+                self.assertFalse(rows[0]["info"][field])
+
     def test_rolling_state_and_recovery(self):
         key = "f-0ch0zqt6"
         last = utc(2024, 1, 31)
-        family = dict(name="Test", download="p", face_id="a", license="OFL", member="font.ttf")
+        family = dict(name="Test", category="Display", download="p", face_id="a", license="OFL", member="font.ttf")
         file = dict(sha256="package", url="official", notice="license", notice_sha256="terms",
                     members={"font.ttf":"face"})
         info = dict(checked=last, notice="terms", font_hash="face", status=200,
@@ -62,7 +96,7 @@ class AvailabilityTests(unittest.TestCase):
 
             def run(at, rows, offline=True):
                 build.retain_outages(rows, dict(report, at=at, unavailable=["p"] if offline else []),
-                                     history, {})
+                                     history, {"placeholder_faces": {}})
                 state = (root/"next"/"last-verified.json").read_bytes()
                 prior.write_bytes(state)
                 return json.loads(state)["families"]

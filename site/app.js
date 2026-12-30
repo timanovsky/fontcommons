@@ -259,7 +259,7 @@ function refresh(extend = false, append = false) {
         !terms.every(t => row.search.includes(t)) ||
         !active.every(([key,value]) => Array.isArray(row[key]) ? row[key].includes(value) : row[key] === value) ||
         (variant && !row.variants[variant]) || (script.value && !row.variants[script.value]) ||
-        (points.length && (row.category === 'Icons' || !points.every(n => covers(coverage[row.key],n))))) continue;
+        (points.length && (!row.textFace || !points.every(n => covers(coverage[row.key],n))))) continue;
     totals.All++;
     if (use.value) {
       const [state] = rules[row.terms].uses[use.value];

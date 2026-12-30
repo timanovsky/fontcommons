@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import io
 import json
@@ -15,7 +16,7 @@ import unicodedata
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-from checks.writing import normalize, registry, specimens
+from checks.writing import is_text_face, normalize, registry, specimens
 from checks.catalog import ROOT, blocked, inspection_key, load, read, digest
 
 MB = 1024 * 1024
@@ -177,10 +178,17 @@ def inspect(data: bytes, entry: dict, preview: bool,
         return parts
 
 
+def script_counts(chars: list[int], family: dict, rules: dict) -> Counter[str]:
+    from fontTools.unicodedata import script
+
+    if not is_text_face(family, rules):
+        return Counter()
+    return Counter(script(chr(c)) for c in chars if chr(c).isalpha())
+
+
 def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
     from fontTools.ttLib import TTFont
-    from fontTools.unicodedata import script, script_name
-    from collections import Counter
+    from fontTools.unicodedata import script_name
     from PIL import Image, ImageFont, features
 
     font = TTFont(io.BytesIO(raw), lazy=False)
@@ -193,9 +201,7 @@ def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
             ranges.append([value, value])
         else:
             ranges[-1][1] = value
-    # Icon fonts can place pictograms at Unicode letter code points.
-    counts = Counter() if family.get("category") == "Icons" else Counter(
-        script(chr(c)) for c in chars if chr(c).isalpha())
+    counts = script_counts(chars, family, rules)
     scripts = [script_name(tag) for tag, n in counts.most_common() if n >= 10 and tag not in ("Zyyy","Zinh","Zzzz")]
     names = font["name"]
     axes = {a.axisTag: [a.minValue, a.defaultValue, a.maxValue] for a in font["fvar"].axes} if "fvar" in font else {}

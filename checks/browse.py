@@ -5,6 +5,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from checks.writing import is_text_face
+
 PAGE_SIZE = 60
 
 
@@ -26,14 +28,17 @@ def deltas(ranges: list) -> list[int]:
     return encoded
 
 
-def listing(row: dict, rank: int, views: dict, cached: dict) -> dict:
+def listing(row: dict, rank: int, views: dict, cached: dict, rules: dict) -> dict:
     family, info, terms = row["family"], row["info"], row["terms"]
     variants = {}
     for code, entry in info["writing"].items():
         samples = entry["samples"]
-        sample = samples["standard"] if samples["standard"]["image"] else samples.get("partial")
+        group = views["scripts"][code]
+        # Only scripts without a standard text need mapped-letter previews here.
+        sample = samples["standard"] if group["standard"] else samples.get("partial")
         if sample and sample["image"]:
-            variants[views["scripts"][code]["name"]] = [sample["image"], sample["text"]]
+            variants[group["name"]] = [sample["image"], sample["text"]]
+    scripts = list(variants)
     for key, entry in info["orthographies"].items():
         sample = entry["sample"]
         if sample["image"]:
@@ -43,8 +48,8 @@ def listing(row: dict, rank: int, views: dict, cached: dict) -> dict:
         publisher=family["publisher"], style="Variable" if info["axes"] else info["style"],
         variable=bool(info["axes"]), size=row["file"]["bytes"], chars=info["characters"],
         format=row["file"]["format"].upper(), license=terms["short"], terms=terms["id"],
-        collection="open" if terms["open"] else "restricted", script=info["scripts"],
-        language=list(info["languages"]), variants=variants,
+        collection="open" if terms["open"] else "restricted", script=scripts,
+        textFace=is_text_face(family, rules), language=list(info["languages"]), variants=variants,
         specimen=family["specimen"] if row["availability"] == "verified" or row["id"] in cached else None,
         availability=row["availability"], checked=info["checked"] if row["availability"] != "verified" else None,
         keywords=" ".join([info["font_hash"], family["face_id"], family["download"],
@@ -52,14 +57,16 @@ def listing(row: dict, rank: int, views: dict, cached: dict) -> dict:
                            *family.get("aliases", []), family["specimen"]]))
 
 
-def browser_assets(output: Path, site: Path, records: list, views: dict, cached: dict) -> dict:
+def browser_assets(output: Path, site: Path, records: list, views: dict,
+                   cached: dict, rules: dict) -> tuple[dict, list[str]]:
     def script(name, variable, data):
         text = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         return asset(output, name, f"window.{variable}={text};\n".encode())
 
-    rows = [listing(r, i, views, cached) for i, r in enumerate(records)]
+    rows = [listing(r, i, views, cached, rules) for i, r in enumerate(records)]
     coverage = {r["id"]: deltas(r["info"]["ranges"]) for r in records}
-    return dict(app=asset(output, "app.js", (site/"app.js").read_bytes()),
-                css=asset(output, "main.css", (site/"main.css").read_bytes()),
-                index=script("browse.js", "fontRows", rows),
-                coverage=script("coverage.js", "fontCoverage", coverage))
+    assets = dict(app=asset(output, "app.js", (site/"app.js").read_bytes()),
+                  css=asset(output, "main.css", (site/"main.css").read_bytes()),
+                  index=script("browse.js", "fontRows", rows),
+                  coverage=script("coverage.js", "fontCoverage", coverage))
+    return assets, sorted({s for row in rows for s in row["script"]})

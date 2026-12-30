@@ -20,7 +20,7 @@ from checks.browse import PAGE_SIZE, browser_assets
 from checks.availability import evidence, previous, retained
 from checks.revisions import archived, histories, metadata
 from checks.contracts import contracts
-from checks.writing import images, registry
+from checks.writing import images, is_text_face, registry
 from checks.indexes import indexes, documents, google_coverage
 from checks.catalog import ROOT, blocked, inspection_key, load, read
 
@@ -117,6 +117,9 @@ def retain_outages(records: list[dict], report: dict, history: dict, rules: dict
                 continue
             info = dict(history[key][-1]["info"], writing={}, orthographies={}, languages={})
             info.update({k:v for k,v in prior.items() if k != "identity"})
+            text_face = is_text_face(family, rules)
+            if not text_face:
+                info["scripts"] = []
             # Use the original verified images, never render uninspected bytes.
             for folder in ("site", "legacy"):
                 site = base/"previous"/folder
@@ -130,6 +133,8 @@ def retain_outages(records: list[dict], report: dict, history: dict, rules: dict
                         not (site/"assets"/(key+".png")).is_file()):
                     continue
                 sources[key] = site
+                if not text_face:
+                    break  # Keep the family preview, discard legacy text evidence.
                 prior_info = last["info"]
                 for code, script in prior_info["writing"].items():
                     definition = rules["scripts"].get(code, {})
@@ -192,7 +197,7 @@ def main(preview: bool = False) -> None:
     (out/"assets").mkdir(parents=True)
     (out/".nojekyll").touch()
     shutil.copyfile(ROOT/"site/icon.svg", out/"assets/icon.svg")
-    assets = browser_assets(out/"assets", ROOT/"site", records, views, cached)
+    assets, scripts = browser_assets(out/"assets", ROOT/"site", records, views, cached, rules)
     env = Environment(loader=FileSystemLoader(ROOT/"site"), autoescape=select_autoescape(),
                       undefined=StrictUndefined, trim_blocks=True,lstrip_blocks=True)
     env.policies["json.dumps_kwargs"] = dict(sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -203,7 +208,7 @@ def main(preview: bool = False) -> None:
     licenses = {r["terms"]["id"]:r["terms"] for r in records}
     groups = {"Category":sorted({r["family"]["category"] for r in records}),
               "Language":sorted({lang for r in records for lang in r["info"]["languages"]}),
-              "Script":sorted({s for r in records for s in r["info"]["scripts"]}),
+              "Script":scripts,
               "License":sorted({r["terms"]["short"] for r in records}),
               "Publisher":sorted({r["family"]["publisher"] for r in records}),
               "Use":list(next(iter(licenses.values()))["uses"]) if licenses else [],
@@ -211,7 +216,7 @@ def main(preview: bool = False) -> None:
     base = site_url()
     repo = REPO if os.getenv("PUBLIC_REPO") == "true" else ""
     env.globals.update(assets=assets, page_size=PAGE_SIZE, report_email=report_email(), use_labels=USE_LABELS,
-                       cached_specimens=set(cached))
+                       cached_specimens=set(cached), is_text_face=is_text_face)
     by_id = {r["id"]:r for r in records}
     def page(destination: str, template: str, title: str, **values: object) -> None:
         target = out/destination
