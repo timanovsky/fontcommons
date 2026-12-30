@@ -62,7 +62,7 @@ def unpack(data: bytes, entry: dict) -> dict[str, bytes]:
 
 
 def scanner_version() -> str:
-    version = subprocess.check_output(["clamscan", "--database=/db", "--version"], text=True, timeout=20).strip()
+    version = subprocess.check_output(["clamdscan", "-c", "checks/clamd.conf", "--version"], text=True, timeout=20).strip()
     # ClamAV reports the daily database time in local time. Container uses UTC.
     stamp = time.mktime(time.strptime(version.split("/")[-1], "%a %b %d %H:%M:%S %Y"))
     if not 0 <= time.time() - stamp < 48 * 3600:

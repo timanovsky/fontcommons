@@ -1,6 +1,6 @@
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl clamav clamav-daemon clamav-freshclam opentype-sanitizer \
+    ca-certificates curl clamav clamav-daemon clamdscan clamav-freshclam opentype-sanitizer \
     python3 python3-fonttools python3-pil libraqm0 python3-jsonschema python3-jinja2 \
  && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 TZ=UTC
