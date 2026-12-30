@@ -6,11 +6,34 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
 from checks.catalog import ROOT, id_pattern, mint
 from checks.revisions import archived, histories, pin
 
 
 class RevisionTests(unittest.TestCase):
+    def test_lookup_links(self):
+        key = "f-mv68490v"
+        row = histories(ROOT/"catalog/revisions")[key][0]
+        template = Environment(loader=FileSystemLoader(ROOT/"site"), undefined=StrictUndefined,
+                               autoescape=True).get_template("lookup.html")
+        for current in (1, 2, None):
+            with self.subTest(current=current):
+                html = template.render(
+                    lookup={"matches":[row], "font_sha256":row["info"]["font_hash"]},
+                    by_id={key:{"revision":current}} if current else {},
+                    root="../../../", title="Lookup", active="lookup", repo="", fonts=[],
+                    meta={"preview":False, "expires":123})
+                self.assertIn('href="entity.json"', html)
+                self.assertEqual(f'href="../../../{key}@1/index.html">Matching revision 1' in html,
+                                 current != 1)
+                self.assertEqual(f'href="../../../{key}/index.html">' in html, current is not None)
+                if current:
+                    self.assertIn(f"Current listing (revision {current})", html)
+                else:
+                    self.assertIn("Current listing unavailable", html)
+
     def test_generator_cli(self):
         output = subprocess.check_output([sys.executable, "-m", "checks.catalog",
                                           "--new", "f", "a", "p", "l", "f"], cwd=ROOT, text=True)

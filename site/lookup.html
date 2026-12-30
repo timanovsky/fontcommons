@@ -9,11 +9,18 @@
 {% for r in lookup.matches|reverse %}
 <section>
 <h2><bdi>{{r.family.name}}</bdi> · {{r.info.style}}</h2>
-<p>{{r.info.version or 'Version unspecified'}} · {{r.family.face_id}}</p>
-<p><a href="{{root}}{{r.id}}@{{r.revision}}/index.html">{{r.id}}@{{r.revision}}</a>
-{% if r.id in by_id and by_id[r.id].revision == r.revision %}
- · <a href="{{root}}{{r.id}}/index.html">Current listing →</a>
-{% else %} · Archived{% endif %}</p>
+<p>{{r.info.version or 'Version unspecified'}} · {{r.family.face_id}} · {{r.id}}@{{r.revision}}</p>
+{% set current = by_id.get(r.id) %}
+<div class="related">
+{% if not current or current.revision != r.revision %}
+<a href="{{root}}{{r.id}}@{{r.revision}}/index.html">Matching revision {{r.revision}}</a>
+{% endif %}
+{% if current %}
+<a href="{{root}}{{r.id}}/index.html">Current listing{% if current.revision %} (revision {{current.revision}}){% endif %} →</a>
+{% else %}
+<span>Current listing unavailable</span>
+{% endif %}
+</div>
 </section>
 {% endfor %}
 <small>Matching bytes do not establish permission or safety. Check the current listing and publisher’s terms before use.</small>
