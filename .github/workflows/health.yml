@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   freshness:
@@ -16,6 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Read verification history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m checks.restore --health
       - name: Check age and expected families on the live site
         env:
           SITE_URL: ${{ vars.SITE_URL }}
@@ -23,6 +28,6 @@ jobs:
           set -euo pipefail
           url="${SITE_URL:-https://timanovsky.github.io/fontcommons/}"
           for name in catalog restricted; do
-            curl -fsS --proto '=https' --max-time 40 --retry 2 "${url%/}/v1/$name.json" -o "$name.json"
+            curl --compressed -fsS --proto '=https' --max-time 40 --retry 2 "${url%/}/v1/$name.json" -o "$name.json"
           done
           python3 -m checks.health

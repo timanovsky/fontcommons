@@ -28,10 +28,37 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 The build uses relative paths for GitHub project Pages. It withholds
-unverified records. Buttons expire within 48 hours of the last full scan.
+never-verified records. Buttons expire within 48 hours of the last full scan.
 Dispatch a fresh run for a new snapshot. Pages, scheduled verification
 and the separate health check remain off until `PAGES_ENABLED=true`.
 Repository visibility controls the contribution links independently.
+
+## Publisher outages
+
+An unsuccessful network request can reflect the checker’s location. Keep
+the previously verified family in the directory with its original publisher
+URL, hashes and last successful verification time. Each build calculates
+the age in UTC. Show a warning strictly after 49 days and remove the listing
+at the three-calendar-month anniversary, clamped to the last day of the
+target month. Continue checking the catalog entry daily. A successful
+verification restores the listing and resets its date. Historical revision
+and hash records remain available.
+
+In JSON, `availability` is `verified`, `unconfirmed` or `warning`. Use
+`last_verified` in the index or `record.info.checked` on family records.
+The HTTP result and other inspection evidence describe that successful
+check. The CSV includes `availability` and `checked_utc`. A new snapshot
+does not imply that all its URLs were reachable. Check snapshot expiry
+separately and verify the publisher bytes before use.
+
+The release workflow restores a compact `last-verified` artifact from the
+previous successful main build. Each successful run carries dates forward
+without refreshing them on failures. Prior PNGs come from the short-lived
+site artifact if available. No font binaries are cached. The health check
+uses the same dates to distinguish planned removals from missing records.
+Local builds can use `python -m checks.restore` after the scan with read
+access to repository Actions. Offline builds without prior evidence include
+only the current scan results.
 
 ## Google Fonts coverage
 

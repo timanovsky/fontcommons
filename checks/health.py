@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import time
 
+from checks.availability import evidence, previous, retained
 from checks.withdrawals import blocked
 
 
@@ -22,6 +23,7 @@ def check(root: Path, now: int) -> None:
     current = set(published)
     catalog = root/"catalog"
     denied = set(json.loads((catalog/"blocked.json").read_bytes()))
+    history = previous(root/".work/previous")
     expected, errors = set(), []
     terms = {}
     for path in (catalog/"licenses").glob("*.json"):
@@ -34,12 +36,21 @@ def check(root: Path, now: int) -> None:
         entry = json.loads((catalog/"downloads"/(key+".json")).read_bytes())
         if blocked(key, entry, denied):
             continue
+        prior = history.get(path.stem)
+        status = retained(family, dict(entry, publisher=family["publisher"]), prior, main["generated"])
+        if status == "expired":
+            continue
         expected.add(path.stem)
         label = f"{path.stem} ({family['name']})"
         if path.stem not in current:
             errors.append(f"missing {label}")
             continue
         row = published[path.stem]
+        if history and (not prior or prior != evidence(row) or
+                        row["availability"] not in ("verified", status) or
+                        (row["availability"] == "verified" and
+                         not 0 <= main["generated"] - prior["checked"] < 7 * 86400)):
+            errors.append(f"invalid verification date or availability for {label}")
         face = entry["members"][family["member"]] if "member" in family else entry["sha256"]
         if (row["family"] != family or row["file"] != dict(entry, publisher=family["publisher"]) or
                 row["terms"] != terms[family["license"]] or row["info"]["font_hash"] != face or

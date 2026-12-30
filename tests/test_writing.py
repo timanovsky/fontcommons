@@ -143,6 +143,28 @@ class WritingTests(unittest.TestCase):
                 (out/"v1"/sample["image"]).write_bytes(b"change")
                 with self.assertRaisesRegex(ValueError, "Checksum"):
                     validate(out,folder)
+                # Roll a real build forward through a network outage. Only the
+                # snapshot timestamp advances, never the original download date.
+                prior = root/".work/previous"
+                prior.mkdir()
+                state = json.loads((root/".work/next/last-verified.json").read_bytes())
+                last = now - 50 * 86400
+                state["families"]["f-mv68490v"]["checked"] = last
+                (prior/"last-verified.json").write_text(json.dumps(state))
+                outage = dict(report, results={}, unavailable=["p-ybp1269d"])
+                (root/".work/results/report.json").write_text(json.dumps(outage))
+                build.main()
+                validate(out, folder)
+                row = json.loads(current.read_bytes())["record"]
+                self.assertEqual(row["availability"], "warning")
+                self.assertEqual(row["info"]["checked"], last)
+                self.assertEqual(row["file"]["url"], amiri["url"])
+                self.assertGreater(json.loads(current.read_bytes())["expires"], now)
+                page = (out/"f-mv68490v/index.html").read_text()
+                self.assertIn("over 7 weeks", page)
+                self.assertIn(amiri["url"], page)
+                self.assertIn("warning", (out/"v1/catalog.csv").read_text())
+                self.assertEqual(json.loads((out/"v1/index.json").read_bytes())["families"][0]["last_verified"], last)
                 (root/"catalog/blocked.json").write_text(json.dumps([amiri["sha256"]]))
                 build.main()
                 validate(out,folder)

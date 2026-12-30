@@ -35,11 +35,13 @@ def indexes(records: list[dict], rules: dict) -> dict:
 def google_coverage(records: list[dict]) -> dict:
     """Track a complete upstream snapshot separately from live download eligibility."""
     inventory = read(ROOT / "catalog/google.json")
-    live = {r["id"]: r["family"]["name"] for r in records}
+    live = {r["id"]: r for r in records}
     rows = []
     for item in inventory["families"]:
-        active = live.get(item["id"]) == item["name"]
-        rows.append(dict(id=item["id"], name=item["name"], status="verified" if active else "withheld",
+        row = live.get(item["id"])
+        active = row and row["family"]["name"] == item["name"]
+        status = row.get("availability", "verified") if active else "withheld"
+        rows.append(dict(id=item["id"], name=item["name"], status=status,
                          reason=None if active else item.get("reason", "No current verification")))
     return dict(as_of=inventory["as_of"], families=rows)
 
@@ -50,7 +52,7 @@ def documents(records: list[dict], rules: dict, snapshot: dict) -> dict:
         dict(id=r["id"], revision=r["revision"], name=r["family"]["name"],
              aliases=r["family"].get("aliases", []), category=r["family"]["category"],
              style=r["info"]["style"], license=r["terms"]["id"], open=r["terms"]["open"],
-             metadata=r["id"]+".json",
+             metadata=r["id"]+".json", availability=r["availability"], last_verified=r["info"]["checked"],
              script_samples=sorted(k for k,v in r["info"]["writing"].items() if v["samples"]["standard"]["image"]),
              language_samples=sorted(k for k,v in r["info"]["orthographies"].items() if v["sample"]["image"]))
         for r in sorted(records, key=lambda row:row["family"]["name"].casefold())

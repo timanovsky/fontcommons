@@ -40,6 +40,7 @@
 {% if script and not sample.image %}<p>Partial · {{sample.missing|join(' ') or 'No standard rendering'}}</p>{% endif %}
 {% if not script %}<p>{{entry.level|replace('-',' ')|capitalize}}</p>{% endif %}
 </div><span class="tag">{{r.terms.short}}{% if not entry.open %} · Restricted{% endif %}</span></div>
+{{availability(r)}}
 </a>{% if sample.image %}<a class="enlarge" href="../../v1/{{sample.image}}" aria-label="View {{r.family.name}} specimen at full size">Full size ↗</a>{% endif %}{{save(r)}}</article>
 {% endfor %}
 </div>

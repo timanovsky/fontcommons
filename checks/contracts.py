@@ -52,7 +52,8 @@ def contracts() -> dict:
     family, download, license_rule = [read(ROOT/f"schema/{name}.json") for name in ("families","downloads","licenses")]
     download["properties"]["publisher"] = string
     download["required"].append("publisher")
-    record = obj(id=slug, revision=revision, rank=number, family=family, file=download, terms=license_rule, info=info)
+    availability = {"enum":["verified", "unconfirmed", "warning"]}
+    record = obj(id=slug, revision=revision, rank=number, availability=availability, family=family, file=download, terms=license_rule, info=info)
     common = dict(schema={"const":1}, generated=number, expires=number, preview={"const":False},
                   engine=string, shaping=string, policy=sha, commit=string, registry_version=number,
                   samples=mapping(array(string,minItems=2,maxItems=2)))
@@ -61,6 +62,7 @@ def contracts() -> dict:
     ls = dict(**summary, key={"type":"string","pattern":f"^{language}$"}, text=string, repertoire=string,
               scripts=array({"type":"string","pattern":f"^{script}$"}))
     listing = obj(id=slug, revision=revision, name=string, aliases=array(string), category=string,
+                  availability=availability, last_verified=number,
                   style=string, license=string, open=boolean,
                   metadata={"type":"string","pattern":"^"+id_pattern("f")+"[.]json$"},
                   script_samples=array({"type":"string","pattern":f"^{script}$"}),
@@ -68,7 +70,7 @@ def contracts() -> dict:
     payloads = {
         "index":dict(families=array(listing)),
         "google-fonts":dict(as_of=string, families=array(obj(id=slug, name=string,
-                            status={"enum":["verified","withheld"]}, reason=nullable(string)))),
+                            status={"enum":[*availability["enum"],"withheld"]}, reason=nullable(string)))),
         "catalog":dict(families=array(record)), "family":dict(record=record),
         "scripts":dict(scripts=array(obj(**ss))), "languages":dict(languages=array(obj(**ls))),
         "script":dict(script=obj(**ss, families=array(obj(id=slug, open=boolean, **writing)))),

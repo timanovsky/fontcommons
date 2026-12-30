@@ -219,3 +219,8 @@ summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
 summary::before {content:'+'}
 details[open]>summary::before {content:'−'}
 summary .state {margin-left:auto}
+
+.last-check {font-size:14px;line-height:1.5;color:var(--muted);margin:10px 0}
+.card .last-check {margin:0 16px 15px;font-size:13px}
+.last-check.prolonged {color:#764607;background:#fff3d4;border-left:3px solid #c27808;border-radius:5px;padding:9px 12px}
+.last-check strong {display:block}

@@ -28,6 +28,15 @@
 <symbol id="filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
 </defs></svg>
 {% macro icon(id) -%}<svg class="icon" aria-hidden="true"><use href="#{{ id }}"/></svg>{%- endmacro %}
+{% macro availability(r, detail=false) -%}
+{% if not meta.preview and r.availability != "verified" %}
+<div class="last-check{% if r.availability == 'warning' %} prolonged{% endif %}">
+{% if r.availability == 'warning' %}<strong>⚠ No successful check for over 7 weeks</strong>{% endif %}
+Last verified {{r.info.checked|stamp}}.
+{% if detail %}FontCommons couldn’t confirm the download during its latest check. The link may still work from your location.{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
 {% macro save(r) -%}<button type="button" class="save interactive" data-save="{{r.id}}" aria-label="Save {{r.family.name}}" aria-pressed="false" title="Save on this device">{{ icon('bookmark') }}</button>{%- endmacro %}
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap mast">

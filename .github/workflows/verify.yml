@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: directory
@@ -37,31 +38,51 @@ jobs:
         run: docker run --rm --network none -v "$PWD/tests:/repo/tests:ro" -v "$PWD/site:/repo/site:ro" fc-verify python3 -m unittest discover -s tests
       - name: Check anonymous download URLs and inspect pinned files
         run: bash checks/verify.sh
+      - name: Restore last successful download checks from trusted main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m checks.restore
       - name: Build and validate the static site without network
         env:
           PUBLIC_REPO: ${{ !github.event.repository.private }}
           SITE_URL: ${{ vars.SITE_URL }}
           REPORT_EMAIL: ${{ vars.REPORT_EMAIL }}
         run: |
-          mkdir dist
-          sudo chown 65534:65534 dist
+          mkdir dist .work/next
+          sudo chown 65534:65534 dist .work/next
           docker run --rm --network none --read-only --cap-drop ALL \
             -e PUBLIC_REPO -e SITE_URL -e REPORT_EMAIL \
+            -v "$PWD/.work/previous:/repo/.work/previous:ro" \
+            -v "$PWD/.work/next:/repo/.work/next" \
             -v "$PWD/.work/results:/repo/.work/results:ro" \
             -v "$PWD/site:/repo/site:ro" -v "$PWD/dist:/repo/dist" \
             fc-verify sh -ec 'python3 -m checks.build && python3 -m checks.sitecheck'
           python3 - <<'PY'
           import json, os
           report = json.load(open('.work/results/report.json'))
-          summary = str(len(report['results'])) + " verified families · " + report['engine']
+          listed = json.load(open("dist/v1/index.json"))["families"]
+          retained = [r for r in listed if r["availability"] != "verified"]
+          summary = f"{len(report['results'])} verified families · {len(retained)} retained · {report['engine']}"
           print(summary,report['errors'])
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
               print(summary, file=f)
+              for row in retained:
+                  print(f"- Retained {row['id']} ({row['availability']})", file=f)
               for key in report['errors']:
+                  if key in report.get("unavailable", []):
+                      print(f"- Publisher unreachable for {key}", file=f)
+                      continue
                   print(f"- Withheld: {key}", file=f)
                   if report['errors'][key] != 'Blocked':
                       print(f"::warning::Unexpected withholding of {key}. Review the publisher or scanner.")
           PY
+      - name: Save rolling verification dates
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: last-verified
+          path: .work/next/last-verified.json
+          retention-days: 90
+          if-no-files-found: error
       - name: Save site for private inspection
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

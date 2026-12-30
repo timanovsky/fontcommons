@@ -4,16 +4,17 @@
 <p>A community directory of free fonts. We link to the publisher’s download and the evidence for the license on a specific file. A listing may cover just one style of a larger family.</p>
 {% if not meta.preview %}
 <h2 id="google-fonts">Google Fonts coverage</h2>
-{% set held = google.families|selectattr("status","equalto","withheld")|list %}
+{% set held = google.families|rejectattr("status","equalto","verified")|list %}
 <p>{{google.families|length - held|length}} of {{google.families|length}} families in the {{google.as_of}} Google Fonts directory have a verified download here. We select one face per family. Google may add or change families between imports. <a class="out" href="../v1/google-fonts.json">Coverage data · JSON</a></p>
-{% if held %}<details><summary>Withheld from downloads · {{held|length}}</summary>
+{% if held %}<details><summary>Without a current verification · {{held|length}}</summary>
 <p>These entries need another file or further checks. A failed check alone does not establish that a font is unsafe.</p>
-<ul>{% for item in held %}<li><bdi>{{item.name}}</bdi> · {{item.reason}}</li>{% endfor %}</ul>
+<ul>{% for item in held %}<li><bdi>{{item.name}}</bdi> · {{item.reason or 'Previously verified. The publisher link may still work.'}}</li>{% endfor %}</ul>
 </details>{% endif %}
 {% endif %}
 <h2>What belongs here?</h2>
 <p>Public, no-cost HTTPS downloads with identifiable origins and readable terms. No logins, checkout, invitations or file mirrors. Open licenses are the default collection. Any free fonts with usage restrictions appear separately.</p>
 <h2>How the checks work</h2><p>Before publication we fetch the file and notice, check the pinned SHA-256, inspect archives, run ClamAV, validate font structure and draw a fixed specimen. No font software is served here. The original files remain on external servers. Checks cannot guarantee future downloads are safe.</p>
+<p>When we cannot reach a publisher, previously verified listings keep their official download link and show the last successful check. The link may work from your location. We show a warning after seven weeks and remove the listing after three calendar months without a successful check. We keep retrying. Changed files, changed license evidence, blocked files and failed safety checks are withheld immediately.</p>
 <p>Compare the SHA-256 value shown on the record with <code>shasum -a 256 filename</code> on macOS, <code>sha256sum filename</code> on Linux or <code>Get-FileHash filename</code> on Windows. If they differ, stop and report the change.</p>
 <h2 id="evidence">Reading the evidence</h2>
 <p>Partial means the file has some letters in the script but did not pass a sample. Sample verified means the exact string shaped without missing glyphs and rendered. Orthography verified also requires every character in a defined letter set. Human reviewed records include a reviewer and date for that face and registry version.</p>

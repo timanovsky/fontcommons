@@ -45,8 +45,9 @@
 {% set variants = {} %}
 {% for code,item in r.info.writing.items() %}{% set s=item.samples.standard if item.samples.standard.image else item.samples.partial %}{% if s.image %}{% set _=variants.update({views.scripts[code].name:[s.image.split('/')[-1],s.text]}) %}{% endif %}{% endfor %}
 {% for key,item in r.info.orthographies.items() %}{% if item.sample.image %}{% set _=variants.update({'lang-'+rules.languages[key].name:[item.sample.image.split('/')[-1],item.sample.text]}) %}{% endif %}{% endfor %}
-<div class="sample tint{{(loop.index0%9)}}"><img data-variants='{{variants|tojson}}' src="assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}" {% if loop.index>6 %}loading="lazy"{% endif %}></div>
+<div class="sample tint{{(loop.index0%9)}}"><img data-variants='{{variants|tojson}}' {% if r.availability == "verified" or r.id in cached_specimens %}src="assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}"{% else %}src="assets/icon.svg" alt="Specimen unavailable"{% endif %} {% if loop.index>6 %}loading="lazy"{% endif %}></div>
 <div class="info"><div><h3><bdi>{{f.name}}</bdi></h3><p>{{f.category}}<span>·</span>{{'Variable' if r.info.axes else r.info.style}}</p></div><span class="tag">{{r.terms.short}}{% if not r.terms.open %} · Restricted{% endif %}</span></div>
+{{availability(r)}}
 </a><a class="use-detail" hidden href="{{r.id}}/index.html#license"><span></span> <span class="reason"></span></a>{{ save(r) }}
 </article>
 {% endfor %}

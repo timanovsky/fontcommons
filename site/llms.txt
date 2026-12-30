@@ -7,7 +7,7 @@ Snapshot generated {{meta.generated|stamp}}. Expires {{meta.expires|stamp}}. Use
 ## Find fonts
 
 - [Compact directory]({{base}}v1/index.json) lists all current families. Filter families by name, aliases, category, script_samples or language_samples. Require open=true for open licenses.
-- [Google Fonts coverage]({{base}}v1/google-fonts.json) tracks all families in the imported directory. Only verified IDs appear in the live catalog. Withheld entries do not provide downloads.
+- [Google Fonts coverage]({{base}}v1/google-fonts.json) tracks all families in the imported directory. Previously verified entries can remain listed during a network outage. Withheld entries do not provide downloads.
 - [Directory schema]({{base}}v1/schemas/index.json) describes the fields. Resolve metadata and specimen image paths relative to {{base}}v1/.
 - [Scripts]({{base}}v1/scripts.json) uses ISO 15924 codes. For a script, fetch v1/scripts/{lowercase-code}.json and check script.families[].samples.standard.image.
 - [Language samples]({{base}}v1/languages.json) uses profile keys. Fetch v1/languages/{key}.json and check language.families[].level and sample.image. A null image means the complete sample did not pass. A successful sample does not imply full language coverage.
@@ -24,6 +24,8 @@ Snapshot generated {{meta.generated|stamp}}. Expires {{meta.expires|stamp}}. Use
 {% else %}
 No current files passed verification. Historical metadata alone cannot establish current availability.
 {% endif %}
+Check availability in the index or family record. The index last_verified and record.info.checked are the last successful verification in Unix seconds. Treat HTTP and scan details as historical when availability is unconfirmed or warning. The publisher link may still work. Warning begins after seven weeks and the entry leaves the index after three calendar months. Require verified for a fresh download check.
+
 Use record.file.url only for a current unexpired record. These downloads are external. Verify record.file.sha256 before use. For an archive (ZIP, 7z or tar.gz) select record.family.member and verify the extracted font against record.info.font_hash. Never substitute a different revision. Scans can miss threats. License summaries can be wrong and grant no rights. Check publisher terms for the intended use.
 
 ## Bulk data

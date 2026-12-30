@@ -16,6 +16,7 @@ from urllib.parse import quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
+from checks.availability import evidence, previous, retained
 from checks.revisions import archived, histories, metadata
 from checks.contracts import contracts
 from checks.writing import images, registry
@@ -84,8 +85,74 @@ def assemble(report: dict, preview: bool, now: int) -> list[dict]:
             raise ValueError("Inspection hash mismatch")
         rank = featured.index(key) if key in featured else len(featured)
         records.append(dict(id=key, family=family, file=entry, terms=licenses[family["license"]],
-                            info=info, rank=rank))
+                            info=info, rank=rank, availability="verified"))
     return sorted(records, key=lambda x: (x["rank"],x["family"]["name"].casefold()))
+
+
+def retain_outages(records: list[dict], report: dict, history: dict, rules: dict) -> dict[str, Path]:
+    """Keep previously inspected faces during transport failures only."""
+    base = ROOT / ".work"
+    old = previous(base / "previous")
+    state = {row["id"]: evidence(row) for row in records}
+    sources = {}
+    offline = set(report.get("unavailable", []))
+    if offline:
+        families, downloads, licenses = load()
+        denied = set(read(ROOT / "catalog/blocked.json"))
+        featured = read(ROOT / "catalog/featured.json")
+        for key, family in families.items():
+            package = family["download"]
+            if package not in offline or key in state or key not in old or key not in history:
+                continue
+            file = downloads[package]
+            if blocked(package, file, denied):
+                continue
+            prior = old[key]
+            status = retained(family, file, prior, report["at"])
+            if not status:
+                continue
+            state[key] = prior
+            if status == "expired":
+                continue
+            info = dict(history[key][-1]["info"], writing={}, orthographies={}, languages={})
+            info.update({k:v for k,v in prior.items() if k != "identity"})
+            # Use the original verified images, never render uninspected bytes.
+            for folder in ("site", "legacy"):
+                site = base/"previous"/folder
+                path = site/"v1"/(key+".json")
+                if not path.exists():
+                    continue
+                doc = read(path)
+                last = doc.get("record")
+                if (doc.get("preview", True) or not last or last["id"] != key or
+                        evidence(last) != prior or last["family"]["specimen"] != family["specimen"] or
+                        not (site/"assets"/(key+".png")).is_file()):
+                    continue
+                sources[key] = site
+                prior_info = last["info"]
+                for code, script in prior_info["writing"].items():
+                    definition = rules["scripts"].get(code, {})
+                    if all(script["samples"][m]["text"] == definition.get(m, "")
+                           for m in ("standard", "letters", "numerals")):
+                        info["writing"][code] = script
+                definitions = rules if doc["registry_version"] == rules["version"] else {}
+                if (site/"writing.json").exists():
+                    definitions = read(site/"writing.json")
+                for code, sample in prior_info["orthographies"].items():
+                    language = rules["languages"].get(code)
+                    if (language and definitions.get("languages", {}).get(code) == language and
+                            (not sample["review"] or sample["review"] in rules["reviews"])):
+                        info["orthographies"][code] = sample
+                        if sample["sample"]["image"]:
+                            info["languages"][language["name"]] = language["text"]
+                break
+            rank = featured.index(key) if key in featured else len(featured)
+            records.append(dict(id=key, family=family, file=file, terms=licenses[family["license"]],
+                                info=info, rank=rank, availability=status))
+        records.sort(key=lambda row: (row["rank"], row["family"]["name"].casefold()))
+    export(base/"next"/"last-verified.json",
+           dict(commit=report["commit"], generated=report["at"], families=state))
+    return sources
 
 
 def main(preview: bool = False) -> None:
@@ -94,6 +161,8 @@ def main(preview: bool = False) -> None:
     report = json.loads((result / "report.json").read_text())
     records = assemble(report, preview, now)
     history = histories(ROOT/"catalog/revisions")
+    rules = registry()
+    cached = {} if preview else retain_outages(records, report, history, rules)
     for row in records:
         versions = history.get(row["id"], [])
         if not versions or metadata(versions[-1]) != metadata(row):
@@ -102,8 +171,10 @@ def main(preview: bool = False) -> None:
             row["revision"] = None
         else:
             row["revision"] = len(versions)
-    expiry = min([report["at"]+2*DAY]+[r["info"]["checked"]+7*DAY for r in records if not preview])
-    rules = registry()
+    # A historical observation must never expire an otherwise fresh snapshot.
+    expiry = min([report["at"] + 2*DAY] + [
+        r["info"]["checked"] + 7*DAY for r in records if not preview and r["availability"] == "verified"
+    ])
     views = indexes(records, rules)
     snapshot = dict(registry_version=rules["version"], schema=1, generated=report["at"], expires=expiry, engine=report["engine"],
                     shaping=report["shaping"], policy=report["records"],
@@ -138,7 +209,8 @@ def main(preview: bool = False) -> None:
               "Format":sorted({r["file"]["format"].upper() for r in records})}
     base = site_url()
     repo = REPO if os.getenv("PUBLIC_REPO") == "true" else ""
-    env.globals.update(report_email=report_email(), use_labels=USE_LABELS)
+    env.globals.update(report_email=report_email(), use_labels=USE_LABELS,
+                       cached_specimens=set(cached))
     by_id = {r["id"]:r for r in records}
     def page(destination: str, template: str, title: str, **values: object) -> None:
         target = out/destination
@@ -180,12 +252,17 @@ def main(preview: bool = False) -> None:
             if path:
                 if not re.fullmatch("specimens/"+key+"/[a-z0-9-]+[.]png", path):
                     raise ValueError("Invalid specimen path")
-                source = result/path
+                source = cached[key]/"v1"/path if key in cached else result/path
                 if source.resolve() != source or not source.is_file():
                     raise ValueError("Missing or unsafe specimen")
                 (prefix/path).parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(source, prefix/path)
-        shutil.copyfile(result/(key+".png"), out/"assets"/(key+".png"))
+        if key in cached or row["availability"] == "verified":
+            assets = cached[key]/"assets" if key in cached else result
+            source = assets/(key+".png")
+            if source.resolve() != source or not source.is_file():
+                raise ValueError("Missing or unsafe family specimen")
+            shutil.copyfile(source, out/"assets"/(key+".png"))
         page(f"{key}/index.html","family",row["family"]["name"]+" · FontCommons", r=row)
     for key, versions in history.items():
         for version in versions:
@@ -210,7 +287,7 @@ def main(preview: bool = False) -> None:
             subset = [r for r in records if r["terms"]["open"] is public]
             with (prefix/(classification+".csv")).open("w",newline="") as f:
                 writer = csv.writer(f)
-                writer.writerow(["id","revision","face_id","package_id","license_id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc","scripts","shaped_samples","registry_version","license_assessment","license_reviewed_on"])
+                writer.writerow(["id","revision","face_id","package_id","license_id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc","scripts","shaped_samples","registry_version","license_assessment","license_reviewed_on","availability"])
                 for r in subset:
                     fam, item, info = r["family"],r["file"],r["info"]
                     writer.writerow(map(safe_cell,[r["id"],str(r["revision"]),fam["face_id"],fam["download"],r["terms"]["catalog_id"],fam["name"],info["style"],fam["license"],
@@ -218,7 +295,7 @@ def main(preview: bool = False) -> None:
                         item["sha256"],info["font_hash"],stamp(info["checked"]),stamp(expiry),
                         "|".join(info["writing"]), "|".join(k for k,v in info["orthographies"].items()
                                                           if v["sample"]["image"]), str(rules["version"]),
-                        r["terms"]["assessment"],r["terms"]["reviewed_on"]]))
+                        r["terms"]["assessment"],r["terms"]["reviewed_on"],r["availability"]]))
         paths = sorted(p for p in prefix.rglob("*") if p.is_file())
         (prefix/"SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(prefix)}\n" for p in paths))
     (out/"sitemap.txt").write_text("".join(base+str(p.relative_to(out)).removesuffix("index.html")+"\n"

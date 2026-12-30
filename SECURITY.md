@@ -28,6 +28,13 @@ paths are never used as extraction destinations. OpenType validation is a separa
 A format rejection alone is not a malware verdict. Font rendering,
 parsing, dependencies and CI runners remain part of the trust boundary.
 
+Only connection failures and HTTP error responses qualify for retaining
+an official link during an outage. A changed file or license, rejected
+redirect, failed inspection or blocklist match cannot reuse a prior check.
+The continuity record binds the selected face, package, publisher URL,
+license and member hashes. It contains no font data. Only successful main
+release runs supply evidence. Pull request and preview builds do not.
+
 ## Incident response
 
 1. Add affected SHA-256 digests, package IDs or stable URLs to

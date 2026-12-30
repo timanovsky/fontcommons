@@ -104,6 +104,17 @@ def verify(item: dict, source: dict) -> tuple[bytes, dict]:
                   "host": host, "media": media, "status": 200}
 
 
+def network_failure(exc: Exception) -> bool:
+    """A publisher outage may retain a listing. Evidence or policy failures may not."""
+    if isinstance(exc, (socket.gaierror, subprocess.TimeoutExpired)):
+        return True
+    if type(exc) is OSError:
+        return str(exc) in {f"curl status {n}" for n in (6, 7, 18, 28, 52, 55, 56)}
+    if type(exc) is ValueError and str(exc).startswith("HTTP "):
+        return str(exc)[5:].isdigit() and 400 <= int(str(exc)[5:]) <= 599
+    return False
+
+
 def main() -> None:
     _, entries, _ = load()
     sources = read(ROOT / "catalog/sources.json")
@@ -116,6 +127,7 @@ def main() -> None:
         key, item = pair
         if blocked(key, item, denied):
             return key, {"error": "Blocked"}
+        offline = True
         for attempt in range(2):
             try:
                 body, evidence = verify(item, sources[item["publisher"]])
@@ -123,11 +135,12 @@ def main() -> None:
                 return key, evidence
             except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
                 # Never log a redirect URL or server-supplied response body.
+                offline = offline and network_failure(exc)
                 error = {"error": str(exc)[:100] if type(exc) in (ValueError, OSError) else type(exc).__name__}
                 print(key, "unavailable", error["error"], flush=True)
                 if attempt == 0:
                     time.sleep(3)
-        return key, error
+        return key, error | {'unavailable': offline}
 
     # A slow external publisher must not hold up the Google directory.
     with ThreadPoolExecutor(max_workers=8) as workers:

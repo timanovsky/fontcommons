@@ -303,7 +303,8 @@ def scan(preview: bool) -> None:
     print(len(results), "families,", len(errors), "excluded downloads")
     report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
                   records=inspection_key(families, downloads, licenses),
-                  results=results, errors=errors)
+                  results=results, errors=errors,
+                  unavailable=[key for key in errors if checks.get(key, {}).get("unavailable")])
     (output / "report.json").write_text(json.dumps(report, allow_nan=False))
 
 
