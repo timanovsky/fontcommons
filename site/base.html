@@ -22,8 +22,8 @@
 <header><div class="wrap mast">
 <a class="brand" href="{{root}}index.html"><img alt="" src="{{root}}assets/icon.svg" width="37" height="37">FontCommons</a>
 <nav aria-label="Main">
-{% for path, label in [('index','Browse fonts'),('licenses','Licenses'),('about','About')] %}
-<a href="{{root}}{{path+'/' if path!='index' else ''}}index.html" {% if path==active %}aria-current="page"{% endif %}>{{label}}</a>
+{% for path, label in [('index','Browse fonts'),('scripts','Scripts'),('licenses','Licenses'),('about','About')] %}
+<a href="{{root}}{{path+'/' if path!='index' else ''}}index.html" {% if path==active or (path=="scripts" and active in ("directory","compare")) %}aria-current="page"{% endif %}>{{label}}</a>
 {% endfor %}
 </nav>
 <div class="actions"><a class="saved interactive" href="{{root}}index.html#saved">{{icon('bookmark')}} Saved <span id="total">0</span></a>

@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "scripts": {
+    "Arab": {
+      "name": "Arabic",
+      "tag": "ar",
+      "standard": "الكتابة العربية",
+      "letters": "ابتثجحخ",
+      "numerals": "٠١٢٣٤٥٦٧٨٩"
+    },
+    "Armn": {
+      "name": "Armenian",
+      "tag": "hy",
+      "standard": "Հայերեն",
+      "letters": "ԱԲԳԴԵԶաբգ",
+      "numerals": "0123456789"
+    },
+    "Beng": {
+      "name": "Bengali",
+      "tag": "bn",
+      "standard": "বাংলা ভাষা",
+      "letters": "অআইঈউঊএ",
+      "numerals": "০১২৩৪৫৬৭৮৯"
+    },
+    "Cyrl": {
+      "name": "Cyrillic",
+      "tag": "ru",
+      "standard": "Книга и слово",
+      "letters": "АаБбВвГгДд",
+      "numerals": "0123456789"
+    },
+    "Deva": {
+      "name": "Devanagari",
+      "tag": "hi",
+      "standard": "हिन्दी अक्षर",
+      "letters": "अआइईउऊए",
+      "numerals": "०१२३४५६७८९"
+    },
+    "Geor": {
+      "name": "Georgian",
+      "tag": "ka",
+      "standard": "ქართული",
+      "letters": "აბგდევზთ",
+      "numerals": "0123456789"
+    },
+    "Grek": {
+      "name": "Greek",
+      "tag": "el",
+      "standard": "Ελληνικά",
+      "letters": "ΑαΒβΓγΔδ",
+      "numerals": "0123456789"
+    },
+    "Gujr": {
+      "name": "Gujarati",
+      "tag": "gu",
+      "standard": "ગુજરાતી",
+      "letters": "અઆઇઈઉઊ",
+      "numerals": "0123456789"
+    },
+    "Guru": {
+      "name": "Gurmukhi",
+      "tag": "pa",
+      "standard": "ਪੰਜਾਬੀ",
+      "letters": "ਕਖਗਘਙਚ",
+      "numerals": "0123456789"
+    },
+    "Hani": {
+      "name": "Han",
+      "tag": "ja",
+      "standard": "山川花月",
+      "letters": "日月火水木金土",
+      "numerals": "一二三四五六七八九十"
+    },
+    "Hang": {
+      "name": "Hangul",
+      "tag": "ko",
+      "standard": "한글 글자",
+      "letters": "가나다라마바사",
+      "numerals": "0123456789"
+    },
+    "Hebr": {
+      "name": "Hebrew",
+      "tag": "he",
+      "standard": "אותיות עבריות",
+      "letters": "אבגדהוזחט",
+      "numerals": "0123456789"
+    },
+    "Hira": {
+      "name": "Hiragana",
+      "tag": "ja",
+      "standard": "ひらがな",
+      "letters": "あいうえおかきくけこ",
+      "numerals": "0123456789"
+    },
+    "Kana": {
+      "name": "Katakana",
+      "tag": "ja",
+      "standard": "カタカナ",
+      "letters": "アイウエオカキクケコ",
+      "numerals": "0123456789"
+    },
+    "Khmr": {
+      "name": "Khmer",
+      "tag": "km",
+      "standard": "ភាសាខ្មែរ",
+      "letters": "កខគឃងចឆ",
+      "numerals": "0123456789"
+    },
+    "Knda": {
+      "name": "Kannada",
+      "tag": "kn",
+      "standard": "ಕನ್ನಡ",
+      "letters": "ಅಆಇಈಉಊ",
+      "numerals": "0123456789"
+    },
+    "Latn": {
+      "name": "Latin",
+      "tag": "en",
+      "standard": "Letterforms",
+      "letters": "AaBbCcDdEe",
+      "numerals": "0123456789"
+    },
+    "Mlym": {
+      "name": "Malayalam",
+      "tag": "ml",
+      "standard": "മലയാളം",
+      "letters": "അആഇഈഉഊ",
+      "numerals": "0123456789"
+    },
+    "Mtei": {
+      "name": "Meetei Mayek",
+      "tag": "mni",
+      "standard": "ꯃꯤꯇꯩ",
+      "letters": "ꯀꯁꯂꯃꯄꯅ",
+      "numerals": "0123456789"
+    },
+    "Olck": {
+      "name": "Ol Chiki",
+      "tag": "sat",
+      "standard": "ᱚᱞ ᱪᱤᱠᱤ",
+      "letters": "ᱚᱛᱜᱝᱞᱟ",
+      "numerals": "0123456789"
+    },
+    "Orya": {
+      "name": "Oriya",
+      "tag": "or",
+      "standard": "ଓଡ଼ିଆ",
+      "letters": "ଅଆଇଈଉଊ",
+      "numerals": "0123456789"
+    },
+    "Taml": {
+      "name": "Tamil",
+      "tag": "ta",
+      "standard": "தமிழ் மொழி",
+      "letters": "அஆஇஈஉஊ",
+      "numerals": "0123456789"
+    },
+    "Telu": {
+      "name": "Telugu",
+      "tag": "te",
+      "standard": "తెలుగు",
+      "letters": "అఆఇఈఉఊ",
+      "numerals": "0123456789"
+    },
+    "Thai": {
+      "name": "Thai",
+      "tag": "th",
+      "standard": "ภาษาไทย",
+      "letters": "กขฃคฅฆง",
+      "numerals": "๐๑๒๓๔๕๖๗๘๙"
+    }
+  },
+  "languages": {
+    "ar": {
+      "name": "Arabic",
+      "tag": "ar",
+      "scripts": [
+        "Arab"
+      ],
+      "text": "كِتَابٌ العربية",
+      "repertoire": "ابتثجحخدذرزسشصضطظعغفقكلمنهويءآأؤإئةى"
+    },
+    "bn": {
+      "name": "Bengali",
+      "tag": "bn",
+      "scripts": [
+        "Beng"
+      ],
+      "text": "বাংলা ভাষা",
+      "repertoire": ""
+    },
+    "de": {
+      "name": "German",
+      "tag": "de",
+      "scripts": [
+        "Latn"
+      ],
+      "text": "Füße ÄÖÜäöü",
+      "repertoire": "abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"
+    },
+    "el": {
+      "name": "Greek",
+      "tag": "el",
+      "scripts": [
+        "Grek"
+      ],
+      "text": "Ελληνικά",
+      "repertoire": "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΆΈΉΊΌΎΏΪΫ"
+    },
+    "en": {
+      "name": "English",
+      "tag": "en",
+      "scripts": [
+        "Latn"
+      ],
+      "text": "The quick brown fox jumps over the lazy dog.",
+      "repertoire": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    "es": {
+      "name": "Spanish",
+      "tag": "es",
+      "scripts": [
+        "Latn"
+      ],
+      "text": "¿Mañana? ¡Sí! ÁÉÍÓÚ",
+      "repertoire": "abcdefghijklmnopqrstuvwxyzáéíóúüñABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÜÑ"
+    },
+    "fa": {
+      "name": "Persian",
+      "tag": "fa",
+      "scripts": [
+        "Arab"
+      ],
+      "text": "کتاب فارسی گچپژ",
+      "repertoire": ""
+    },
+    "fr": {
+      "name": "French",
+      "tag": "fr",
+      "scripts": [
+        "Latn"
+      ],
+      "text": "À Noël, déjà l’été à côté.",
+      "repertoire": "abcdefghijklmnopqrstuvwxyzàâæçéèêëîïôœùûüÿABCDEFGHIJKLMNOPQRSTUVWXYZÀÂÆÇÉÈÊËÎÏÔŒÙÛÜŸ"
+    },
+    "gu": {
+      "name": "Gujarati",
+      "tag": "gu",
+      "scripts": [
+        "Gujr"
+      ],
+      "text": "ગુજરાતી",
+      "repertoire": ""
+    },
+    "he": {
+      "name": "Hebrew",
+      "tag": "he",
+      "scripts": [
+        "Hebr"
+      ],
+      "text": "עברית שלום",
+      "repertoire": "אבגדהוזחטיכלמנסעפצקרשתךםןףץ"
+    },
+    "hi": {
+      "name": "Hindi",
+      "tag": "hi",
+      "scripts": [
+        "Deva"
+      ],
+      "text": "नमस्ते हिन्दी",
+      "repertoire": ""
+    },
+    "hy": {
+      "name": "Armenian",
+      "tag": "hy",
+      "scripts": [
+        "Armn"
+      ],
+      "text": "Հայերեն",
+      "repertoire": ""
+    },
+    "ja": {
+      "name": "Japanese",
+      "tag": "ja",
+      "scripts": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "text": "日本語 あいうえお カタカナ",
+      "repertoire": ""
+    },
+    "ka": {
+      "name": "Georgian",
+      "tag": "ka",
+      "scripts": [
+        "Geor"
+      ],
+      "text": "ქართული ენა",
+      "repertoire": ""
+    },
+    "km": {
+      "name": "Khmer",
+      "tag": "km",
+      "scripts": [
+        "Khmr"
+      ],
+      "text": "ភាសាខ្មែរ",
+      "repertoire": ""
+    },
+    "kn": {
+      "name": "Kannada",
+      "tag": "kn",
+      "scripts": [
+        "Knda"
+      ],
+      "text": "ಕನ್ನಡ",
+      "repertoire": ""
+    },
+    "ko": {
+      "name": "Korean",
+      "tag": "ko",
+      "scripts": [
+        "Hang"
+      ],
+      "text": "한국어 책 한글",
+      "repertoire": ""
+    },
+    "ml": {
+      "name": "Malayalam",
+      "tag": "ml",
+      "scripts": [
+        "Mlym"
+      ],
+      "text": "മലയാളം",
+      "repertoire": ""
+    },
+    "mni": {
+      "name": "Manipuri",
+      "tag": "mni",
+      "scripts": [
+        "Mtei"
+      ],
+      "text": "ꯃꯤꯇꯩ",
+      "repertoire": ""
+    },
+    "or": {
+      "name": "Odia",
+      "tag": "or",
+      "scripts": [
+        "Orya"
+      ],
+      "text": "ଓଡ଼ିଆ",
+      "repertoire": ""
+    },
+    "pa": {
+      "name": "Punjabi",
+      "tag": "pa",
+      "scripts": [
+        "Guru"
+      ],
+      "text": "ਪੰਜਾਬੀ",
+      "repertoire": ""
+    },
+    "ru": {
+      "name": "Russian",
+      "tag": "ru",
+      "scripts": [
+        "Cyrl"
+      ],
+      "text": "Съешь ещё этих мягких французских булок.",
+      "repertoire": "абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+    },
+    "ru-historical": {
+      "name": "Russian (historical letters)",
+      "tag": "ru",
+      "scripts": [
+        "Cyrl"
+      ],
+      "text": "ѢѣІіѲѳѴѵ",
+      "repertoire": "абвгдеёжзийклмнопрстуфхцчшщъыьэюяѣіѳѵАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯѢІѲѴ"
+    },
+    "sat": {
+      "name": "Santali",
+      "tag": "sat",
+      "scripts": [
+        "Olck"
+      ],
+      "text": "ᱚᱞ ᱪᱤᱠᱤ",
+      "repertoire": ""
+    },
+    "ta": {
+      "name": "Tamil",
+      "tag": "ta",
+      "scripts": [
+        "Taml"
+      ],
+      "text": "தமிழ் மொழி",
+      "repertoire": ""
+    },
+    "te": {
+      "name": "Telugu",
+      "tag": "te",
+      "scripts": [
+        "Telu"
+      ],
+      "text": "తెలుగు",
+      "repertoire": ""
+    },
+    "th": {
+      "name": "Thai",
+      "tag": "th",
+      "scripts": [
+        "Thai"
+      ],
+      "text": "ภาษาไทย",
+      "repertoire": ""
+    },
+    "uk": {
+      "name": "Ukrainian",
+      "tag": "uk",
+      "scripts": [
+        "Cyrl"
+      ],
+      "text": "Українська Ґґ Єє Іі Її",
+      "repertoire": "абвгґдеєжзиіїйклмнопрстуфхцчшщьюяАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"
+    },
+    "ur": {
+      "name": "Urdu",
+      "tag": "ur",
+      "scripts": [
+        "Arab"
+      ],
+      "text": "اردو ٹھنڈی کہانی",
+      "repertoire": ""
+    }
+  },
+  "reviews": []
+}

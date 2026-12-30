@@ -25,7 +25,7 @@ jobs:
       - name: Prepare Linux verifier
         run: docker build -f checks/Dockerfile -t fc-verify .
       - name: Run offline regressions
-        run: docker run --rm --network none -v "$PWD/tests:/repo/tests:ro" fc-verify python3 -m unittest discover -s tests
+        run: docker run --rm --network none -v "$PWD/tests:/repo/tests:ro" -v "$PWD/site:/repo/site:ro" fc-verify python3 -m unittest discover -s tests
       - name: Check anonymous download URLs and inspect pinned files
         run: bash checks/verify.sh
       - name: Build and validate the static site without network

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="intro">
+<p class="eyebrow">Writing systems · Registry {{meta.registry_version}}</p>
+<h1>{{'Explore scripts' if kind=='scripts' else 'Language samples'}}</h1>
+<p>Compare the same text in each typeface. Counts show families that drew the full sample.</p>
+<div class="tabs"><a href="../scripts/index.html" {% if kind=='scripts' %}aria-current="page"{% endif %}>Scripts · {{views.scripts|length}}</a>
+<a href="../languages/index.html" {% if kind=='languages' %}aria-current="page"{% endif %}>Languages · {{views.languages|length}}</a></div>
+</section>
+<div class="grid directory">
+{% for g in views[kind].values()|sort(attribute='name') %}
+<article class="card">
+<a href="{{g.key|lower}}/index.html">
+<div class="sample tint{{loop.index0%9}}">
+{% if g.exemplar %}<img src="../v1/{{g.exemplar}}" alt="{{g.standard if kind=='scripts' else g.text}}" loading="lazy">
+{% else %}<span>No complete open sample</span>{% endif %}</div>
+<div class="info"><div><h3>{{g.name}}</h3><p>{{g.verified}} complete{% if g.count>g.verified %} · {{g.count-g.verified}} partial{% endif %}</p></div>
+<span class="tag">{{g.key}}</span></div>
+</a></article>
+{% endfor %}
+</div>
+{% endblock %}

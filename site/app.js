@@ -54,6 +54,15 @@ function refresh() {
   const terms = normalize($('#query').value.trim()).split(/\s+/);
   const selected = location.hash === '#saved';
   const chars = $('#chars').value;
+  const script = $('[data-field=script]');
+  const language = $('[data-field=language]').value;
+  const variant = script.value || (language && 'lang-'+language);
+  const link = $('#compare-link a');
+  $('#compare-link').hidden = !script.value;
+  if (script.value) {
+    link.textContent = 'Compare '+script.value+' samples →';
+    link.href = 'scripts/'+script.selectedOptions[0].dataset.path+'/index.html';
+  }
   let count = 0;
   cards.forEach(card => {
     const d = card.dataset;
@@ -62,7 +71,15 @@ function refresh() {
       terms.every(t => haystack.includes(t)) &&
       fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&
       (!$('#variable').checked || Number(d.variable)) && (!chars || !missing(chars,card).length);
-    card.hidden = !match;
+    const img = card.querySelector('.sample img');
+    const versions = JSON.parse(img.dataset.variants);
+    const sample = versions[variant];
+    card.hidden = !match || Boolean(variant && !sample?.image);
+    if (card.hidden) return;
+    img.dataset.original ||= img.alt;
+    const src = variant ? 'v1/'+sample.image : 'assets/'+d.key+'.png';
+    if (img.getAttribute('src') !== src) img.setAttribute('src',src);
+    img.alt = variant ? sample.text : img.dataset.original;
     if (match) count++;
   });
   const sort = $('#sort').value;
@@ -110,4 +127,20 @@ if ($('#probe')) $('#probe').oninput = event => {
     'Missing: '+gaps.map(n => 'U+'+n.toString(16).toUpperCase().padStart(4,'0')).join(' · ') :
     'All entered characters are mapped.';
 };
+if ($('.comparison')) {
+  const filters = all('[data-refine]');
+  function compare() {
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = (card.dataset.match === '0' && !$('#include-partial').checked) ||
+        (card.dataset.open === '0' && !$('#include-restricted')?.checked) ||
+        filters.some(f => f.value && card.dataset[f.dataset.refine] !== f.value);
+      if (!card.hidden) count++;
+    }
+    $('#matches').textContent = count + (count===1 ? ' family' : ' families');
+    $('#no-matches').hidden = count !== 0;
+  }
+  $('.tools').addEventListener('input',compare);
+  compare();
+}
 document.documentElement.classList.add('js');

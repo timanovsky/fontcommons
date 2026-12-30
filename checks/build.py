@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import shutil
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,9 @@ from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
+from checks.contracts import contracts
+from checks.writing import images, registry
+from checks.indexes import indexes, documents
 from checks.catalog import ROOT, blocked, inspection_key, load, read
 
 REPO = "https://github.com/timanovsky/fontcommons"
@@ -65,9 +69,11 @@ def main(preview: bool = False) -> None:
     report = json.loads((result / "report.json").read_text())
     records = assemble(report, preview, now)
     expiry = min([report["at"]+2*DAY]+[r["info"]["checked"]+7*DAY for r in records if not preview])
-    snapshot = dict(schema=1, generated=report["at"], expires=expiry, engine=report["engine"],
+    rules = registry()
+    views = indexes(records, rules)
+    snapshot = dict(registry_version=rules["version"], schema=1, generated=report["at"], expires=expiry, engine=report["engine"],
                     shaping=report["shaping"], policy=report["records"],
-                    samples=read(ROOT/"catalog/languages.json"), commit=report["commit"], preview=preview)
+                    samples={v["name"]:[v["tag"],v["text"]] for v in rules["languages"].values()}, commit=report["commit"], preview=preview)
     out = ROOT / ("preview" if preview else "dist")
     if out.is_symlink():
         raise ValueError("Unsafe output path")
@@ -94,42 +100,64 @@ def main(preview: bool = False) -> None:
               "Publisher":sorted({r["family"]["publisher"] for r in records}),
               "Use":list(next(iter(licenses.values()))["uses"]) if licenses else [],
               "Format":sorted({r["file"]["format"].upper() for r in records})}
+    by_id = {r["id"]:r for r in records}
     def page(destination: str, template: str, title: str, **values: object) -> None:
         target = out/destination
         target.parent.mkdir(parents=True,exist_ok=True)
         text = env.get_template(template+".html").render(
             root="/fontcommons/" if template == "missing" else "../"*destination.count("/"), repo=REPO, title=title, active=template,
-            fonts=records, groups=groups, licenses=licenses, meta=snapshot, **values)
+            fonts=records, groups=groups, licenses=licenses, meta=snapshot, views=views,
+            by_id=by_id, rules=rules, **values)
         target.write_text(text)
     page("index.html","index","FontCommons — Free fonts, clear licenses")
     page("licenses/index.html","licenses","License guide · FontCommons")
     page("about/index.html","about","About · FontCommons")
     page("404.html","missing","Page unavailable · FontCommons")
+    prefix = out/"v1"
+    for kind, items in views.items():
+        page(f"{kind}/index.html", "directory", kind.title()+" · FontCommons", kind=kind)
+        for key, group in items.items():
+            modes = ("standard", "letters", "numerals") if kind == "scripts" else ("standard",)
+            for mode in modes:
+                filename = "index" if mode == "standard" else mode
+                page(f"{kind}/{key.lower()}/{filename}.html", "compare",
+                     group["name"]+" · FontCommons", kind=kind, group=group, mode=mode)
     for row in records:
         key = row["id"]
+        for sample in images(row["info"]):
+            path = sample["image"]
+            if path:
+                if not re.fullmatch("specimens/"+key+"/[a-z0-9-]+[.]png", path):
+                    raise ValueError("Invalid specimen path")
+                source = result/path
+                if source.resolve() != source or not source.is_file():
+                    raise ValueError("Missing or unsafe specimen")
+                (prefix/path).parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(source, prefix/path)
         shutil.copyfile(result/(key+".png"), out/"assets"/(key+".png"))
         page(f"fonts/{key}/index.html","family",row["family"]["name"]+" · FontCommons", r=row)
     if not preview:
-        prefix = out/"v1"
-        prefix.mkdir()
-        for record in records:
-            export(prefix/"families"/(record["id"]+".json"),snapshot|{"record":record})
+        for name, schema in contracts().items():
+            export(prefix/"schemas"/(name+".schema.json"), schema)
+        for name, data in documents(records, rules, snapshot).items():
+            export(prefix/(name+".json"), data)
         for classification, public in [("catalog",True),("restricted",False)]:
             subset = [r for r in records if r["terms"]["open"] is public]
-            export(prefix/(classification+".json"),snapshot|{"families":subset})
             with (prefix/(classification+".csv")).open("w",newline="") as f:
                 writer = csv.writer(f)
-                writer.writerow(["id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc"])
+                writer.writerow(["id","name","style","license","publisher","source","notice","url","archive_member","download_sha256","font_sha256","checked_utc","expires_utc","scripts","shaped_samples","registry_version"])
                 for r in subset:
                     fam, item, info = r["family"],r["file"],r["info"]
                     writer.writerow(map(safe_cell,[r["id"],fam["name"],info["style"],fam["license"],
                         fam["publisher"],fam["source"],item["notice"],item["url"],fam.get("member",""),
-                        item["sha256"],info["font_hash"],stamp(info["checked"]),stamp(expiry)]))
+                        item["sha256"],info["font_hash"],stamp(info["checked"]),stamp(expiry),
+                        "|".join(info["writing"]), "|".join(k for k,v in info["orthographies"].items()
+                                                          if v["sample"]["image"]), str(rules["version"])]))
         paths = sorted(p for p in prefix.rglob("*") if p.is_file())
         (prefix/"SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(prefix)}\n" for p in paths))
     base = "https://timanovsky.github.io/fontcommons/"
     (out/"sitemap.txt").write_text("".join(base+str(p.relative_to(out)).removesuffix("index.html")+"\n"
-        for p in sorted(out.rglob("index.html"))))
+        for p in sorted(p for p in out.rglob("*.html") if p.name != "404.html")))
     print(f"{out.name}: {len(records)} families")
 
 

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set script = kind=='scripts' %}
+<a class="back" href="../index.html">← All {{kind}}</a>
+<section class="intro compare">
+<p class="eyebrow">{{'Script' if script else 'Language sample'}} · {{group.key}}</p>
+<h1>{{group.name}}</h1>
+{% if script %}
+<div class="tabs">{% for key,label in [('standard','Standard'),('letters','Letters'),('numerals','Numerals')] %}
+<a href="{{'index' if key=='standard' else key}}.html" {% if mode==key %}aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}</div>
+<div class="related">Language samples
+{% for g in views.languages.values() if group.key in g.scripts %}<a href="../../languages/{{g.key}}/index.html">{{g.name}}</a>{% else %}None yet{% endfor %}</div>
+{% else %}
+<div class="related">Scripts {% for code in group.scripts if code in views.scripts %}<a href="../../scripts/{{code|lower}}/index.html">{{views.scripts[code].name}}</a>{% endfor %}</div>
+{% if group.repertoire %}<details><summary>Defined letter set · version {{rules.version}}</summary><bdi class="alphabet">{{group.repertoire}}</bdi>
+<p>Orthography verified means every listed character is mapped and the sample shaped successfully. Other combinations and regional variants may still be missing.</p></details>{% endif %}
+{% endif %}
+{% if script and not group.standard %}<p>No standard sample yet. Individual previews use mapped letters.</p>{% else %}<p>Sample text · <bdi lang="{{group.tag}}">{{group[mode] if script else group.text}}</bdi></p>{% endif %}
+</section>
+<div class="tools interactive">
+<label class="field"><select aria-label="Category" data-refine="category"><option value="">Category</option>{% for value in groups.Category %}<option>{{value}}</option>{% endfor %}</select></label>
+<label class="field"><select aria-label="License" data-refine="license"><option value="">License</option>{% for value in groups.License %}<option>{{value}}</option>{% endfor %}</select></label>
+<label class="check"><input id="include-partial" type="checkbox"> Include partial matches</label>
+{% if group.families|rejectattr("open")|list %}<label class="check"><input id="include-restricted" type="checkbox"> Include restricted</label>{% endif %}
+<span id="matches" aria-live="polite"></span></div>
+<div class="grid comparison{% if not script and group.text|length > 20 %} wide{% endif %}">
+{% for entry in group.families %}
+{% set r=by_id[entry.id] %}
+{% set sample=entry.samples[mode] if script else entry.sample %}
+<article class="card" data-match="{{(sample.image is not none)|int}}" data-open="{{entry.open|int}}" data-category="{{r.family.category}}" data-license="{{r.terms.short}}">
+<a href="../../fonts/{{entry.id}}/index.html#writing">
+<div class="sample tint{{loop.index0%9}}">
+{% if sample.image %}<img src="../../v1/{{sample.image}}" alt="{{sample.text}}" loading="lazy">
+{% elif script and mode=='standard' and entry.samples.partial.image %}<img src="../../v1/{{entry.samples.partial.image}}" alt="Mapped letters {{entry.samples.partial.text}}" loading="lazy">
+{% else %}<p class="unavailable">Partial · {{sample.missing|join(' ') or 'No verified rendering'}}</p>{% endif %}
+</div>
+<div class="info"><div><h3><bdi>{{r.family.name}}</bdi></h3>
+<p>{{r.family.category}} · {{r.info.style}}</p>
+{% if script and not sample.image %}<p>Partial · {{sample.missing|join(' ') or 'No standard rendering'}}</p>{% endif %}
+{% if not script %}<p>{{entry.level|replace('-',' ')|capitalize}}</p>{% endif %}
+</div><span class="tag">{{r.terms.short}}{% if not entry.open %} · Restricted{% endif %}</span></div>
+</a>{% if sample.image %}<a class="enlarge" href="../../v1/{{sample.image}}" aria-label="View {{r.family.name}} specimen at full size">Full size ↗</a>{% endif %}{{save(r)}}</article>
+{% endfor %}
+</div>
+<p id="no-matches" hidden>No complete matches for these filters. Try including partial matches or changing a filter.</p>
+{% if not meta.preview %}<p class="data-link"><a class="live out" hidden href="../../v1/{{kind}}/{{group.key|lower}}.json">Download comparison data · JSON</a></p>{% endif %}
+{% endblock %}

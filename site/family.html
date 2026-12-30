@@ -14,6 +14,22 @@
 <a class="out" href="{{f.source}}">{{f.publisher}} source {{icon('arrow')}}</a>
 {% if not meta.preview %}<small>{{file.url.split('/')[2]}} · Checked {{info.checked|stamp}}</small>{% endif %}
 </div></section>
+<section id="writing" class="writing">
+<div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../../scripts/index.html">All scripts →</a></div>
+<p class="small">Rendered from this file. Select a sample to compare the same text across families.</p>
+<div class="grid">
+{% for code,item in info.writing.items() %}
+{% set group=views.scripts[code] %}
+{% set sample=item.samples.standard %}
+{% set shown=sample if sample.image else item.samples.partial %}
+<article class="card"><a href="../../scripts/{{code|lower}}/index.html">
+<div class="sample tint{{(loop.index0+2)%9}}">{% if shown.image %}<img src="../../v1/{{shown.image}}" alt="{{shown.text}}" loading="lazy">{% else %}No verified rendering{% endif %}</div>
+<div class="info"><div><h3>{{group.name}}</h3>
+<p>{% if sample.image %}Sample verified{% else %}Partial · {{sample.missing|join(' ') or 'No standard rendering'}}{% endif %}</p></div><span class="out">Compare →</span></div></a>
+<div class="examples"><a href="../../scripts/{{code|lower}}/letters.html">Letters</a><a href="../../scripts/{{code|lower}}/numerals.html">Numerals</a></div>
+</article>
+{% endfor %}</div>
+</section>
 <div class="cols">
 <section><h2>{{r.terms.name}}</h2>
 <p>{{r.terms.summary}}</p>
@@ -28,9 +44,17 @@
 <div class="interactive"><input type="text" id="probe" data-ranges="{{info.ranges|tojson}}" aria-label="Check text" dir="auto" maxlength="150" autocomplete="off" placeholder="Check your text in this font…">
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
-{% if info.languages %}<details><summary>Shaped samples ({{info.languages|length}})</summary>
-{% for lang, text in info.languages.items() %}<p><strong>{{lang}}</strong> · <bdi lang="{{meta.samples[lang][0]}}">{{text}}</bdi></p>{% endfor %}
-<small>The samples produced no missing glyphs with {{meta.shaping}}. This list shows the tested text in your browser’s own fonts.</small></details>{% endif %}
+<h2>Language samples</h2>
+<small>{{meta.shaping}} · <a class="out" href="../../about/index.html#evidence">Evidence levels</a> · Registry {{meta.registry_version}}</small>
+{% for key,item in info.orthographies.items() %}
+{% set lang=views.languages[key] %}
+<details><summary>{{lang.name}} · {{item.level|replace('-',' ')}}</summary>
+{% if item.sample.image %}<a href="../../v1/{{item.sample.image}}" title="View full size"><img class="language-image" loading="lazy" src="../../v1/{{item.sample.image}}" alt="{{item.sample.text}}"></a>
+{% else %}<p>Incomplete sample · {{item.sample.missing|join(' ') or 'No verified rendering'}}</p>{% endif %}
+{% if item.missing %}<small>Missing from the defined letter set · {{item.missing|join(' ')}}</small>{% endif %}
+{% if item.review %}<small>Reviewed by {{item.review.reviewer}} · {{item.review.date}}</small>{% endif %}
+<a class="out" href="../../languages/{{key}}/index.html">Compare {{lang.name}} →</a></details>
+{% endfor %}
 <h2>File details</h2>
 <dl><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
 <dt>Version</dt><dd>{{info.version}}</dd>
@@ -47,5 +71,5 @@
 {% endif %}
 <p class="small">{{f.credit or info.copyright}}</p>
 </section></div>
-<div class="row links"><a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
+<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../../v1/families/{{r.id}}.json">Family JSON</a>{% endif %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
 {% endblock %}

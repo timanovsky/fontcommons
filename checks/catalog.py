@@ -19,7 +19,7 @@ def digest(data: bytes) -> str:
 def inspection_key(families: dict, downloads: dict, licenses: dict) -> str:
     # Reapply emergency blocks even to reports made before the withdrawal.
     rules = {str(path.relative_to(ROOT)): digest(path.read_bytes())
-             for path in [ROOT/"catalog/sources.json", ROOT/"catalog/languages.json",
+             for path in [ROOT/"catalog/sources.json", ROOT/"catalog/writing.json",
                           *sorted((ROOT/"checks").glob("*.py")), ROOT/"checks/clamd.conf",
                           ROOT/"checks/Dockerfile", *sorted((ROOT/"schema").glob("*.json"))]}
     return digest(json.dumps([families, downloads, licenses, rules], sort_keys=True).encode())

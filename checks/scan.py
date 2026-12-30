@@ -14,6 +14,7 @@ import unicodedata
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
+from checks.writing import normalize, registry, specimens
 from checks.catalog import ROOT, blocked, inspection_key, load, read, digest
 
 MB = 1024 * 1024
@@ -102,24 +103,7 @@ def inspect(data: bytes, entry: dict, preview: bool) -> dict[str, bytes]:
                         raise ValueError("OpenType validation failed: " + proc.stderr.decode(errors="replace")[:80])
         return parts
 
-def probes(raw: bytes, chars: list[int]) -> dict:
-    points = set(chars)
-    passed = {}
-    with tempfile.NamedTemporaryFile() as file:
-        file.write(raw)
-        file.flush()
-        for name, (tag, sample) in read(ROOT / "catalog/languages.json").items():
-            if not set(map(ord,sample)) <= points:
-                continue
-            output = subprocess.check_output(["hb-shape","-O","json","--no-glyph-names",
-                                             "--language="+tag, file.name, sample],timeout=10)
-            glyphs = json.loads(output)
-            if glyphs and all(x["g"] != 0 for x in glyphs):
-                passed[name] = sample
-    return passed
-
-
-def examine(raw: bytes, family: dict, image: Path) -> dict:
+def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
     from fontTools.ttLib import TTFont
     from fontTools.unicodedata import script, script_name
     from collections import Counter
@@ -155,7 +139,7 @@ def examine(raw: bytes, family: dict, image: Path) -> dict:
     ink = Image.new("RGBA",pic.size,(28,27,25,0))
     ink.putalpha(pic)
     ink.save(image, optimize=True)
-    return dict(ranges=ranges, languages=probes(raw,chars), scripts=scripts, characters=len(chars), axes=axes,
+    return dict(ranges=ranges, **specimens(raw, chars, counts, image, rules), scripts=scripts, characters=len(chars), axes=axes,
                 font_hash=digest(raw), version=names.getDebugName(5),
                 style=names.getDebugName(17) or names.getDebugName(2) or "Regular",
                 embedded_name=names.getDebugName(1), fsType=font["OS/2"].fsType,
@@ -164,6 +148,7 @@ def examine(raw: bytes, family: dict, image: Path) -> dict:
 
 def scan(preview: bool) -> None:
     families, downloads, licenses = load()
+    rules = registry()
     workspace = ROOT / ".work"
     folder = workspace / "input"
     output = workspace / "results"
@@ -187,11 +172,12 @@ def scan(preview: bool) -> None:
             for slug, meta in families.items():
                 if meta["download"] == key:
                     face = parts[meta.get("member","face."+entry["format"])]
-                    batch[slug] = examine(face, meta, output / (slug+".png")) | outcome
+                    batch[slug] = examine(face, meta, output / (slug+".png"), rules) | outcome
             results.update(batch)
         except Exception as exc:
             errors[key] = f"{type(exc).__name__}: {str(exc)[:110]}"
             print(key, ascii(errors[key]), flush=True)
+    normalize(output, results)
     print(len(results), "families,", len(errors), "excluded downloads")
     report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
                   records=inspection_key(families, downloads, licenses),

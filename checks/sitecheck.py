@@ -1,5 +1,11 @@
 """Verify local navigation, download eligibility and static output boundaries."""
 import json
+from jsonschema import Draft202012Validator
+
+from checks.contracts import contracts, contract_name
+from checks.indexes import documents
+from checks.writing import images, registry
+from checks.catalog import digest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,6 +21,41 @@ class Links(HTMLParser):
         for key, value in attrs:
             if key in ("src", "href") and value:
                 self.links.append((key, value))
+
+
+def validate_exports(root: Path) -> None:
+    validators = {}
+    schemas = contracts()
+    for name, spec in schemas.items():
+        Draft202012Validator.check_schema(spec)
+        validators[name] = Draft202012Validator(spec)
+    paths = sorted(p for p in root.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+    manifest = "".join(f"{digest(p.read_bytes())}  {p.relative_to(root)}\n" for p in paths)
+    if (root/"SHA256SUMS").read_text() != manifest:
+        raise ValueError("Checksum manifest mismatch")
+    base = json.loads((root/"catalog.json").read_text())
+    rows = base.pop("families") + json.loads((root/"restricted.json").read_text())["families"]
+    rows.sort(key=lambda x: (x["rank"], x["family"]["name"].casefold()))
+    rules = registry()
+    if base["registry_version"] != rules["version"]:
+        raise ValueError("Wrong registry version")
+    docs = documents(rows, rules, base)
+    expected = {f"schemas/{k}.schema.json" for k in schemas} | {k+".json" for k in docs}
+    expected.update(("catalog.csv","restricted.csv"))
+    for row in rows:
+        for sample in images(row["info"]):
+            if sample["image"]:
+                expected.add(sample["image"])
+    if expected != {p.relative_to(root).as_posix() for p in paths}:
+        raise ValueError("Unexpected or missing export files")
+    for name, spec in schemas.items():
+        if json.loads((root/"schemas"/(name+".schema.json")).read_text()) != spec:
+            raise ValueError("Schema drift")
+    for key, doc in docs.items():
+        data = json.loads((root/(key+".json")).read_text())
+        validators[contract_name(key)].validate(data)
+        if data != doc:
+            raise ValueError("Index differs from catalog: "+key)
 
 
 def validate(folder: Path) -> None:
@@ -43,6 +84,7 @@ def validate(folder: Path) -> None:
     if total > 500_000_000:
         raise ValueError("Site over budget")
     if not preview:
+        validate_exports(folder/"v1")
         ids = set()
         for classification in ["catalog","restricted"]:
             obj = json.loads((folder/f"v1/{classification}.json").read_text())
