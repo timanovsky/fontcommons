@@ -54,7 +54,7 @@ def contracts() -> dict:
     download["required"].append("publisher")
     availability = {"enum":["verified", "unconfirmed", "warning"]}
     record = obj(id=slug, revision=revision, rank=number, availability=availability, family=family, file=download, terms=license_rule, info=info)
-    common = dict(schema={"const":1}, generated=number, expires=number, preview={"const":False},
+    common = dict(schema={"const":1}, generated=number, expires=nullable(number), preview={"const":False},
                   engine=string, shaping=string, policy=sha, commit=string, registry_version=number,
                   samples=mapping(array(string,minItems=2,maxItems=2)))
     summary = dict(name=string, tag=string, count=number, verified=number, exemplar=nullable(path))

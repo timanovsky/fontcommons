@@ -29,6 +29,7 @@ def import_records(source: Path) -> None:
         raise ValueError("Family removals require a separate maintainer withdrawal: " + ", ".join(removed))
     (ROOT/".work").mkdir(exist_ok=True)
     (ROOT/".work/changed.json").write_text(json.dumps(changed))
+    print(f"Changed families: {len(changed)}")
     for folder in ("families","downloads"):
         target = ROOT/"catalog"/folder
         for file in target.glob("*.json"):
@@ -42,8 +43,12 @@ def verify_revisions(source: Path) -> None:
     if proposed.is_symlink() or not proposed.is_dir():
         raise ValueError("Missing or unsafe proposed history")
     base = histories(ROOT/"catalog/revisions")
-    report = json.loads((ROOT/".work/results/report.json").read_bytes())
     changed = read(ROOT/".work/changed.json")
+    if not changed:
+        with TemporaryDirectory() as name:
+            compare_history(ROOT/"catalog/revisions", Path(name), proposed)
+        return
+    report = json.loads((ROOT/".work/results/report.json").read_bytes())
     families, downloads, licenses = load()
     with TemporaryDirectory() as name:
         folder = Path(name)

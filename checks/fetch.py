@@ -116,8 +116,12 @@ def network_failure(exc: Exception) -> bool:
     return False
 
 
-def main() -> None:
-    _, entries, _ = load()
+def main(review: bool = False) -> None:
+    families, entries, _ = load()
+    if review:
+        from checks.catalog import review_packages
+        selected = review_packages(families, ROOT / ".work/changed.json")
+        entries = {key: entries[key] for key in selected}
     sources = read(ROOT / "catalog/sources.json")
     work = ROOT / ".work/input"
     work.mkdir(parents=True, exist_ok=True)
@@ -168,4 +172,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--review", action="store_true")
+    main(parser.parse_args().review)

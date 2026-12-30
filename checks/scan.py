@@ -277,7 +277,7 @@ def scan_one(job: tuple) -> tuple[str, dict, str]:
         return key, {}, f"{type(exc).__name__}: {str(exc)[:110]}"
 
 
-def scan(preview: bool, use_cache: bool = False) -> None:
+def scan(preview: bool, use_cache: bool = False, review: bool = False) -> None:
     families, downloads, licenses = load()
     rules = registry()
     workspace = ROOT / ".work"
@@ -290,6 +290,10 @@ def scan(preview: bool, use_cache: bool = False) -> None:
     engine = "Preview only" if preview else scanner_version()
     hb = subprocess.check_output(["hb-shape", "--version"], text=True, timeout=5).splitlines()[0]
     grouped = cache.group(families, downloads)
+    if review:
+        from checks.catalog import review_packages
+        selected = review_packages(families, workspace/"changed.json")
+        downloads = {key: downloads[key] for key in selected}
     commit = os.getenv("GITHUB_SHA", "local")
     reused = {}
     if use_cache and not preview and (workspace/"reused.json").is_file():
@@ -326,7 +330,7 @@ def scan(preview: bool, use_cache: bool = False) -> None:
         normalize(output, results, pool)
         print(f"Specimen normalization: {time.monotonic()-normalizing:.1f}s", flush=True)
     print(len(results), "families,", len(errors), "excluded downloads")
-    report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=commit,
+    report = dict(preview=preview, partial=review, engine=engine, shaping=hb, at=int(time.time()), commit=commit,
                   reused=len(reused_dates), oldest_reused=min(reused_dates, default=None),
                   records=inspection_key(families, downloads, licenses),
                   results=results, errors=errors,
@@ -339,5 +343,6 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--preview",action="store_true")
     mode.add_argument("--cache", action="store_true")
+    mode.add_argument("--review", action="store_true")
     args = parser.parse_args()
-    scan(args.preview, args.cache)
+    scan(args.preview, args.cache, args.review)

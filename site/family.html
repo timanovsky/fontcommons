@@ -14,9 +14,9 @@
 {% if not r.terms.open %}<p class="notice">Free with restrictions · {{r.terms.summary}}</p>{% endif %}
 <small>{{guidance()}} Check the <a class="out" href="{{file.notice}}">{{r.terms.short}} publisher notice ↗</a> for your use.</small>
 {{availability(r, true)}}
-{% if not meta.preview %}<small>External download · {{file.url.split('/')[2]}}{% if r.availability == 'verified' %} · Last verified {{info.checked|stamp}}{% endif %}. Scans can miss threats. <a class="out" href="#hash">Compare the SHA-256</a> before use.</small>{% endif %}
+{% if not meta.preview %}<small>External download · {{file.url.split('/')[2]}}{% if r.availability == 'verified' %} · Last checked at {{info.checked|stamp}}{% endif %}. Scans can miss threats. <a class="out" href="#hash">Compare the SHA-256</a> before use.</small>{% endif %}
 <div class="row">
-{% if not meta.preview %}<a hidden class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
+{% if not meta.preview %}<a class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
 {{save(r)}}</div>
 <a class="out" href="{{f.source}}">{{f.publisher}} source {{icon('arrow')}}</a>
 </div></section>
@@ -80,9 +80,9 @@
 {% if not meta.preview %}
 <h3>SHA-256 · publisher notice</h3><code>{{info.notice}}</code>
 <p><a class="out" href="../v1/font_sha256/{{info.font_hash}}/index.html">Find this font by SHA-256 →</a></p>
-<h3>Last successful download check</h3><small>{{info.checked|stamp}} · HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>ClamAV detected no known malware in the inspected font download. We may <a class="out" href="../about/index.html#checks">reuse an inspection</a> for up to 24 hours.</p><small>{% if r.availability == 'verified' %}{{meta.engine}} · {% endif %}OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
+<h3>Last successful download check</h3><small>{{info.checked|stamp}} · HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>ClamAV detected no known malware in the inspected font download.</p><small>{% if r.availability == 'verified' %}{{meta.engine}} · {% endif %}OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
 {% endif %}
 {% if 'Reserved Font Name' not in f.credit %}<p class="small">{{f.credit or info.copyright}}</p>{% endif %}
 </section></div>
-<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../v1/{{r.id}}.json">Family JSON</a>{% endif %}{% if repo %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a>{% endif %}<a href="../about/index.html#report">Security and corrections</a></div>
+<div class="row links">{% if not meta.preview %}<a class="live" href="../v1/{{r.id}}.json">Family JSON</a>{% endif %}{% if repo %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a>{% endif %}<a href="../about/index.html#report">Security and corrections</a></div>
 {% endblock %}

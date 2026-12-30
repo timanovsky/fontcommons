@@ -45,5 +45,5 @@
 {% endfor %}
 </div>
 <p id="no-matches" hidden>No complete matches for these filters. Try including partial matches or changing a filter.</p>
-{% if not meta.preview %}<p class="data-link"><a class="live out" hidden href="../../v1/{{kind}}/{{group.key|lower}}.json">Download comparison data · JSON</a></p>{% endif %}
+{% if not meta.preview %}<p class="data-link"><a class="live out" href="../../v1/{{kind}}/{{group.key|lower}}.json">Download comparison data · JSON</a></p>{% endif %}
 {% endblock %}

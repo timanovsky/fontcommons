@@ -28,15 +28,18 @@ paths are never used as extraction destinations. OpenType validation is a separa
 A format rejection alone is not a malware verdict. Font rendering,
 parsing, dependencies and CI runners remain part of the trust boundary.
 
-On main pushes, a successful inspection from the most recent successful
-main release can cover the same package for up to 24 hours. The verifier
-checks the release commit, package and family records, licenses, policy,
-installed tools and signature files before reuse. It reapplies blocks and
-runs the scanner controls every time. Only file and notice pairs pinned to
-Git commits on `raw.githubusercontent.com` can reuse prior download checks.
-Other URLs must pass fresh checks. Reuse preserves the original inspection
-age and limits snapshot expiry to 48 hours from the oldest reused check.
-Scheduled and manually dispatched runs always start fresh.
+Only a maintainer-triggered release from main can publish. Each release
+checks every download and notice. The site keeps links visible until a
+later release updates or withdraws them. Review the last successful check
+date on each listing. Urgent withdrawals require immediate release or
+unpublishing the site.
+
+Proposed code runs on disposable read-only PR jobs without repository
+secrets. The separate base-branch catalog status workflow reads Git tree
+IDs through GitHub's API and never checks out contributor code. When
+the catalog differs, a maintainer reviews and dispatches a check against
+the exact PR head. Only affected packages are inspected. These partial
+results cannot be published.
 
 Only connection failures and HTTP error responses qualify for retaining
 an official link during an outage. A changed file or license, rejected
@@ -48,7 +51,7 @@ release runs supply evidence. Pull request and preview builds do not.
 ## Incident response
 
 1. Add affected SHA-256 digests, package IDs or stable URLs to
-   [the blocklist](catalog/blocked.json) and rebuild on main. If a scan
+   [the blocklist](catalog/blocked.json) and dispatch **Release directory** on main. If a scan
    cannot run during an incident, unpublish the site immediately. Remove
    affected retained artifacts. Check shared archives and matching digests.
 2. Check the publisher, provenance, license, archived checks and any

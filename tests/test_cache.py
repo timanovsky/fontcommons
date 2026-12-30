@@ -51,6 +51,22 @@ class CacheTests(unittest.TestCase):
     def hits(self, now=101):
         return cache.restore(self.path, self.output, now)
 
+    def test_review_fetches_and_inspects_only_changed_packages(self):
+        (self.root/".work/changed.json").write_text('["g"]')
+        with patch.object(fetch, "verify", return_value=(b"data", {"checked": 100})) as verify:
+            fetch.main(review=True)
+        verify.assert_called_once_with(self.downloads["other"], {})
+        with patch.object(scan, "ProcessPoolExecutor", ThreadPoolExecutor), \
+                patch.object(scan, "scanner_version", return_value="ClamAV fixture"), \
+                patch.object(scan.subprocess, "check_output", return_value="HarfBuzz fixture"), \
+                patch.object(scan, "scan_one", return_value=("other", {"g":self.results["g"]}, None)) as inspect:
+            scan.scan(False, review=True)
+        self.assertEqual(inspect.call_count, 1)
+        self.assertEqual(inspect.call_args.args[0][0], "other")
+        report = json.loads((self.output/"report.json").read_bytes())
+        self.assertTrue(report["partial"])
+        self.assertEqual(list(report["results"]), ["g"])
+
     def test_expiry_and_policy(self):
         self.assertEqual(set(self.hits()), {"p", "other"})
         self.assertFalse(self.hits(99))

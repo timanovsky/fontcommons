@@ -15,14 +15,21 @@ isolate=(docker run --rm --cap-drop ALL --security-opt no-new-privileges --user 
 '
 fetch_options=(-v "$work/input:/repo/.work/input")
 scan_options=(-v "$work/input:/repo/.work/input:ro")
-if [[ "${1:-}" == --cache && "${GITHUB_EVENT_NAME:-}" == push && -f .work/cache/packages.zip ]]; then
+fetch_args=()
+if [[ "${1:-}" == --review ]]; then
+  test -f .work/changed.json
+  selection=(-v "$PWD/.work/changed.json:/repo/.work/changed.json:ro")
+  fetch_options+=("${selection[@]}")
+  scan_options+=("${selection[@]}")
+  fetch_args+=(--review)
+elif [[ "${1:-}" == --cache && "${GITHUB_EVENT_NAME:-}" == push && -f .work/cache/packages.zip ]]; then
   "${isolate[@]}" --network none -v "$work/db:/db:ro" \
     -v "$PWD/.work/cache/packages.zip:/repo/.work/packages.zip:ro" \
     -v "$PWD/.work/results:/repo/.work/results" fc-verify python3 -m checks.cache
   fetch_options+=(-v "$PWD/.work/results/hits.json:/repo/.work/hits.json:ro")
   scan_options+=(-v "$PWD/.work/results/reused.json:/repo/.work/reused.json:ro")
 fi
-"${isolate[@]}" "${fetch_options[@]}" fc-verify python3 -m checks.fetch
+"${isolate[@]}" "${fetch_options[@]}" fc-verify python3 -m checks.fetch "${fetch_args[@]}"
 "${isolate[@]}" --network none "${scan_options[@]}" -e GITHUB_SHA -v "$work/db:/db:ro" \
   -v "$PWD/.work/results:/repo/.work/results" fc-verify sh -ec '
   clamd --config-file=checks/clamd.conf &

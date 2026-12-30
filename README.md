@@ -29,7 +29,7 @@ exports. Check the publisher's terms before using a file.
 
 ## Inspect a built snapshot
 
-Open the latest successful [Verify directory run](https://github.com/timanovsky/fontcommons/actions/workflows/verify.yml),
+Open the latest successful [Release directory run](https://github.com/timanovsky/fontcommons/actions/workflows/verify.yml),
 download the **fontcommons** artifact, extract it and open `index.html`.
 The build works from disk. For same-origin local storage across pages,
 serve the extracted directory on loopback.
@@ -40,9 +40,9 @@ gh run download RUN_ID --name fontcommons --dir dist
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Choose a recent successful main run. The site artifact expires after two
-days. Download buttons are hidden when the snapshot expires. Check the
-`expires` field even when working from disk.
+Choose a recent successful main run. The site artifact is retained for
+14 days. Published links stay visible between releases, including when
+JavaScript is disabled. Check each file's last successful download date.
 
 ## Publisher outages
 
@@ -51,7 +51,7 @@ the previously verified family in the directory with its original publisher
 URL, hashes and last successful download check. Each build calculates
 the age in UTC. Show a warning strictly after 49 days and remove the listing
 at the three-calendar-month anniversary, clamped to the last day of the
-target month. Continue checking the catalog entry daily. A successful
+target month. Recheck the catalog entry on every release. A successful
 verification restores the listing and resets its date. Historical revision
 and hash records remain available.
 
@@ -59,11 +59,14 @@ In JSON, `availability` is `verified`, `unconfirmed` or `warning`. Use
 `last_verified` in the index or `record.info.checked` on family records.
 The HTTP result and other inspection evidence describe that successful
 check. The CSV includes `availability` and `checked_utc`. A new snapshot
-does not imply that all its URLs were reachable. Check snapshot expiry
-separately and verify the publisher bytes before use.
+does not imply that all its URLs were reachable. Verify the publisher bytes before use.
+Aging is evaluated only at release time. A reachable file is checked again
+even when the previous successful check was over three months ago.
 
 The release workflow restores a compact `last-verified` artifact from the
-previous successful main build. Each successful run carries dates forward
+previous successful main build. After a gap of 90 days, GitHub may already
+have discarded the ledger. In that case only fresh checks count.
+Each successful run carries dates forward
 without refreshing them on failures. Prior PNGs come from the short-lived
 site artifact if available. The build recovers the writing registry from
 the matching release commit and keeps language samples only when their
@@ -80,13 +83,13 @@ The [inventory](catalog/google.json) records all 1,961 family names from
 [Google's directory](https://fonts.google.com/metadata/fonts) on 2026-12-30.
 Each maps to one permanent family ID and one selected face. It is a dated
 snapshot. Additional families from the same publisher’s repository can
-appear in the catalog without being counted in that directory. Daily verification rechecks existing entries. It does not import
+appear in the catalog without being counted in that directory. Each release rechecks existing entries. It does not import
 new releases. Compare the upstream names with this file when refreshing
 the directory. Preserve IDs and review changes before updating its date.
 
 Fetch [the coverage report](https://fontcommons.org/v1/google-fonts.json)
 to reconcile the inventory with a published build. A withheld ID has no
-approved download in that build. Use only the current unexpired family
+approved download in that build. Use only the current family
 record for download URLs. The public JSON and the About page include the
 same status counts.
 
@@ -100,20 +103,10 @@ Google directory membership is independent of download publisher.
 
 ## Verification performance
 
-On pushes to main, the verifier can reuse successful package inspections
-from the previous successful main release for up to 24 hours. The one-day
-`verified-packages` artifact holds inspection results and unscaled PNGs.
-It contains no fonts or publisher archives. Files and notices pinned to
-specific Git commits on `raw.githubusercontent.com` can skip both requests.
-All other packages must pass live file and notice checks before reuse.
-The workflow summary reports how many inspections were reused.
-
-Package changes, including edits to any family sharing an archive or its
-license, require a fresh inspection. Changes to the verifier, dependencies,
-source policy, writing rules or antivirus signatures invalidate the cache.
-Missing entries and failures are retried. Scheduled runs and manual
-dispatches check the entire catalog and refresh the cache. Maintainers can use **Run workflow**
-on **Verify directory** to force a full check.
+Only an explicit release checks every package. Code and documentation
+PRs fetch no publisher files. The maintainer's catalog review downloads
+only packages affected by changed families, including all affected faces
+in each shared archive. A partial inspection cannot produce a release.
 
 Verification runs up to eight Google Fonts downloads alongside four other
 publisher downloads. Two isolated workers inspect the files. The same workers
@@ -186,9 +179,8 @@ python -m checks.catalog
 python -m unittest discover -s tests
 ```
 
-Pages deployment requires successful verification and Chromium tests on
-pushes and manual runs. Scheduled builds skip the browser job and still
-require successful verification.
+The release requires successful offline tests, site validation and Chromium tests.
+The same Chromium suite runs on non-documentation pull requests.
 
 The pagination tests run in headless Chromium against a temporary local
 catalog. To include them in test discovery, install the browser dependencies
@@ -225,19 +217,23 @@ generated output directory.
 ## How releases work
 
 Changes from contributors go through [pull request review](CONTRIBUTING.md#review-and-merge).
-The [release workflow](.github/workflows/verify.yml) builds from `main`.
-Pages deployment, scheduled verification and the [health check](.github/workflows/health.yml)
-use the repository variable `PAGES_ENABLED=true`. The `github-pages` environment
-accepts deployments only from `main`. Production sets `SITE_URL` to
-`https://fontcommons.org/`. Public builds link to GitHub for contributions
-and private security reports.
+Merging or pushing to main leaves the published snapshot unchanged.
+There are no scheduled GitHub Actions. To publish, choose **Actions →
+Release directory → Run workflow** on `main` or use the GitHub CLI.
 
-Full verification is scheduled for 04:37 UTC. Every six hours the health
-check compares the two live exports with expected families, license records
-and hashes. It fails on expiry or at 30 hours of age, whichever comes first.
-[GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
-can be delayed. Disabling deployments leaves the last site online.
-See [incident response](SECURITY.md#incident-response) for withdrawals.
+```sh
+gh workflow run verify.yml --ref main
+```
+
+The [release workflow](.github/workflows/verify.yml) checks previously
+published revisions, inspects all packages and builds a new snapshot.
+With `PAGES_ENABLED=true`, the `github-pages` environment deploys only the
+current main commit. Production uses `SITE_URL=https://fontcommons.org/`.
+After successful deployment, run **Check published snapshot** on main
+(`gh workflow run health.yml --ref main`). This [manual check](.github/workflows/health.yml)
+compares the live exports against the released commit, family and license
+records, download history and hashes. For withdrawals, follow
+[incident response](SECURITY.md#incident-response) and explicitly release the fix.
 
 ## Privacy
 
@@ -254,7 +250,9 @@ The static build contains `v1/catalog.json`, `v1/catalog.csv`, separate
 `restricted.json` and `restricted.csv`, `v1/<id>.json` and
 `v1/SHA256SUMS`. The default collection contains open licenses. Restricted
 records require their own explicit license review. JSON timestamps are Unix
-seconds in UTC. Reject expired snapshots. The policy hash binds the catalog, verification code, schemas and sample set. The file digest covers the download,
+seconds in UTC. The legacy JSON `expires` field is null and CSV
+`expires_utc` is blank for releases without automatic expiry. Use
+`last_verified` or `record.info.checked` for per-file freshness. The policy hash binds the catalog, verification code, schemas and sample set. The file digest covers the download,
 while the font digest identifies the selected archive member if applicable.
 Ranges are inclusive Unicode code points. These files are snapshots, not
 guarantees that a publisher will serve identical bytes tomorrow.
@@ -276,7 +274,7 @@ The compact `v1/index.json` lists both collections. Resolve `metadata` relative
 to that file, require `open: true` for an open-only selection, and use
 `script_samples` and `language_samples` for successful sample keys.
 The full JSON includes partial and untested cases. Treat published strings
-as data and verify current terms, hashes and expiry before use.
+as data and verify current terms, hashes and check dates before use.
 
 The generated `robots.txt` advertises the sitemap without excluding crawlers.
 The [production rules](https://fontcommons.org/robots.txt) apply at the origin root.
@@ -369,7 +367,7 @@ Resolve image paths relative to `v1/`. Index entries include `open` so
 consumers can exclude restricted licenses. Script and language documents
 contain complete and partial entries. A null image means no complete
 rendering of that sample. The specimen list identifies kind, key, mode,
-text, face hash and image. Check `expires` before use, and match snapshots
+text, face hash and image. Match snapshots
 by commit, policy and generation time. The SHA-256 manifest includes the
 schemas, JSON, CSV and all specimen PNGs.
 

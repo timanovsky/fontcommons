@@ -11,9 +11,8 @@ def check(root: Path, now: int) -> None:
     main, restricted = [json.loads((root / (name+".json")).read_bytes())
                         for name in ("catalog", "restricted")]
     for doc in (main, restricted):
-        if (doc["preview"] or not 0 <= now - doc["generated"] < 30*3600 or
-                doc["expires"] <= now):
-            raise ValueError("Snapshot stale or unavailable. Review the last Pages deployment.")
+        if doc["preview"] or doc["generated"] > now:
+            raise ValueError("Preview or future snapshot. Review the last Pages deployment.")
         if any(doc[k] != main[k] for k in ("generated", "commit", "policy", "expires")):
             raise ValueError("Inconsistent snapshot versions")
     rows = main["families"] + restricted["families"]
@@ -24,6 +23,9 @@ def check(root: Path, now: int) -> None:
     catalog = root/"catalog"
     denied = set(json.loads((catalog/"blocked.json").read_bytes()))
     history = previous(root/".work/previous")
+    ledger = root/".work/previous/last-verified.json"
+    if ledger.is_file() and json.loads(ledger.read_bytes())["commit"] != main["commit"]:
+        raise ValueError("Live site differs from the last successful release")
     expected, errors = set(), []
     terms = {}
     for path in (catalog/"licenses").glob("*.json"):

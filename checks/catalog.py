@@ -119,6 +119,14 @@ def google_source(family: dict, entry: dict, source: dict) -> dict:
     return dict(project=project, prefix=directory, license=license_id)
 
 
+def review_packages(families: dict, path: Path) -> set[str]:
+    """Limit a trusted PR inspection to complete packages, including shared archives."""
+    changed = read(path)
+    if not isinstance(changed, list) or not changed:
+        raise ValueError("Expected changed families for a partial review")
+    return {families[key]["download"] for key in changed}
+
+
 def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
     sources = read(ROOT / "catalog/sources.json")
     families = records(root, "families")

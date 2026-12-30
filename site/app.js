@@ -30,22 +30,6 @@ window.addEventListener('pageshow', event => {
   }
 });
 
-function checkAge() {
-  const expired = Date.now() >= Number(document.body.dataset.expires) * 1000;
-  $('#stale').hidden = !expired || document.body.dataset.preview === '1';
-  all('.live').forEach(link => link.hidden = expired);
-}
-checkAge();
-window.addEventListener('pageshow',checkAge);
-document.addEventListener('visibilitychange',checkAge);
-document.addEventListener('click',event => {
-  if (event.target.closest('.live')) {
-    checkAge();
-    if (event.target.closest('.live').hidden) event.preventDefault();
-  }
-});
-setInterval(checkAge,60000);
-
 function missing(text, element) {
   const ranges = element.ranges ||= JSON.parse(element.dataset.ranges);
   return Array.from(new Set(text)).map(c => c.codePointAt(0))
@@ -169,7 +153,7 @@ function makeCard(row) {
       note.append(warning);
     }
     const stamp = new Date(row.checked*1000).toUTCString();
-    note.append(' Last verified '+stamp.slice(5,16)+' · '+stamp.slice(17,22)+' UTC.');
+    note.append(' Last checked at '+stamp.slice(5,16)+' · '+stamp.slice(17,22)+' UTC.');
     link.append(note);
   }
   const button = card.querySelector('.save');

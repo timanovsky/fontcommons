@@ -13,6 +13,24 @@ from jsonschema import Draft202012Validator
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_unavailable_ledger_fails_closed_until_retention_ends(self):
+        from checks.restore import restore
+        from datetime import datetime, timezone, timedelta
+        from subprocess import CalledProcessError
+        with TemporaryDirectory() as tmp, patch("checks.restore.ROOT", Path(tmp)), \
+                patch("checks.restore.subprocess.check_output") as api, \
+                patch("checks.restore.download", side_effect=CalledProcessError(1, "gh")):
+            for days in (1, 93):
+                created = datetime.now(timezone.utc) - timedelta(days=days)
+                run = dict(id=1, head_branch="main", event="workflow_dispatch", created_at=created.isoformat())
+                api.return_value = json.dumps({"workflow_runs":[run]})
+                if days == 1:
+                    with self.assertRaises(CalledProcessError):
+                        restore(False)
+                else:
+                    restore(False)
+                    self.assertFalse((Path(tmp)/"last-verified.json").exists())
+
     def test_history(self):
         validate = Draft202012Validator(contracts()["revision"]).validate
         history = histories(ROOT/"catalog/revisions")
@@ -47,6 +65,24 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"removed"):
                     import_records(source)
 
+    def test_partial_inspection_cannot_publish(self):
+        from checks.build import assemble
+        with patch("checks.build.load", return_value=({}, {}, {})):
+            with self.assertRaisesRegex(ValueError, "partial"):
+                assemble({"partial": True}, False, 1)
+
+    def test_review_selects_shared_package_once(self):
+        from checks.catalog import review_packages
+        families = {key: {"download": pkg} for key, pkg in
+                    [("a","shared"), ("b","shared"), ("c","other")]}
+        with TemporaryDirectory() as folder:
+            changed = Path(folder)/"changed.json"
+            changed.write_text('["a","b"]')
+            self.assertEqual(review_packages(families, changed), {"shared"})
+            changed.write_text('[]')
+            with self.assertRaises(ValueError):
+                review_packages(families, changed)
+
     def test_health(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -60,7 +96,7 @@ class ReleaseTests(unittest.TestCase):
             (root/"catalog/licenses/l.json").write_text(json.dumps(terms))
             (root/"catalog/families/f.json").write_text(json.dumps(family))
             (root/"catalog/downloads/p.json").write_text(json.dumps(entry))
-            meta = dict(preview=False,commit="one",policy="p",generated=0,expires=48*3600)
+            meta = dict(preview=False,commit="one",policy="p",generated=0,expires=None)
             row = dict(id="f", family=family, file=dict(entry, publisher="Source"),
                        terms=terms, info=dict(font_hash="face", notice="notice"))
             (root/"restricted.json").write_text(json.dumps(dict(meta,families=[])))
@@ -72,8 +108,9 @@ class ReleaseTests(unittest.TestCase):
                     check(root,3600)
             (root/"catalog.json").write_text(json.dumps(dict(meta,families=[row])))
             check(root,3600)
+            check(root, 120*86400)  # Age alone cannot retire an explicit release.
             with self.assertRaises(ValueError):
-                check(root,31*3600)
+                check(root, -1)
             (root/"catalog/blocked.json").write_text('["hash"]')
             with self.assertRaises(ValueError):
                 check(root,3600)

@@ -1,6 +1,7 @@
 name: Review contribution
 on:
   pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       number:
@@ -17,6 +18,8 @@ permissions:
 
 jobs:
   validate:
+    outputs:
+      docs: ${{ steps.scope.outputs.docs }}
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -33,7 +36,7 @@ jobs:
           REVIEWED: ${{ inputs.commit }}
         run: |
           [[ "$NUMBER" =~ ^[0-9]+$ && "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha)" = "$REVIEWED"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq 'select(.state=="open" and .base.ref=="main") | .head.sha')" = "$REVIEWED"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || inputs.commit }}
@@ -44,14 +47,26 @@ jobs:
             catalog/families
             catalog/downloads
             catalog/revisions
-      - name: Reject modifications or removals of existing revisions
+      - name: Check immutable history and classify every changed path
+        id: scope
         working-directory: candidate
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           git diff --exit-code --no-renames --diff-filter=MDT "$BASE" HEAD -- catalog/revisions/
-          git diff --name-status --no-renames --diff-filter=D "$BASE" HEAD -- catalog/families/ catalog/downloads/
+          git merge-base --is-ancestor "$BASE" HEAD
+          python3 -I - <<'PY'
+          import os, subprocess
+          paths = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",
+                                           os.environ["BASE"],"HEAD"]).split(b"\0")[:-1]
+          docs = all(p in {b"README.md", b"SECURITY.md", b"CONTRIBUTING.md",
+                           b"CODE_OF_CONDUCT.md", b".github/PULL_REQUEST_TEMPLATE.md"}
+                     or p.startswith(b"docs/") and p.endswith(b".md") for p in paths)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("docs=" + str(bool(paths) and docs).lower(), file=f)
+          PY
       - name: Check candidate metadata against trusted schemas and source policy
+        if: steps.scope.outputs.docs != 'true' || github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y python3-jsonschema
@@ -60,8 +75,13 @@ jobs:
       - name: Verify files only on explicit dispatch
         if: github.event_name == 'workflow_dispatch'
         run: |
+          if jq -e 'length == 0' .work/changed.json >/dev/null; then
+            /usr/bin/python3 -m checks.candidate --revisions
+            echo "No changed packages. Verified revision history offline."
+            exit 0
+          fi
           docker build -f checks/Dockerfile -t fc-verify .
-          bash checks/verify.sh
+          bash checks/verify.sh --review
           python3 - <<'PY'
           import json
           report=json.load(open('.work/results/report.json'))
@@ -81,6 +101,44 @@ jobs:
           PY
           /usr/bin/python3 -m checks.candidate --revisions
 
+  # Candidate code runs only on disposable hosted runners without secrets.
+  test:
+    needs: validate
+    if: github.event_name == 'pull_request' && needs.validate.outputs.docs != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run proposed regression tests
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install -r requirements.txt libarchive-c
+          python -m unittest discover -s tests -v
+
+  browser:
+    needs: validate
+    if: github.event_name == 'pull_request' && needs.validate.outputs.docs != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the proposed site in Chromium
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps --only-shell chromium
+          python -m unittest discover -s tests -p test_pagination.py -v
+
   reviewed:
     if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validate
@@ -98,7 +156,7 @@ jobs:
         run: |
           [[ "$NUMBER" =~ ^[0-9]+$ && "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
           if [[ "$RESULT" != success ]]; then RESULT=failure; fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha)" = "$REVIEWED"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq 'select(.state=="open" and .base.ref=="main") | .head.sha')" = "$REVIEWED"
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$REVIEWED" \
             -f state="$RESULT" -f context='Reviewed catalog' \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

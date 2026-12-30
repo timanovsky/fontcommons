@@ -1,11 +1,12 @@
 """Restore evidence only from successful main builds of this repository's release workflow."""
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
 import sys
 from zipfile import BadZipFile, ZipFile
 
-from checks.availability import outage_status
+from checks.availability import cutoff, outage_status
 
 ROOT = Path(".work/previous")
 
@@ -64,10 +65,21 @@ def restore(health: bool, cache: bool = False) -> None:
     if cache:
         restore_cache(run)
         return
-    download(run["id"], "last-verified", ROOT)
-    state = json.loads((ROOT/"last-verified.json").read_bytes())
+    # A three-calendar-month interval can outlast GitHub's 90-day ledger.
+    started = int(datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")).timestamp())
+    now = int(datetime.now(timezone.utc).timestamp())
+    try:
+        download(run["id"], "last-verified", ROOT/"ledger")
+    except subprocess.CalledProcessError:
+        if now < min(cutoff(started), started + 90 * 86400):
+            raise
+        print("::warning::Prior ledger unavailable after retention. Using fresh checks only.")
+        return
+    ledger = ROOT/"ledger"/"last-verified.json"
+    state = json.loads(ledger.read_bytes())
     if state["commit"] != run["head_sha"]:
         raise ValueError("Unexpected verification history")
+    ledger.replace(ROOT/"last-verified.json")
     if health:
         return
     report = json.loads(Path(".work/results/report.json").read_bytes())

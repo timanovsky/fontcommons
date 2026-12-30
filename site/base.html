@@ -21,7 +21,7 @@
 {% block preload %}{% endblock %}
 <script defer src="{{ root }}{{ assets.app if assets is defined else 'assets/app.js' }}"{% if analytics %} data-analytics-token="bc87b4d79b2748368b4bb2bf83e53a62"{% endif %}></script>
 </head>
-<body data-expires="{{ meta.expires }}" data-preview="{{ meta.preview|int }}">
+<body data-preview="{{ meta.preview|int }}">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.8L5 21V4.5a1 1 0 0 1 1-1Z"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -33,7 +33,7 @@
 {% if not meta.preview and r.availability != "verified" %}
 <div class="last-check{% if r.availability == 'warning' %} prolonged{% endif %}">
 {% if r.availability == 'warning' %}<strong>⚠ No successful check for over 7 weeks</strong>{% endif %}
-Last verified {{r.info.checked|stamp}}.
+Last checked at {{r.info.checked|stamp}}.
 {% if detail %}FontCommons couldn’t confirm the download during its latest check. The link may still work from your location.{% endif %}
 </div>
 {% endif %}
@@ -52,8 +52,7 @@ Last verified {{r.info.checked|stamp}}.
 </div></header>
 <main id="main" class="wrap">
 {% if meta.preview %}<p class="notice">Local preview · Download links and data exports are disabled until verification.</p>{% endif %}
-<p id="stale" class="notice" hidden>Verification expired. Download buttons are hidden until the next check.</p>
-<noscript><p class="notice">Browse the records below. Enable JavaScript to check freshness and use filters.</p></noscript>
+<noscript><p class="notice">Browse the records below. Enable JavaScript to use filters.</p></noscript>
 {% macro guidance() -%}
 Free means free to download. Our summaries may contain errors. They grant no rights and are not legal advice.
 {%- endmacro %}

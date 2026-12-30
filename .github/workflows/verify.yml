@@ -1,10 +1,6 @@
-name: Verify directory
+name: Release directory
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '37 4 * * *'
 
 permissions:
   contents: read
@@ -15,8 +11,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  browser:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+  release-browser:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -34,7 +30,7 @@ jobs:
           python -m unittest discover -s tests -p test_pagination.py -v
 
   verify:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.PAGES_ENABLED == 'true')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -42,25 +38,21 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Preserve existing family revisions
-        if: github.event_name == 'push'
+      - name: Preserve revisions from the last release
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ ! "$BEFORE" =~ ^0+$ ]]; then
-            git diff --exit-code --no-renames --diff-filter=MDT "$BEFORE" HEAD -- catalog/revisions/
+          set -euo pipefail
+          before=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          if [[ -n "$before" ]]; then
+            git diff --exit-code --no-renames --diff-filter=MDT "$before" HEAD -- catalog/revisions/
           fi
       - name: Prepare Linux verifier
         run: docker build -f checks/Dockerfile -t fc-verify .
       - name: Run offline regressions
         run: docker run --rm --network none -v "$PWD/tests:/repo/tests:ro" -v "$PWD/site:/repo/site:ro" fc-verify python3 -m unittest discover -s tests
-      - name: Restore successful package inspections from main
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -m checks.restore --cache
       - name: Check anonymous download URLs and inspect pinned files
-        run: bash checks/verify.sh --cache
+        run: bash checks/verify.sh
       - name: Restore last successful download checks from trusted main
         env:
           GH_TOKEN: ${{ github.token }}
@@ -99,15 +91,6 @@ jobs:
                   if report['errors'][key] != 'Blocked':
                       print(f"::warning::Unexpected withholding of {key}. Review the publisher or scanner.")
           PY
-      - name: Save successful inspections and unscaled specimens
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        continue-on-error: true
-        with:
-          name: verified-packages
-          path: .work/results/packages.zip
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
       - name: Save rolling verification dates
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -120,7 +103,7 @@ jobs:
         with:
           name: fontcommons
           path: dist/
-          retention-days: 2
+          retention-days: 14
           if-no-files-found: error
       - name: Package Pages only after explicit opt-in
         if: vars.PAGES_ENABLED == 'true'
@@ -128,13 +111,11 @@ jobs:
         with:
           path: dist/
   publish:
-    needs: [verify, browser]
-    # Scheduled verification deliberately skips Chromium. No other skip is safe.
+    needs: [verify, release-browser]
     if: >-
-      ${{ !cancelled() && vars.PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
-          needs.verify.result == 'success' &&
-          (needs.browser.result == 'success' ||
-           (github.event_name == 'schedule' && needs.browser.result == 'skipped')) }}
+      ${{ success() && github.event_name == 'workflow_dispatch' && vars.PAGES_ENABLED == 'true' &&
+          github.ref == 'refs/heads/main' && needs.verify.result == 'success' &&
+          needs.release-browser.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read

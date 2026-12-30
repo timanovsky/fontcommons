@@ -14,9 +14,9 @@
 <h2>What belongs here?</h2>
 <p>Public, no-cost HTTPS downloads with identifiable origins and readable terms. No logins, checkout, invitations or file mirrors. Open licenses are the default collection. Any free fonts with usage restrictions appear separately.</p>
 <h2 id="checks">How the checks work</h2>
-<p>Daily and manually requested builds fetch each file and license notice, check the expected SHA-256, inspect archives, run ClamAV, validate font structure and draw specimens. The original files stay on external servers. These checks cannot guarantee that future downloads are safe.</p>
-<p>Between full checks, we may reuse a successful inspection for up to 24 hours if the package, verification rules, tools and antivirus signatures are unchanged. We fetch the file and notice again unless both URLs point to specific Git commits on raw.githubusercontent.com. “Last verified” shows the last successful download check. A newer site update does not reset that date.</p>
-<p>When we cannot reach a publisher, previously verified listings keep their official download link and show the last successful check. The link may work from your location. We show a warning after seven weeks and remove the listing after three calendar months without a successful check. We keep retrying. Changed files, changed license evidence, blocked files and failed safety checks are withheld immediately.</p>
+<p>Explicit releases fetch each file and license notice, check the expected SHA-256, inspect archives, run ClamAV, validate font structure and draw specimens. The original files stay on external servers. These checks cannot guarantee that future downloads are safe.</p>
+<p>“Last checked at” shows the last successful file and notice check. Links remain available between releases. Check the date and compare the file hash before use.</p>
+<p>When we cannot reach a publisher, previously verified listings keep their official download link and show the last successful check. The link may work from your location. At release time we warn after seven weeks and remove a listing after three calendar months without a successful check. We retry at each release. Changed files, changed license evidence, blocked files and failed safety checks are withheld immediately.</p>
 <p>Compare the SHA-256 value shown on the record with <code>shasum -a 256 filename</code> on macOS, <code>sha256sum filename</code> on Linux or <code>Get-FileHash filename</code> on Windows. If they differ, stop and report the change.</p>
 <h2 id="evidence">Reading the evidence</h2>
 <p>Partial means the file has some letters in the script but did not pass a sample. Sample verified means the exact string shaped without missing glyphs and rendered. Orthography verified also requires every character in a defined letter set. Human reviewed records include a reviewer and date for that face and registry version.</p>
@@ -27,11 +27,11 @@
 <p>Snapshot · {{meta.generated|stamp}}. Original catalog metadata is dedicated to the public domain under CC0. Third-party fonts, specimens, credits and notices retain their own terms.</p>
 {% if not meta.preview %}
 <p>Start with the <a href="../v1/index.json">compact JSON directory</a> or the <a href="../llms.txt">plain-text guide for AI assistants and developers</a>. The directory includes both open and restricted entries. Check the open flag before selecting fonts.</p>
-<p>Expires {{meta.expires|stamp}}. Consumers must check the timestamp in each snapshot before using links.</p>
-<div class="row"><a hidden class="btn live" href="../v1/catalog.json" download>JSON</a><a hidden class="btn live" href="../v1/catalog.csv" download>CSV</a><a hidden class="out live" href="../v1/SHA256SUMS">Checksums</a></div>
+<p>Check the last successful download date for each file. Releases have no automatic expiry.</p>
+<div class="row"><a class="btn live" href="../v1/catalog.json" download>JSON</a><a class="btn live" href="../v1/catalog.csv" download>CSV</a><a class="out live" href="../v1/SHA256SUMS">Checksums</a></div>
 {% endif %}
 {% if not meta.preview %}
-<p class="related">Machine-readable indexes {% for name in ['scripts','languages','licenses','specimens','restricted'] %}<a class="live" hidden href="../v1/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
+<p class="related">Machine-readable indexes {% for name in ['scripts','languages','licenses','specimens','restricted'] %}<a class="live" href="../v1/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
 <p class="related">JSON Schemas {% for name in ['index','catalog','family','revision','history','lookup','scripts','script','languages','language','licenses','specimens'] %}<a href="../v1/schemas/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
 {% endif %}
 <h2 id="disclaimer">Disclaimer and privacy</h2>

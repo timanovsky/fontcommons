@@ -10,9 +10,13 @@ Contribute from a fork and open a pull request against `main`. Keep your
 branch up to date. Only [@timanovsky](https://github.com/timanovsky), the
 [code owner](.github/CODEOWNERS), can supply the required approval. New
 reviewable changes dismiss an existing approval. Resolve review conversations
-and wait for both `validate` and `Reviewed catalog`. The second check runs
-when the owner dispatches it for your exact commit. It can stay pending
-while you wait for review.
+and wait for the required checks. GitHub uses squash merges.
+
+| Check | When it runs |
+| --- | --- |
+| `validate` | Every PR. Checks revision history and classifies the diff. Validates proposed data against trusted schemas for non-documentation changes. |
+| `test` and `browser` | Run the proposed regression and Chromium tests, with a skip for documentation-only changes. |
+| `Reviewed catalog` | Automatic when the catalog tree matches main. Otherwise the owner dispatches the review for the exact head commit. |
 
 GitHub requests an advisory Copilot review on eligible pull requests when
 they are ready for review. The owner can push directly. Force pushes and
@@ -88,10 +92,9 @@ renames. Do not change an old revision or reuse an ID.
 - Inspect changes to workflows before allowing a fork run. The standard
   `validate` job checks records against the base branch's schemas without
   fetching submitted URLs. Review code and documentation changes separately.
-  The data checks do not execute the proposed application or test suite.
-  Ensure fork jobs have read-only tokens and no secrets. Never run a contributor workflow with elevated
-  privileges.
-- Use **Actions → Review contribution → Run workflow** on main with the PR
+  The test jobs execute proposed code with read-only permissions. Never
+  run contributor code with elevated privileges or secrets.
+- For catalog changes, use **Actions → Review contribution → Run workflow** on main with the PR
   number and full 64-character head commit from
   `gh api repos/timanovsky/fontcommons/pulls/NUMBER --jq .head.sha`.
   The workflow on main checks the SHA and imports only JSON from the proposed snapshot.
@@ -99,8 +102,9 @@ renames. Do not change an old revision or reuse an ID.
   notice matches the actual license. The scanner may exclude individual
   families while still producing a site. Reject unexplained exclusions.
   Repeat after any change. Require up-to-date branches before merge.
-  Run this workflow for code and documentation PRs too, even when
-  the set of changed families is empty.
+  The workflow inspects only the affected packages, including shared
+  archive members. Changes with no affected families run offline checks.
+  Review policy and source changes separately against trusted upstream evidence.
   The manual workflow records the result as `Reviewed catalog` on that head.
   A first pass can report missing revision files. Prepare them as below, then
   rerun against the updated head. Withdrawals use the separate blocklist
@@ -113,6 +117,6 @@ renames. Do not change an old revision or reuse an ID.
   resulting `catalog/revisions/<id>@<number>.json` files with the change.
   A new snapshot is needed for family, file, or license changes. Rescans
   and specimen regeneration alone never advance the revision number.
-- Confirm the main build and inspect the resulting pages and exports.
+- After an [explicit release](README.md#how-releases-work), check the pages and exports.
   Attribution, script quality, coverage and permissions all need human
   review. A passing antivirus check cannot establish these.

@@ -1,7 +1,5 @@
 name: Check published snapshot
 on:
-  schedule:
-    - cron: '19 0,6,12,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,14 +12,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Identify the last release independently of pending changes on main
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          [[ "$sha" =~ ^[a-f0-9]{64}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          ref: ${{ steps.release.outputs.sha }}
       - name: Read verification history
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -m checks.restore --health
-      - name: Check age and expected families on the live site
+      - name: Check identity and expected families on the live site
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
@@ -30,4 +37,5 @@ jobs:
           for name in catalog restricted; do
             curl --compressed -fsS --proto '=https' --max-time 40 --retry 2 "${url%/}/v1/$name.json" -o "$name.json"
           done
+          test "$(jq -r .commit catalog.json)" = "$(git rev-parse HEAD)"
           python3 -m checks.health

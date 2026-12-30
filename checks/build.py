@@ -71,6 +71,8 @@ def scan_expiry(report: dict) -> int:
 
 def assemble(report: dict, preview: bool, now: int) -> list[dict]:
     families, downloads, licenses = load()
+    if report.get("partial"):
+        raise ValueError("A partial PR inspection cannot produce a site")
     if report["preview"] != preview:
         raise ValueError("Preview and verified reports are not interchangeable")
     if report["records"] != inspection_key(families, downloads, licenses):
@@ -185,12 +187,8 @@ def main(preview: bool = False) -> None:
             row["revision"] = None
         else:
             row["revision"] = len(versions)
-    # A historical observation must never expire an otherwise fresh snapshot.
-    expiry = min([scan_expiry(report)] + [
-        r["info"]["checked"] + 7*DAY for r in records if not preview and r["availability"] == "verified"
-    ])
     views = indexes(records, rules)
-    snapshot = dict(registry_version=rules["version"], schema=1, generated=report["at"], expires=expiry, engine=report["engine"],
+    snapshot = dict(registry_version=rules["version"], schema=1, generated=report["at"], expires=None, engine=report["engine"],
                     shaping=report["shaping"], policy=report["records"],
                     samples={v["name"]:[v["tag"],v["text"]] for v in rules["languages"].values()}, commit=report["commit"], preview=preview)
     out = ROOT / ("preview" if preview else "dist")
@@ -311,7 +309,7 @@ def main(preview: bool = False) -> None:
                     fam, item, info = r["family"],r["file"],r["info"]
                     writer.writerow(map(safe_cell,[r["id"],str(r["revision"]),fam["face_id"],fam["download"],r["terms"]["catalog_id"],fam["name"],info["style"],fam["license"],
                         fam["publisher"],fam["source"],item["notice"],item["url"],fam.get("member",""),
-                        item["sha256"],info["font_hash"],stamp(info["checked"]),stamp(expiry),
+                        item["sha256"],info["font_hash"],stamp(info["checked"]),"",
                         "|".join(info["writing"]), "|".join(k for k,v in info["orthographies"].items()
                                                           if v["sample"]["image"]), str(rules["version"]),
                         r["terms"]["assessment"],r["terms"]["reviewed_on"],r["availability"]]))

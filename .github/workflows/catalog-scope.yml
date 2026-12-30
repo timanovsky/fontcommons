@@ -1,0 +1,43 @@
+name: Catalog scope
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+# Trusted base workflow only. Never check out, execute or interpolate PR content.
+# Compare complete Git trees so renamed files and long diffs cannot be missed.
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Satisfy the catalog check only for an unchanged catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          catalog_tree() {
+            local tree
+            [[ "$1" =~ ^[a-f0-9]{64}$ ]] || return 1
+            tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha) || return 1
+            [[ "$tree" =~ ^[a-f0-9]{64}$ ]] || return 1
+            gh api "repos/$GITHUB_REPOSITORY/git/trees/$tree" --jq \
+              'select(.truncated == false) | .tree[] | select(.path=="catalog" and .type=="tree") | .sha'
+          }
+          before=$(catalog_tree "$BASE")
+          after=$(catalog_tree "$HEAD_SHA")
+          [[ "$before" =~ ^[a-f0-9]{64}$ ]]
+          if [[ "$before" != "$after" ]]; then
+            echo "Catalog changes require the owner's Review contribution dispatch." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f state=success -f context='Reviewed catalog' \
+            -f description='Catalog matches main. No publisher downloads required.' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
