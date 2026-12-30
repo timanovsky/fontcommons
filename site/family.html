@@ -5,8 +5,9 @@
 <section class="detail">
 <div class="large sample tint{{fonts.index(r)%9}}"><img src="../../assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}"></div>
 <div class="summary"><span class="eyebrow">{{f.category}} · {{info.style}}</span>
-<h1>{{f.name}}</h1>
+<h1><bdi>{{f.name}}</bdi></h1>
 <p>{{f.designer}}</p>
+{% if not r.terms.open %}<p class="notice">Free with restrictions · {{r.terms.summary}}</p>{% endif %}
 <div class="row">
 {% if not meta.preview %}<a hidden class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
 {{save(r)}}</div>
@@ -28,8 +29,8 @@
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
 {% if info.languages %}<details><summary>Shaped samples ({{info.languages|length}})</summary>
-{% for lang, text in info.languages.items() %}<p><strong>{{lang}}</strong> · <bdi>{{text}}</bdi></p>{% endfor %}
-<small>HarfBuzz found a glyph for every character in these test strings. This list shows the tested text in your browser’s own fonts.</small></details>{% endif %}
+{% for lang, text in info.languages.items() %}<p><strong>{{lang}}</strong> · <bdi lang="{{meta.samples[lang][0]}}">{{text}}</bdi></p>{% endfor %}
+<small>The samples produced no missing glyphs with {{meta.shaping}}. This list shows the tested text in your browser’s own fonts.</small></details>{% endif %}
 <h2>File details</h2>
 <dl><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
 <dt>Version</dt><dd>{{info.version}}</dd>
@@ -41,7 +42,8 @@
 <h3>SHA-256 · {{file.format|upper}}</h3><code>{{file.sha256}}</code>
 {% if f.member is defined %}<h3>SHA-256 · extracted font</h3><code>{{info.font_hash}}</code>{% endif %}
 {% if not meta.preview %}
-<h3>Inspection</h3><p>No known malware detected · {{meta.generated|stamp}}</p><small>{{meta.engine}} · OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
+<h3>SHA-256 · publisher notice</h3><code>{{info.notice}}</code>
+<h3>Inspection</h3><small>HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>No known malware detected · {{meta.generated|stamp}}</p><small>{{meta.engine}} · OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
 {% endif %}
 <p class="small">{{f.credit or info.copyright}}</p>
 </section></div>

@@ -1,0 +1,55 @@
+# Contributing to FontCommons
+
+Use [Suggest a font](https://github.com/timanovsky/fontcommons/issues/new?template=font.yml)
+or open a pull request. A correction link appears on every family page.
+See [SECURITY.md](SECURITY.md) for potential malicious downloads.
+
+## Requirements
+
+Provide a public publisher page, direct anonymous HTTPS file URL, current
+license evidence, designer, original spelling and a short specimen. No
+login, payment, checkout, tracking credentials, acceptance gate, referrer
+workaround or unofficial mirror. Check that the publisher allows direct
+links and automated checks. Never upload binaries, archives or screenshots.
+
+1. Use one lower-case slug. Copy [Amiri's family](catalog/families/amiri.json)
+   and [download record](catalog/downloads/amiri.json) as a starting point.
+   For a shared ZIP see [IPAex](catalog/downloads/ipaex.json). Include all
+   member paths and hashes. A family references its selected font member.
+   Submit only JSON under `catalog/families` and `catalog/downloads`.
+2. Pin the file and notice SHA-256 independently. Prefer a full commit or
+   versioned release URL. A published HTML terms page needs a separate
+   maintainer-approved policy for dynamic text. Use stable publisher links,
+   never expiring CDN redirects.
+3. Supply a short, non-sensitive specimen the file can actually draw. Include
+   aliases for local spellings and transliterations. Provide upstream credits.
+   Describe uncertain permissions explicitly in the PR.
+4. Run `python -m checks.catalog` and `python -m unittest discover -s tests`.
+   Agree to CC0 for your original factual metadata. Code contributions are
+   under the project license. Do not copy third-party descriptions.
+
+Initially the verifier accepts TTF, OTF and plain ZIP. For collections,
+web-only formats, new upstream repositories, new source revisions and new
+terms, open an issue first. Maintainers review source and license policy
+changes independently. Existing Google Fonts records use the directory
+name in the pinned upstream revision as the slug.
+
+## Maintainer checklist
+
+- Review the diff, origin and terms independently of contributor claims.
+  Verify any new license interpretation with a second reviewer. Keep
+  unrelated code and policy changes out of a data submission.
+- Automatic PR jobs validate records with the base branch's schemas. No
+  submitted URL is fetched by that check. Ensure fork jobs have read-only
+  tokens and no secrets. Never run a contributor workflow with elevated
+  privileges.
+- Use **Actions → Review contribution → Run workflow** on main with the PR
+  number and full 64-character head commit from the GitHub API. The trusted
+  workflow checks the SHA and imports only JSON from the proposed snapshot.
+  Inspect the output. Confirm **every changed family** is verified and each
+  notice matches the actual license. The scanner may exclude individual
+  families while still producing a site. Reject unexplained exclusions.
+  Repeat after any change. Require up-to-date branches before merge.
+- Confirm the main build and inspect the resulting pages and exports.
+  Attribution, script quality, coverage and permissions all need human
+  review. A passing antivirus check cannot establish these.

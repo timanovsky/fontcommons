@@ -16,6 +16,21 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def inspection_key(families: dict, downloads: dict, licenses: dict) -> str:
+    # Reapply emergency blocks even to reports made before the withdrawal.
+    rules = {str(path.relative_to(ROOT)): digest(path.read_bytes())
+             for path in [ROOT/"catalog/sources.json", ROOT/"catalog/languages.json",
+                          *sorted((ROOT/"checks").glob("*.py")), ROOT/"checks/clamd.conf",
+                          ROOT/"checks/Dockerfile", *sorted((ROOT/"schema").glob("*.json"))]}
+    return digest(json.dumps([families, downloads, licenses, rules], sort_keys=True).encode())
+
+
+def blocked(key: str, item: dict, denied: set[str]) -> bool:
+    # Every link to a ZIP delivers all its members.
+    return bool(denied.intersection([key, item["sha256"], item["url"], item["notice"],
+                                     *item.get("members", {}).values()]))
+
+
 def strict(pairs: list[tuple[str, object]]) -> dict:
     if len(dict(pairs)) != len(pairs):
         raise ValueError("duplicate JSON key")
@@ -66,6 +81,7 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
             raise ValueError("Missing license terms")
     seen, labels = set(), set()
     for key, family in families.items():
+        family.setdefault("credit", "")
         label = family["name"].casefold()
         if label in labels:
             raise ValueError(f"Duplicate name {label}")
@@ -94,6 +110,8 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         if identity in seen:
             raise ValueError(f"Duplicate file {key}")
         seen.add(identity)
+        if entry.get("publisher", family["publisher"]) != family["publisher"]:
+            raise ValueError("Conflicting download publishers")
         entry["publisher"] = family["publisher"]
     if not families or any("publisher" not in x for x in downloads.values()):
         raise ValueError("Empty index or unreferenced download")

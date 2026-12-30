@@ -14,7 +14,7 @@ import unicodedata
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-from checks.catalog import ROOT, digest, load, read
+from checks.catalog import ROOT, blocked, inspection_key, load, read, digest
 
 MB = 1024 * 1024
 
@@ -148,6 +148,8 @@ def examine(raw: bytes, family: dict, image: Path) -> dict:
         raise ValueError("Invalid sample dimensions")
     pic = Image.new("L", (right-left+32, bottom-top+32))
     ImageDraw.Draw(pic).text((16-left,16-top),word,font=face,fill=255)
+    if not pic.getbbox():
+        raise ValueError("Blank specimen")
     pic = pic.crop(pic.getbbox())
     pic.thumbnail((1020,245), Image.Resampling.LANCZOS)
     ink = Image.new("RGBA",pic.size,(28,27,25,0))
@@ -161,17 +163,18 @@ def examine(raw: bytes, family: dict, image: Path) -> dict:
 
 
 def scan(preview: bool) -> None:
-    families, downloads, _ = load()
+    families, downloads, licenses = load()
     workspace = ROOT / ".work"
     folder = workspace / "input"
     output = workspace / "results"
     output.mkdir(exist_ok=True)
     checks = {} if preview else read(folder / "checks.json")
-    blocked = set(read(ROOT / "catalog/blocked.json"))
+    denied = set(read(ROOT / "catalog/blocked.json"))
     results, errors = {}, {}
     engine = "Preview only" if preview else scanner_version()
+    hb = subprocess.check_output(["hb-shape", "--version"], text=True, timeout=5).splitlines()[0]
     for key, entry in downloads.items():
-        if entry["sha256"] in blocked or entry["url"] in blocked or key in blocked:
+        if blocked(key, entry, denied):
             errors[key] = "Blocked"
             continue
         try:
@@ -190,8 +193,8 @@ def scan(preview: bool) -> None:
             errors[key] = f"{type(exc).__name__}: {str(exc)[:110]}"
             print(key, ascii(errors[key]), flush=True)
     print(len(results), "families,", len(errors), "excluded downloads")
-    report = dict(preview=preview, engine=engine, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
-                  records=digest(json.dumps([families,downloads],sort_keys=True).encode()),
+    report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
+                  records=inspection_key(families, downloads, licenses),
                   results=results, errors=errors)
     (output / "report.json").write_text(json.dumps(report, allow_nan=False))
 

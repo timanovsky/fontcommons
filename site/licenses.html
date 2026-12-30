@@ -6,7 +6,7 @@
 {% for id, rule in licenses.items() %}
 <section><h2>{{rule.name}}</h2>
 <p>{{rule.summary}}</p>
-<p><a class="out" href="{{rule.terms}}">Read terms {{icon('arrow')}}</a> · <a href="../index.html?license={{rule.short|quote}}">Browse fonts</a></p>
+<p><a class="out" href="{{rule.terms}}">Read terms {{icon('arrow')}}</a> · <a href="../index.html?license={{rule.short|quote}}{% if not rule.open %}&amp;collection=restricted{% endif %}">Browse fonts</a></p>
 <small>{{rule.reference}}</small>
 {% for use, note in rule.uses.items() %}<details><summary>{{use}} <span class="state {{note[0]}}">{{note[0]}}</span></summary><p>{{note[1]}}</p></details>{% endfor %}
 </section>{% endfor %}

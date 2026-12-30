@@ -82,7 +82,9 @@ function refresh() {
       fields.every(s => s.selectedIndex === 0);
 }
 if ($('#query')) {
-  const preset = new URLSearchParams(location.search).get('license');
+  const params = new URLSearchParams(location.search);
+  const preset = params.get('license');
+  if (params.get('collection') === 'restricted') $('[data-field=collection]').value = 'restricted';
   const licenses = $('[data-field=license]');
   if ([...licenses.options].some(o => o.value === preset)) licenses.value = preset;
   $('.more').onclick = () => {

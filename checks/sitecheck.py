@@ -35,6 +35,8 @@ def validate(folder: Path) -> None:
                     continue
                 if url == "/fontcommons/" and path.name == "404.html":
                     continue
+                if path.name == "404.html" and parts.path.startswith("/fontcommons/"):
+                    parts = parts._replace(path=parts.path.removeprefix("/fontcommons/"))
                 target = (path.parent / parts.path).resolve() if parts.path else path
                 if parts.scheme or parts.netloc or not target.is_relative_to(folder) or not target.is_file():
                     raise ValueError(f"Invalid link {path}: {url}")

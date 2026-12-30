@@ -1,4 +1,5 @@
 """Copy regular JSON data only. Never run code from the candidate checkout."""
+import json
 import re
 import shutil
 from pathlib import Path
@@ -17,7 +18,12 @@ def import_records(source: Path) -> None:
             if not re.fullmatch("[a-z0-9-]+[.]json", file.name) or not file.is_file():
                 raise ValueError("Only regular JSON records are accepted")
             read(file)
-    load(data)
+    families, downloads, _ = load(data)
+    previous, old, _ = load()
+    changed = [k for k, family in families.items()
+               if family != previous.get(k) or downloads[family["download"]] != old.get(family["download"])]
+    (ROOT/".work").mkdir(exist_ok=True)
+    (ROOT/".work/changed.json").write_text(json.dumps(changed))
     for folder in ("families","downloads"):
         target = ROOT/"catalog"/folder
         for file in target.glob("*.json"):

@@ -10,10 +10,10 @@ import time
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from checks.catalog import ROOT, digest, load, read
+from checks.catalog import ROOT, blocked, digest, load, read
 
 
-def fetch(url: str, limit: int, redirect: str | None = None) -> bytes:
+def fetch(url: str, limit: int, redirect: str | None = None) -> tuple[bytes, str, str]:
     for _ in range(6):
         parsed = urlsplit(url)
         host = parsed.hostname
@@ -31,16 +31,17 @@ def fetch(url: str, limit: int, redirect: str | None = None) -> bytes:
                 "--max-time", "60", "--max-filesize", str(limit),
                 "--resolve", f"{host}:443:{ips[0]}", "--user-agent",
                 "FontCommons/1 (+https://github.com/timanovsky/fontcommons)",
-                "--output", str(dest), "--write-out", "%{http_code} %{redirect_url}",
+                "--output", str(dest), "--write-out", "%{http_code} %{content_type}\n%{redirect_url}",
                 url
             ], capture_output=True, timeout=65)
             if proc.returncode:
                 raise OSError(f"curl status {proc.returncode}")
-            code, _, target = proc.stdout.decode().partition(" ")
+            status, _, target = proc.stdout.decode().partition("\n")
+            code, _, content_type = status.partition(" ")
             if code == "200":
                 if not 0 < dest.stat().st_size <= limit:
                     raise ValueError("Unexpected size")
-                return dest.read_bytes()
+                return dest.read_bytes(), host, content_type.split(";")[0].lower().strip()[:100]
             if code not in {"301", "302", "303", "307", "308"}:
                 raise ValueError("HTTP " + code)
             url = urljoin(url, target)
@@ -49,26 +50,38 @@ def fetch(url: str, limit: int, redirect: str | None = None) -> bytes:
     raise ValueError("Too many redirects")
 
 
+def verify(item: dict, source: dict) -> tuple[bytes, dict]:
+    body, host, media = fetch(item["url"], item["bytes"], source.get("redirect"))
+    if media in ("text/html", "application/xhtml+xml") or body.lstrip().startswith(b"<"):
+        raise ValueError("Unexpected HTML response")
+    if digest(body) != item["sha256"] or len(body) != item["bytes"]:
+        raise ValueError("Changed file")
+    notice, _, _ = fetch(item["notice"], 2_000_000)
+    if "notice_sha256" in item:
+        if digest(notice) != item["notice_sha256"]:
+            raise ValueError("Changed notice")
+    elif item["notice_phrase"] not in notice.decode(errors="replace"):
+        raise ValueError("License evidence unavailable")
+    return body, {"checked": int(time.time()), "notice": digest(notice),
+                  "host": host, "media": media, "status": 200}
+
+
 def main() -> None:
     _, entries, _ = load()
     sources = read(ROOT / "catalog/sources.json")
     work = ROOT / ".work/input"
     work.mkdir(parents=True, exist_ok=True)
     results = {}
+    denied = set(read(ROOT/"catalog/blocked.json"))
     for key, item in entries.items():
+        if blocked(key, item, denied):
+            results[key] = {"error": "Blocked"}
+            continue
         for attempt in range(2):
             try:
-                body = fetch(item["url"], item["bytes"], sources[item["publisher"]].get("redirect"))
-                if digest(body) != item["sha256"] or len(body) != item["bytes"]:
-                    raise ValueError("Changed file")
-                notice = fetch(item["notice"], 2_000_000)
-                if "notice_sha256" in item:
-                    if digest(notice) != item["notice_sha256"]:
-                        raise ValueError("Changed notice")
-                elif item["notice_phrase"] not in notice.decode(errors="replace"):
-                    raise ValueError("License evidence unavailable")
+                body, evidence = verify(item, sources[item["publisher"]])
                 (work / item["sha256"]).write_bytes(body)
-                results[key] = {"checked": int(time.time()), "notice": digest(notice)}
+                results[key] = evidence
                 print(key, "matched", flush=True)
                 break
             except (ValueError, OSError, subprocess.TimeoutExpired) as exc:

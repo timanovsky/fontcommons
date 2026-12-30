@@ -1,5 +1,4 @@
 import io
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -7,9 +6,9 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from checks.build import assemble, safe_cell
-from checks.catalog import check_url, digest, load, strict
-from checks.fetch import fetch
-from checks.scan import unpack, antivirus
+from checks.catalog import check_url, digest, inspection_key, load, strict
+from checks.fetch import fetch, verify
+from checks.scan import unpack, antivirus, inspect
 
 
 def zipcase(name, data=b"test"):
@@ -49,15 +48,47 @@ class CatalogTests(unittest.TestCase):
     @patch("checks.fetch.subprocess.run")
     def test_redirect(self, run, resolve):
         run.return_value.returncode = 0
-        run.return_value.stdout = b"302 https://unapproved.example/file"
+        run.return_value.stdout = b"302 text/html\nhttps://unapproved.example/file"
         with self.assertRaises(ValueError):
             fetch("https://allowed.example/x",1024,"cdn.example")
         self.assertEqual(run.call_count,1)
+
+    @patch("checks.fetch.fetch")
+    def test_publisher_response(self, get):
+        _, downloads, _ = load()
+        item = dict(downloads["sakalbharati"])
+        body = b"sample"
+        item.update(sha256=digest(body), bytes=len(body))
+        check_url(item["url"], item["url"])
+        hit = (body, "www.cdac.in", "application/zip")
+        notice = (item["notice_phrase"].encode(), "www.cdac.in", "text/html")
+        get.side_effect = [hit, notice]
+        self.assertEqual(verify(item, {})[0], body)
+        for responses in ([(body, "example.org", "text/html")],
+                          [(b"change", "example.org", "application/zip")],
+                          [hit, (b"changed", "example.org", "text/html")]):
+            get.side_effect = responses
+            with self.assertRaises(ValueError):
+                verify(item, {})
+        item.pop("notice_phrase")
+        item["notice_sha256"] = "0"*64
+        get.side_effect = [hit, notice]
+        with self.assertRaises(ValueError):
+            verify(item, {})
+
+    def test_deferred_and_invalid_fonts(self):
+        for data in [b"ttcf", b"woff", b"nonsense"]:
+            item = {"sha256":digest(data), "bytes":len(data), "format":"ttf"}
+            with self.assertRaises(ValueError):
+                inspect(data, item, preview=True)
 
     def test_archive(self):
         for name in ["../x.ttf","/x.ttf","folder/../x.ttf","x\\y.otf","x.zip","app.exe"]:
             with self.assertRaises(ValueError):
                 unpack(*zipcase(name))
+        raw, meta = zipcase("oversize.ttf", b"abc")
+        with patch("checks.scan.MB", 0), self.assertRaises(ValueError):
+            unpack(raw, meta)
         raw, meta = zipcase("font/A.ttf")
         self.assertEqual(unpack(raw,meta),{"font/A.ttf":b"test"})
         meta["members"]["font/A.ttf"]="0"*64
@@ -76,9 +107,9 @@ class CatalogTests(unittest.TestCase):
                 antivirus([Path("sample.ttf")])
 
     def test_publication(self):
-        families, downloads, _ = load()
+        families, downloads, licenses = load()
         record = {"font_hash":downloads["amiri"]["sha256"],"checked":10}
-        report = dict(preview=False,at=10,records=digest(json.dumps([families,downloads],sort_keys=True).encode()),
+        report = dict(preview=False,at=10,records=inspection_key(families, downloads, licenses),
                       results={"amiri":record},engine="ClamAV test")
         self.assertEqual(assemble(report,False,11)[0]["id"],"amiri")
         with patch("checks.build.read",return_value=["amiri"]):
@@ -87,6 +118,13 @@ class CatalogTests(unittest.TestCase):
             assemble(report,False,200000)
         with self.assertRaises(ValueError):
             assemble(report,True,11)
+        archive = downloads["ipaex"]["members"]
+        report["results"] = {k: dict(checked=10, font_hash=archive[families[k]["member"]])
+                             for k in ["ipaexg", "ipaexm"]}
+        self.assertEqual(len(assemble(report, False, 11)), 2)
+        member = report["results"]["ipaexg"]["font_hash"]
+        with patch("checks.build.read", return_value=[member]):
+            self.assertEqual(assemble(report, False, 11), [])
         report["records"] = "outdated"
         with self.assertRaises(ValueError):
             assemble(report,False,11)

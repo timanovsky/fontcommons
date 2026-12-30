@@ -57,5 +57,16 @@ jobs:
           import json
           report=json.load(open('.work/results/report.json'))
           print('Verified', sorted(report['results']))
-          print('Withheld', report['errors'])
+          print('Withheld', sorted(report['errors']))
+          changed = json.load(open('.work/changed.json'))
+          failed = sorted(set(changed) - set(report['results']))
+          for slug in changed:
+              if slug in failed:
+                  continue
+              family = json.load(open('catalog/families/'+slug+'.json'))
+              entry = json.load(open('catalog/downloads/'+family['download']+'.json'))
+              print(slug, family['license'], 'file', entry['sha256'], 'notice', report['results'][slug]['notice'])
+              print('Members', ascii(entry.get('members', {})))
+          if failed:
+              raise SystemExit('Changed families withheld: '+', '.join(failed))
           PY

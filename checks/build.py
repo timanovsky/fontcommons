@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
-from checks.catalog import ROOT, digest, load, read
+from checks.catalog import ROOT, blocked, inspection_key, load, read
 
 REPO = "https://github.com/timanovsky/fontcommons"
 DAY = 86400
@@ -36,7 +36,7 @@ def assemble(report: dict, preview: bool, now: int) -> list[dict]:
     families, downloads, licenses = load()
     if report["preview"] != preview:
         raise ValueError("Preview and verified reports are not interchangeable")
-    if report["records"] != digest(json.dumps([families, downloads], sort_keys=True).encode()):
+    if report["records"] != inspection_key(families, downloads, licenses):
         raise ValueError("Metadata changed since inspection")
     if not preview and (not 0 <= now-report["at"] < 2*DAY or not report["engine"].startswith("ClamAV ")):
         raise ValueError("Missing current scan")
@@ -46,7 +46,7 @@ def assemble(report: dict, preview: bool, now: int) -> list[dict]:
     for key, info in report["results"].items():
         family = families[key]
         entry = downloads[family["download"]]
-        if denied.intersection([entry["sha256"], entry["url"], family["download"], info["font_hash"]]):
+        if blocked(family["download"], entry, denied):
             continue
         if not preview and not 0 <= now-info["checked"] < 7*DAY:
             continue
@@ -66,7 +66,8 @@ def main(preview: bool = False) -> None:
     records = assemble(report, preview, now)
     expiry = min([report["at"]+2*DAY]+[r["info"]["checked"]+7*DAY for r in records if not preview])
     snapshot = dict(schema=1, generated=report["at"], expires=expiry, engine=report["engine"],
-                    commit=report["commit"], preview=preview)
+                    shaping=report["shaping"], policy=report["records"],
+                    samples=read(ROOT/"catalog/languages.json"), commit=report["commit"], preview=preview)
     out = ROOT / ("preview" if preview else "dist")
     if out.is_symlink():
         raise ValueError("Unsafe output path")
@@ -97,7 +98,7 @@ def main(preview: bool = False) -> None:
         target = out/destination
         target.parent.mkdir(parents=True,exist_ok=True)
         text = env.get_template(template+".html").render(
-            root="../"*destination.count("/"), repo=REPO, title=title, active=template,
+            root="/fontcommons/" if template == "missing" else "../"*destination.count("/"), repo=REPO, title=title, active=template,
             fonts=records, groups=groups, licenses=licenses, meta=snapshot, **values)
         target.write_text(text)
     page("index.html","index","FontCommons — Free fonts, clear licenses")
