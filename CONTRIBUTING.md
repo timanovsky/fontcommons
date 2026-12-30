@@ -1,10 +1,28 @@
 # Contributing to FontCommons
 
 Use [Suggest a font](https://github.com/timanovsky/fontcommons/issues/new?template=font.yml)
-or open a pull request. A correction link appears on every family page.
+or open a pull request. Use [Report a correction](https://github.com/timanovsky/fontcommons/issues/new?template=fix.yml) for mistakes.
 See [SECURITY.md](SECURITY.md) for potential malicious downloads.
 
-## Requirements
+## Review and merge
+
+Contribute from a fork and open a pull request against `main`. Keep your
+branch up to date. Only [@timanovsky](https://github.com/timanovsky), the
+[code owner](.github/CODEOWNERS), can supply the required approval. New
+reviewable changes dismiss an existing approval. Resolve review conversations
+and wait for both `validate` and `Reviewed catalog`. The second check runs
+when the owner dispatches it for your exact commit. It can stay pending
+while you wait for review.
+
+GitHub requests an advisory Copilot review on eligible pull requests when
+they are ready for review. The owner can push directly. Force pushes and
+deletion of `main` are blocked for everyone.
+
+For code or documentation changes, describe the behavior, include relevant
+tests and follow the [local development instructions](README.md#local-development).
+Keep these changes separate from submissions of font data.
+
+## Font submissions
 
 Provide a public publisher page, direct anonymous HTTPS file URL, current
 license evidence, designer, original spelling and a short specimen. No
@@ -19,7 +37,8 @@ links and automated checks. Never upload binaries, archives or screenshots.
    and [its package](catalog/downloads/p-ybp1269d.json). Reuse the existing
    package ID for a shared ZIP like [IPAex](catalog/downloads/p-8e9apfbh.json). Include all
    member paths and hashes. A family references its selected font member.
-   Submit only JSON under `catalog/families` and `catalog/downloads`.
+   Start with JSON in `catalog/families` and `catalog/downloads`.
+   Verified revisions are added separately during review.
 2. Pin the file and notice SHA-256 independently. Prefer a full commit or
    versioned release URL. A published HTML terms page needs a separate
    maintainer-approved policy for dynamic text. IPA and C-DAC pin the
@@ -54,7 +73,7 @@ font hashes across packages, checks specimen coverage and variation axes,
 compares bundled LICENSE files with pinned notice hashes,
 and reports package bytes and counts by license and format as JSON.
 The offline regression suite runs this audit before the release downloads.
-A fresh sandbox scan is still required for publication.
+Changed packages require a fresh sandbox scan before publication.
 
 IDs are random and permanent. The generator checks current records, past
 revisions and the current batch. It does not reserve an ID on another branch.
@@ -66,17 +85,22 @@ renames. Do not change an old revision or reuse an ID.
 - Review the diff, origin and terms independently of contributor claims.
   Verify any new license interpretation with a second reviewer. Keep
   unrelated code and policy changes out of a data submission.
-- Automatic PR jobs validate records with the base branch's schemas. No
-  submitted URL is fetched by that check. Ensure fork jobs have read-only
-  tokens and no secrets. Never run a contributor workflow with elevated
+- Inspect changes to workflows before allowing a fork run. The standard
+  `validate` job checks records against the base branch's schemas without
+  fetching submitted URLs. Review code and documentation changes separately.
+  The data checks do not execute the proposed application or test suite.
+  Ensure fork jobs have read-only tokens and no secrets. Never run a contributor workflow with elevated
   privileges.
 - Use **Actions → Review contribution → Run workflow** on main with the PR
-  number and full 64-character head commit from the GitHub API. The trusted
-  workflow checks the SHA and imports only JSON from the proposed snapshot.
+  number and full 64-character head commit from
+  `gh api repos/timanovsky/fontcommons/pulls/NUMBER --jq .head.sha`.
+  The workflow on main checks the SHA and imports only JSON from the proposed snapshot.
   Inspect the output. Confirm **every changed family** is verified and each
   notice matches the actual license. The scanner may exclude individual
   families while still producing a site. Reject unexplained exclusions.
   Repeat after any change. Require up-to-date branches before merge.
+  Run this workflow for code and documentation PRs too, even when
+  the set of changed families is empty.
   The manual workflow records the result as `Reviewed catalog` on that head.
   A first pass can report missing revision files. Prepare them as below, then
   rerun against the updated head. Withdrawals use the separate blocklist

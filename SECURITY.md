@@ -1,12 +1,12 @@
 # Security and withdrawals
 
-Use [GitHub private vulnerability reporting](https://github.com/timanovsky/fontcommons/security/advisories/new)
-for suspected malicious files once the repository is public and reporting is enabled.
-During the private-source phase, use the contact listed on the website if
-available, or contact the publisher privately. Use issues for ordinary
-catalog corrections only.
-Provide the family, URL, observed hash and time. Never post a suspect file,
-credentials or a temporary signed redirect in an issue.
+Report suspected malicious downloads and vulnerabilities through
+[GitHub private vulnerability reporting](https://github.com/timanovsky/fontcommons/security/advisories/new).
+If that form is unavailable, stop using the file and contact the publisher
+privately about suspect downloads. Use public issues only for ordinary
+catalog corrections. Give the family ID, stable publisher URL, observed
+hash and time. Never post a suspect file, credentials or a temporary
+signed redirect in an issue.
 
 ## Operating policy
 
@@ -58,10 +58,10 @@ release runs supply evidence. Pull request and preview builds do not.
    a block. Never roll back a security block when reverting site code.
 
 The initial PT Serif regular digest is withheld because OpenType Sanitizer
-rejected its legacy kerning subtable during [verification](https://github.com/timanovsky/fontcommons/actions/runs/52747847823).
+rejected its legacy kerning subtable during verification.
 The current PT Serif listing uses a separately verified Google release.
 The rejected digest remains blocked.
 
 Downloads go directly to upstream hosts. Match the file hash before
-use. An unchanged digest proves identity, not safety. Scans can miss
+use. An unchanged digest confirms file identity. Scans can miss
 threats, and upstream content may change between checks.

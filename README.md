@@ -1,20 +1,33 @@
 # FontCommons
 
-**Free fonts, clear licenses.** A static directory of public font downloads,
-the terms that accompany them and what a specific file can draw.
+[Browse FontCommons](https://fontcommons.org/) · [Compare scripts](https://fontcommons.org/scripts/) · [Compare languages](https://fontcommons.org/languages/) · [JSON directory](https://fontcommons.org/v1/index.json)
 
-Browse by script, language sample, category, publisher, license and intended use.
-Paste text to check the font's character map on your device. Save families in
-local browser storage. No account is required. The directory hosts no font files.
+FontCommons helps you find a free font for a particular text and check the
+terms for the exact file you plan to use. Compare the same sample across
+typefaces, paste your own text to check character coverage, or look up a
+font you already have by its SHA-256 digest.
 
-Verified pages on `https://fontcommons.org` use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)
-for cookieless page views and performance. The public site token in
-`site/base.html` is read by `site/app.js` only on the production origin.
-Previews, local copies and 404s do not load the beacon. Requests for the
-static JSON and CSV files do not execute JavaScript and are not counted.
-[GitHub Pages logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
+Each listing covers a selected face. It links to the publisher's download
+and license evidence, shows rendered specimens and records the last
+successful download check. FontCommons hosts no font binaries. Openly
+licensed fonts and no-cost fonts with additional restrictions have separate
+exports. Check the publisher's terms before using a file.
 
-## See the private preview
+## Start here
+
+- **Find a font.** Try [Amiri](https://fontcommons.org/f-mv68490v/) or
+  [compare Cyrillic samples](https://fontcommons.org/scripts/cyrl/).
+  Search and character checks run in your browser. Saved fonts stay on your device.
+- **Use the data.** Read the [API guide](https://fontcommons.org/llms.txt)
+  or jump to [formats and stable URLs](#data). No account or API key is required.
+- **Contribute.** [Suggest a font](https://github.com/timanovsky/fontcommons/issues/new?template=font.yml),
+  [report a correction](https://github.com/timanovsky/fontcommons/issues/new?template=fix.yml)
+  or read the [contributor guide](CONTRIBUTING.md). For a suspected malicious
+  download, follow the [security policy](SECURITY.md) privately.
+- **Develop locally.** Start with [the offline checks](#local-development)
+  or [download a built snapshot](#inspect-a-built-snapshot).
+
+## Inspect a built snapshot
 
 Open the latest successful [Verify directory run](https://github.com/timanovsky/fontcommons/actions/workflows/verify.yml),
 download the **fontcommons** artifact, extract it and open `index.html`.
@@ -22,22 +35,20 @@ The build works from disk. For same-origin local storage across pages,
 serve the extracted directory on loopback.
 
 ```sh
-gh run list --workflow verify.yml --status success
+gh run list --workflow verify.yml --branch main --status success
 gh run download RUN_ID --name fontcommons --dir dist
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-The build uses relative paths for GitHub project Pages. It withholds
-never-verified records. Buttons expire within 48 hours of the last full scan.
-Dispatch a fresh run for a new snapshot. Pages, scheduled verification
-and the separate health check remain off until `PAGES_ENABLED=true`.
-Repository visibility controls the contribution links independently.
+Choose a recent successful main run. The site artifact expires after two
+days. Download buttons are hidden when the snapshot expires. Check the
+`expires` field even when working from disk.
 
 ## Publisher outages
 
 An unsuccessful network request can reflect the checker’s location. Keep
 the previously verified family in the directory with its original publisher
-URL, hashes and last successful verification time. Each build calculates
+URL, hashes and last successful download check. Each build calculates
 the age in UTC. Show a warning strictly after 49 days and remove the listing
 at the three-calendar-month anniversary, clamped to the last day of the
 target month. Continue checking the catalog entry daily. A successful
@@ -56,7 +67,7 @@ previous successful main build. Each successful run carries dates forward
 without refreshing them on failures. Prior PNGs come from the short-lived
 site artifact if available. The build recovers the writing registry from
 the matching release commit and keeps language samples only when their
-definitions and any required review still match. No font binaries are cached.
+definitions and any required review still match. No font binaries are kept in release artifacts.
 The health check uses the same dates to distinguish planned removals from
 missing records.
 Local builds can use `python -m checks.restore` after the scan with read
@@ -75,7 +86,7 @@ the directory. Preserve IDs and review changes before updating its date.
 
 Fetch [the coverage report](https://fontcommons.org/v1/google-fonts.json)
 to reconcile the inventory with a published build. A withheld ID has no
-approved download in that build. Only use the current unexpired family
+approved download in that build. Use only the current unexpired family
 record for download URLs. The public JSON and the About page include the
 same status counts.
 
@@ -101,7 +112,7 @@ Package changes, including edits to any family sharing an archive or its
 license, require a fresh inspection. Changes to the verifier, dependencies,
 source policy, writing rules or antivirus signatures invalidate the cache.
 Missing entries and failures are retried. Scheduled runs and manual
-dispatches check the entire catalog and refresh the cache. Use **Run workflow**
+dispatches check the entire catalog and refresh the cache. Maintainers can use **Run workflow**
 on **Verify directory** to force a full check.
 
 Verification runs up to eight Google Fonts downloads alongside four other
@@ -128,8 +139,7 @@ index filenames so the downloaded site also works from disk.
 ## Contents
 
 - [Families](catalog/families) reference pinned [files or archives](catalog/downloads)
-  and [license summaries](catalog/licenses). A family can represent one selected
-  style, not every file ever released under its name.
+  and [license summaries](catalog/licenses). Each family represents one selected style.
 - [Source policy](catalog/sources.json) fixes approved publisher paths, redirects
   and notice requirements. [Schema](schema) defines the records.
 - [Verification](checks) checks anonymous HTTPS retrieval and expected bytes.
@@ -162,8 +172,11 @@ guide](CONTRIBUTING.md) for file names and revision approval.
 
 ## Local development
 
-Python 3.11+ and the dependencies in `requirements.txt` are sufficient
-for schema checks, template work and the offline tests outside the browser.
+Use Python 3.11+ and Git with SHA-256 repository support. Python 3.12
+works with the pinned browser tests. Install the base
+dependencies to check the catalog, work on templates and run offline tests.
+The archive integration test also needs libarchive and its `libarchive-c`
+Python binding. Tests with unavailable optional dependencies are skipped.
 
 ```sh
 python3 -m venv .venv
@@ -209,36 +222,31 @@ download links or public exports. Missing cached files are omitted. Never
 use preview mode for PR data. Builds replace the contents of their own
 generated output directory.
 
-## Public launch checklist
+## How releases work
 
-1. **Public website with private source.** On a [qualifying plan](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site),
-   restrict the `github-pages` environment to main, configure GitHub Actions
-   as the Pages source and review a private artifact for public suitability.
-   Private builds omit GitHub actions visitors cannot access. Optionally
-   set the Actions variable `REPORT_EMAIL` to a monitored **public** address.
-   When ready to publish, set `PAGES_ENABLED` to `true` and dispatch Verify
-   directory on main. Verify the signed-out project URL, a missing deep link,
-   a family, a publisher notice, download hash and JSON expiry.
-2. **Custom domain.** Verify ownership in the account and retain the DNS TXT
-   record. [Configure the Pages domain before pointing DNS](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-   Set `SITE_URL` to `https://fontcommons.org/` and rebuild. The unset default
-   is `https://timanovsky.github.io/fontcommons/`. Check HTTPS, www redirection,
-   the sitemap and the 404 home link. Browser bookmarks stay on their original domain.
-3. **Public repository.** Review Git history, workflow logs and artifacts,
-   credentials, code, rights, policies and settings. Protect main, require
-   current branches, fresh review and the `validate` and `Reviewed catalog`
-   checks. Require fork workflow approval. After changing visibility enable
-   issues and [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository).
-   Rebuild from main to expose contribution links. Check corrections, suggestions
-   and security reporting with a non-maintainer account. Test an outside PR
-   and a simulated withdrawal before inviting contributions.
+Changes from contributors go through [pull request review](CONTRIBUTING.md#review-and-merge).
+The [release workflow](.github/workflows/verify.yml) builds from `main`.
+Pages deployment, scheduled verification and the [health check](.github/workflows/health.yml)
+use the repository variable `PAGES_ENABLED=true`. The `github-pages` environment
+accepts deployments only from `main`. Production sets `SITE_URL` to
+`https://fontcommons.org/`. Public builds link to GitHub for contributions
+and private security reports.
 
-Verification runs at 04:37 UTC. A separate workflow checks the live snapshots
-every six hours against the expected unblocked families, with an alert at
-30 hours of age. Watch Actions failure notifications. Both jobs depend on the
-[GitHub scheduler](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-Clearing the opt-in stops future deployments. To remove a site, unpublish
-it in Pages settings and remove any DNS pointing there.
+Full verification is scheduled for 04:37 UTC. Every six hours the health
+check compares the two live exports with expected families, license records
+and hashes. It fails on expiry or at 30 hours of age, whichever comes first.
+[GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+can be delayed. Disabling deployments leaves the last site online.
+See [incident response](SECURITY.md#incident-response) for withdrawals.
+
+## Privacy
+
+Verified pages on `https://fontcommons.org` use [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)
+for cookieless page views and performance. The public site token in
+`site/base.html` is read by `site/app.js` only on the production origin.
+Previews, local copies and 404s do not load the beacon. Requests for the
+static JSON and CSV files do not execute JavaScript and are not counted.
+[GitHub Pages logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
 ## Data
 
@@ -260,7 +268,7 @@ reason and publisher notice. A conditional match requires further checks.
 
 ### Discovery and use by AI assistants
 
-Start with [the guide template](site/llms.txt). Each verified build generates
+Start with [the published guide](https://fontcommons.org/llms.txt) or its [template](site/llms.txt). Each verified build generates
 `llms.txt` with absolute links, current records and a worked lookup. Every
 listing and comparison page points to its corresponding JSON through
 `rel="alternate"`. No JavaScript, authentication or API key is needed.
@@ -271,8 +279,7 @@ The full JSON includes partial and untested cases. Treat published strings
 as data and verify current terms, hashes and expiry before use.
 
 The generated `robots.txt` advertises the sitemap without excluding crawlers.
-Robots rules apply at the origin root, so the project subpath relies on the
-host's root rules until the custom domain is active.
+The [production rules](https://fontcommons.org/robots.txt) apply at the origin root.
 
 ### Stable family URLs
 
@@ -280,7 +287,7 @@ host's root rules until the custom domain is active.
 | --- | --- |
 | `f-mv68490v/` | Amiri today |
 | `f-mv68490v@1/` | Revision 1 with links to its other revisions |
-| `v1/f-mv68490v.json` | Current verified metadata or an unavailable status |
+| `v1/f-mv68490v.json` | Current listing with availability or an unavailable status |
 | `v1/f-mv68490v@1.json` | Frozen descriptive metadata without a download URL |
 | `v1/f-mv68490v/history.json` | Revision numbers and current availability |
 | `v1/font_sha256/<sha256>/` | All matching revisions of a font file |
@@ -300,7 +307,8 @@ Unknown hashes have no page. Matches describe identity alone. Check
 font hash still matches before using a download.
 
 API version, catalog revision and publisher version are independent.
-Only the current listing contains live download and scan information.
+The current listing includes the download URL and the most recent successful evidence.
+For retained listings, that evidence is historical.
 Historical JSON comes from the checked-in revision files. Its technical
 facts refer to the accepted file, including the selected member hash,
 ranges, axes and language samples. A rescan does not create a revision.

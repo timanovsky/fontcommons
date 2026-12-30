@@ -18,7 +18,7 @@ body:
     id: file
     attributes:
       label: Anonymous HTTPS download link
-      description: Link to a public TTF, OTF or ZIP from an authorized source. Never attach files or share private access tokens.
+      description: Link to a public file or archive from the publisher. Never attach files or share private access tokens.
     validations:
       required: true
   - type: input

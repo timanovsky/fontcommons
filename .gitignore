@@ -11,3 +11,6 @@ __pycache__/
 *.ttc
 *.otc
 preview/
+
+# Local candidate lists and maintainer notes
+/research/

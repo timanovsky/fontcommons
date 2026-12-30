@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       number:
-        description: PR number (manually reviewed catalog changes only)
+        description: PR number (after maintainer review)
         required: true
         type: string
       commit:

@@ -5,35 +5,13 @@ import subprocess
 import sys
 from zipfile import BadZipFile, ZipFile
 
-from checks.availability import evidence, outage_status
+from checks.availability import outage_status
 
 ROOT = Path(".work/previous")
 
 
 def download(run: int, name: str, folder: Path) -> None:
     subprocess.run(["gh", "run", "download", str(run), "--name", name, "--dir", str(folder)], check=True)
-
-
-def bootstrap(run: int) -> None:
-    # One-time migration from the last pre-retention deployment and the last
-    # successful C-DAC check. Neither commit timestamps nor previews are evidence.
-    download(run, "fontcommons", ROOT/"site")
-    download(52763445223, "fontcommons", ROOT/"legacy")
-    families = {}
-    for name in ("catalog", "restricted"):
-        doc = json.loads((ROOT/"site/v1"/(name+".json")).read_bytes())
-        if doc["preview"] or not doc["commit"].startswith("9a67f7992458"):
-            raise ValueError("Unexpected migration snapshot")
-        families.update({r["id"]: evidence(r) for r in doc["families"]})
-    doc = json.loads((ROOT/"legacy/v1/f-0ch0zqt6.json").read_bytes())
-    if doc["preview"] or not doc["commit"].startswith("03fe95a60d42"):
-        raise ValueError("Unexpected C-DAC snapshot")
-    families.setdefault("f-0ch0zqt6", evidence(doc["record"]))
-    # The sample registry gained languages between these builds. Preserve only
-    # results for definitions that have not changed.
-    (ROOT/"legacy/writing.json").write_bytes(subprocess.check_output(
-        ["git", "show", "03fe95a60d4251a05b93fee88e75574ce6a893054d0a4c87ada32367c2db8d10:catalog/writing.json"]))
-    (ROOT/"last-verified.json").write_text(json.dumps(dict(families=families)))
 
 
 def restore_site(run: dict) -> None:
@@ -46,7 +24,8 @@ def restore_site(run: dict) -> None:
     # Full history is checked out for releases. Older artifacts do not contain
     # the registry, so recover it from the matching commit before going offline.
     try:
-        data = subprocess.check_output(["git", "show", run["head_sha"] + ":catalog/writing.json"])
+        data = subprocess.check_output(
+            ["git", "show", run["head_sha"] + ":catalog/writing.json"], stderr=subprocess.PIPE)
     except subprocess.CalledProcessError:
         print("::warning::Prior registry unavailable. Skipping cross-version language samples.")
         return
@@ -84,10 +63,6 @@ def restore(health: bool, cache: bool = False) -> None:
         raise ValueError("Unexpected release origin")
     if cache:
         restore_cache(run)
-        return
-    if run["id"] == 52786858201:
-        if not health:
-            bootstrap(run["id"])
         return
     download(run["id"], "last-verified", ROOT)
     state = json.loads((ROOT/"last-verified.json").read_bytes())

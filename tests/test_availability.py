@@ -113,7 +113,8 @@ class AvailabilityTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unexpected specimen snapshot"):
                     restore.restore_site(dict(run, head_sha="b"*64))
                 restore.restore_site(run)
-                git.assert_called_once_with(["git", "show", run["head_sha"]+":catalog/writing.json"])
+                git.assert_called_once_with(["git", "show", run["head_sha"]+":catalog/writing.json"],
+                                            stderr=restore.subprocess.PIPE)
             info = retained_info()
             self.assertEqual(info["checked"], last)
             self.assertEqual(set(info["orthographies"]), {"hi"})
