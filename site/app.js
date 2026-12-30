@@ -94,7 +94,7 @@ const rules = use && JSON.parse($('#assessment').dataset.licenses);
 let assessment = 'All';
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
 const pageSize = Number(grid?.dataset.limit);
-let visibleLimit = pageSize;
+let pageObserver;
 let sort = 'featured';
 let coverage, loading = false;
 const hint = $('#coverage-status')?.textContent;
@@ -179,9 +179,8 @@ function makeCard(row) {
   return card;
 }
 
-function render(matches, variant, append) {
+function render(batch, variant, append = false) {
   const previous = append ? new Map() : new Map(Array.from(grid.children,card => [card.dataset.key,card]));
-  const batch = append ? matches.slice(grid.childElementCount) : matches;
   const next = batch.map(row => {
     const card = previous.get(row.key) || makeCard(row);
     const img = card.querySelector('img');
@@ -206,15 +205,33 @@ function render(matches, variant, append) {
   }
 }
 
+function showResults(matches, variant, limit) {
+  if (!('IntersectionObserver' in window)) limit = matches.length;
+  render(matches.slice(0,limit),variant);
+  if (matches.length <= limit) return;
+
+  // Follow the last card so the next batch is ready before it scrolls into view.
+  pageObserver = new IntersectionObserver((entries, observer) => {
+    if (observer !== pageObserver || !entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const start = grid.childElementCount;
+    render(matches.slice(start,start+pageSize),variant,true);
+    if (grid.childElementCount < matches.length) observer.observe(grid.lastElementChild);
+  }, {rootMargin:'0px 0px 1000px'});
+  pageObserver.observe(grid.lastElementChild);
+}
+
 let lastInputs;
 function inputs() {
   return JSON.stringify([...fields.map(f=>f.value),use.value,$('#sort').value,$('#query').value,
     $('#chars').value,$('#variable').checked,location.hash]);
 }
 
-function refresh(extend = false, append = false) {
+function refresh(keepResults = false) {
   lastInputs = inputs();
-  if (extend !== true) visibleLimit = pageSize;
+  pageObserver?.disconnect();
+  pageObserver = null;
+  const limit = keepResults === true ? Math.max(pageSize, grid.childElementCount) : pageSize;
   const terms = normalize($('#query').value.trim()).split(/\s+/);
   const selected = location.hash === '#saved';
   const chars = $('#chars').value;
@@ -222,7 +239,7 @@ function refresh(extend = false, append = false) {
   grid.hidden = !!chars && !coverage;
   if (grid.hidden) {
     $('#count').textContent = loading ? 'Checking characters…' : 'Character check unavailable';
-    $('#assessment').hidden = $('#empty').hidden = $('#more-results').hidden = $('#compare-link').hidden = true;
+    $('#assessment').hidden = $('#empty').hidden = $('#compare-link').hidden = true;
     $('#reset').hidden = false;
     return;
   }
@@ -253,7 +270,6 @@ function refresh(extend = false, append = false) {
   const active = fields.filter(f=>f.value).map(f=>[f.dataset.field,f.value]);
   const variable = $('#variable').checked;
   const matches = [];
-  let count = 0;
   for (const row of rows) {
     if ((selected && !saved.has(row.key)) || (variable && !row.variable) ||
         !terms.every(t => row.search.includes(t)) ||
@@ -266,18 +282,16 @@ function refresh(extend = false, append = false) {
       totals[state]++;
       if (assessment !== 'All' && assessment !== state) continue;
     }
-    if (++count <= visibleLimit) matches.push(row);
+    matches.push(row);
   }
-  render(matches,variant,append);
+  const count = matches.length;
+  showResults(matches,variant,limit);
   states.forEach(button => {
     const state = button.dataset.state;
     button.querySelector('span').textContent = totals[state];
     button.setAttribute('aria-pressed',String(assessment === state));
     button.hidden = state === 'Prohibited' && !totals[state] && assessment !== state;
   });
-  const more = $('#more-results');
-  more.hidden = count <= visibleLimit;
-  if (!more.hidden) more.textContent = 'Show more fonts (' + (count-visibleLimit) + ' remaining)';
   $('#count').textContent = count + (selected?' saved':'') + (count===1?' font family':' font families');
   $('#empty').hidden = count !== 0;
   $('#reset').hidden = !selected && !use.value && !chars && !$('#query').value && !$('#variable').checked &&
@@ -298,10 +312,6 @@ if (grid && rows) {
   $('#retry').onclick = () => {
     loadCoverage();
     refresh();
-  };
-  $('#more-results').onclick = () => {
-    visibleLimit += pageSize;
-    refresh(true,true);
   };
   const params = new URLSearchParams(location.search);
   const preset = params.get('license');

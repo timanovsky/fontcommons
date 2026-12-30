@@ -72,9 +72,6 @@
 {% if number<pages %}<a class="out" href="browse-{{number+1}}.html">Next →</a>{% endif %}
 </nav>
 {% endif %}
-{% if number==1 %}
-<button class="btn dark more-results interactive" id="more-results" hidden>Show more fonts</button>
-{% endif %}
 {% if not meta.preview %}<p class="data-link"><a class="out" href="about/index.html#google-fonts">Google Fonts coverage and withheld families</a></p>{% endif %}
 {% if not fonts %}<p>No downloads passed the latest checks. Please check back later.</p>{% endif %}
 {% endblock %}

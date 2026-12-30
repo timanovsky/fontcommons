@@ -93,8 +93,9 @@ The build logs report times for all three phases. The published site has an
 ## Browser performance
 
 The homepage includes the first 60 cards and loads a separate search index
-covering all listed families. Show more appends another batch. The static
-browse pages also link through the entire directory without JavaScript.
+covering all listed families. As you scroll near the last card, the browser
+automatically appends the next 60 matches. The static browse pages also
+link through the entire directory without JavaScript.
 Opening Filters loads a compact character table once. The browser checks
 characters locally and pauses matching if the table is unavailable.
 
@@ -142,7 +143,7 @@ guide](CONTRIBUTING.md) for file names and revision approval.
 ## Local development
 
 Python 3.11+ and the dependencies in `requirements.txt` are sufficient
-for schema checks, template work and offline tests.
+for schema checks, template work and the offline tests outside the browser.
 
 ```sh
 python3 -m venv .venv
@@ -150,6 +151,16 @@ python3 -m venv .venv
 python -m pip install -r requirements.txt
 python -m checks.catalog
 python -m unittest discover -s tests
+```
+
+The pagination tests run in headless Chromium against a temporary local
+catalog. To include them in test discovery, install the browser dependencies
+in the same virtual environment. Without Playwright, discovery skips them.
+
+```sh
+python -m pip install -r tests/requirements.txt
+python -m playwright install --only-shell chromium
+python -m unittest discover -s tests -p test_pagination.py -v
 ```
 
 For a full check, use a fresh disposable Ubuntu environment with Docker,

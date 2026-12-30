@@ -15,6 +15,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  browser:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test automatic font loading in Chromium
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps --only-shell chromium
+          python -m unittest discover -s tests -p test_pagination.py -v
+
   verify:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.PAGES_ENABLED == 'true')
     runs-on: ubuntu-24.04
