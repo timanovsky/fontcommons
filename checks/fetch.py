@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 from checks.catalog import ROOT, blocked, digest, load, read
+from checks.cache import pinned
 
 
 def fetch(url: str, limit: int, redirect: str | None = None) -> tuple[bytes, str, str]:
@@ -122,16 +123,21 @@ def main() -> None:
     work.mkdir(parents=True, exist_ok=True)
     results = {}
     denied = set(read(ROOT/"catalog/blocked.json"))
+    hits = ROOT / ".work/hits.json"
+    cached = set(read(hits)) if hits.exists() else set()
 
     def check(pair: tuple[str, dict]) -> tuple[str, dict]:
         key, item = pair
         if blocked(key, item, denied):
             return key, {"error": "Blocked"}
+        if key in cached and pinned(item):
+            return key, {"cached": True}
         offline = True
         for attempt in range(2):
             try:
                 body, evidence = verify(item, sources[item["publisher"]])
-                (work / item["sha256"]).write_bytes(body)
+                if key not in cached:
+                    (work / item["sha256"]).write_bytes(body)
                 return key, evidence
             except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
                 # Never log a redirect URL or server-supplied response body.
@@ -156,7 +162,8 @@ def main() -> None:
             results[key] = evidence
             if len(results) % 200 == 0:
                 print(len(results), "downloads checked", flush=True)
-    print(f"Download and notice checks: {len(results)} packages in {time.monotonic()-start:.1f}s", flush=True)
+    reused = sum(bool(r.get("cached")) for r in results.values())
+    print(f"Download and notice checks: {len(results)-reused} live, {reused} cached in {time.monotonic()-start:.1f}s", flush=True)
     (work / "checks.json").write_text(json.dumps(results))
 
 

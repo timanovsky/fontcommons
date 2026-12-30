@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from zipfile import BadZipFile, ZipFile
 
 from checks.availability import evidence, outage_status
 
@@ -35,7 +36,23 @@ def bootstrap(run: int) -> None:
     (ROOT/"last-verified.json").write_text(json.dumps(dict(families=families)))
 
 
-def restore(health: bool) -> None:
+def restore_cache(run: dict) -> None:
+    # A partial download must never be mounted by verify.sh.
+    folder = ROOT/"incoming"
+    try:
+        download(run["id"], "verified-packages", folder)
+        path = folder/"packages.zip"
+        with ZipFile(path) as archive:
+            if archive.read("commit").decode() != run["head_sha"]:
+                raise ValueError("Wrong cache commit")
+        target = ROOT.parent/"cache"
+        target.mkdir(exist_ok=True)
+        path.replace(target/path.name)
+    except (subprocess.CalledProcessError, BadZipFile, OSError, ValueError, KeyError):
+        print("No usable package cache. Running full verification.")
+
+
+def restore(health: bool, cache: bool = False) -> None:
     ROOT.mkdir(parents=True, exist_ok=True)
     runs = json.loads(subprocess.check_output([
         "gh", "api", "repos/{owner}/{repo}/actions/workflows/verify.yml/runs?branch=main&status=success&per_page=1"
@@ -46,6 +63,9 @@ def restore(health: bool) -> None:
     run = runs[0]
     if run["event"] not in {"push", "schedule", "workflow_dispatch"} or run["head_branch"] != "main":
         raise ValueError("Unexpected release origin")
+    if cache:
+        restore_cache(run)
+        return
     if run["id"] == 52786858201:
         if not health:
             bootstrap(run["id"])
@@ -74,4 +94,4 @@ def restore(health: bool) -> None:
 
 
 if __name__ == "__main__":
-    restore("--health" in sys.argv)
+    restore("--health" in sys.argv, "--cache" in sys.argv)

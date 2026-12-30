@@ -134,6 +134,7 @@ class WritingTests(unittest.TestCase):
                     writing={"Arab":dict(letters=12, samples=dict(standard=sample, letters=missing, numerals=missing))},
                     orthographies={"ar":dict(sample=missing, missing=[], level="partial", review=None)})
         report = dict(preview=False, engine="ClamAV fixture", shaping="test", commit="fixture", at=now,
+                      oldest_reused=now-3600,
                       records=inspection_key(families, downloads, licenses), results={"f-mv68490v":info})
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -193,6 +194,7 @@ class WritingTests(unittest.TestCase):
                 self.assertIn('rel="alternate" type="application/json" href="../v1/f-mv68490v.json"',page)
                 snapshot = frozen.read_bytes()
                 self.assertEqual(json.loads(current.read_bytes())["record"]["revision"],1)
+                self.assertEqual(json.loads(current.read_bytes())["expires"], now-3600+2*86400)
                 self.assertNotIn("url", json.loads(snapshot)["file"])
                 self.assertTrue((out/"f-mv68490v@1/index.html").is_file())
                 index = out/"v1/scripts/arab.json"
@@ -210,7 +212,7 @@ class WritingTests(unittest.TestCase):
                 last = now - 50 * 86400
                 state["families"]["f-mv68490v"]["checked"] = last
                 (prior/"last-verified.json").write_text(json.dumps(state))
-                outage = dict(report, results={}, unavailable=["p-ybp1269d"])
+                outage = dict(report, results={}, oldest_reused=None, unavailable=["p-ybp1269d"])
                 (root/".work/results/report.json").write_text(json.dumps(outage))
                 build.main()
                 validate(out, folder)
