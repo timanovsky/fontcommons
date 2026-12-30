@@ -1,0 +1,20 @@
+{
+  "bytes": 300832,
+  "format": "tar.gz",
+  "sha256": "8879d89b5ff7b506c9fc28efc31a5c0b954bbe9333e66e5283d27d20a8519ea3",
+  "notice_sha256": "c40dd6adebad817defd68c7edad151d9c13d2ac3b4e1790ce2b727b024438b6d",
+  "members": {
+    "liberation-narrow-fonts-ttf-1.07.6/LiberationSansNarrow-BoldItalic.ttf": "57fe1513fa84379d36e7da6fd9a45d053ded5e895042ab36692d8d05a8c4f4d8",
+    "liberation-narrow-fonts-ttf-1.07.6/LiberationSansNarrow-Italic.ttf": "c5de4127c273dbcfc173414d170448cbe800c3a7fb1f97beaeee1b076d6a5eea",
+    "liberation-narrow-fonts-ttf-1.07.6/LiberationSansNarrow-Bold.ttf": "8e5eb5090ef4a3143794c230b82f174f7f2fbbfcd6cb789ccfa1f90bf8795d54",
+    "liberation-narrow-fonts-ttf-1.07.6/LiberationSansNarrow-Regular.ttf": "546e8957e5dccece4ac07ea02f57a5cdb3dc3b0e902ea75a837a7784ba4b7eef",
+    "liberation-narrow-fonts-ttf-1.07.6/TODO": "5a20cf460e03a3ac075587c19ef1aff248ead47e53dc7cc301e59f5503af96b6",
+    "liberation-narrow-fonts-ttf-1.07.6/README.rst": "b66ecbdb5623f839ed40954fd032366b5b1f4f742338265238ca1c45b70ab95d",
+    "liberation-narrow-fonts-ttf-1.07.6/License.txt": "c40dd6adebad817defd68c7edad151d9c13d2ac3b4e1790ce2b727b024438b6d",
+    "liberation-narrow-fonts-ttf-1.07.6/COPYING": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6",
+    "liberation-narrow-fonts-ttf-1.07.6/ChangeLog": "0fb8980798ce5cae9f5192fe8b38a3f8b2d26b49b32796102151836656ffa740",
+    "liberation-narrow-fonts-ttf-1.07.6/AUTHORS": "dd2cb26a85fb6f9d7ae0220deb651c5a8adbafd5c12376968a3b689ea93d6580"
+  },
+  "url": "https://github.com/liberationfonts/liberation-sans-narrow/files/2579431/liberation-narrow-fonts-ttf-1.07.6.tar.gz",
+  "notice": "https://raw.githubusercontent.com/liberationfonts/liberation-sans-narrow/1.07.6/License.txt"
+}

@@ -12,7 +12,7 @@
 <dt>Package</dt><dd>{{r.family.download}}</dd>
 <dt>Publisher</dt><dd>{{r.family.publisher}}</dd>
 <dt>File</dt><dd>{{r.file.format|upper}} · {{r.file.bytes|bytesize}}</dd>
-{% if r.family.member is defined %}<dt>ZIP member</dt><dd>{{r.family.member}}</dd>{% endif %}
+{% if r.family.member is defined %}<dt>Archive member</dt><dd>{{r.family.member}}</dd>{% endif %}
 <dt>Scripts</dt><dd>{{r.info.scripts|join(' · ')}}</dd>
 <dt>Characters</dt><dd>{{r.info.characters}}</dd></dl>
 <p><a href="../v1/font_sha256/{{r.info.font_hash}}/index.html">Font SHA-256</a><br><code>{{r.info.font_hash}}</code></p>

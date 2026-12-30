@@ -24,7 +24,7 @@ Snapshot generated {{meta.generated|stamp}}. Expires {{meta.expires|stamp}}. Use
 {% else %}
 No current files passed verification. Historical metadata alone cannot establish current availability.
 {% endif %}
-Use record.file.url only for a current unexpired record. These downloads are external. Verify record.file.sha256 before use. For a ZIP select record.family.member and verify the extracted font against record.info.font_hash. Never substitute a different revision. Scans can miss threats. License summaries can be wrong and grant no rights. Check publisher terms for the intended use.
+Use record.file.url only for a current unexpired record. These downloads are external. Verify record.file.sha256 before use. For an archive (ZIP, 7z or tar.gz) select record.family.member and verify the extracted font against record.info.font_hash. Never substitute a different revision. Scans can miss threats. License summaries can be wrong and grant no rights. Check publisher terms for the intended use.
 
 ## Bulk data
 

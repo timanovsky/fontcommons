@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-66j13j65",
+  "id": "LicenseRef-Liberation-Narrow",
+  "name": "Liberation Narrow · GPL v2 with exceptions",
+  "short": "Liberation Narrow",
+  "terms": "https://github.com/liberationfonts/liberation-sans-narrow/blob/1.07.6/License.txt",
+  "open": true,
+  "summary": "This older Narrow release has a document embedding exception, physical product requirements and trademark conditions. Check the specific version before distribution.",
+  "reference": "Liberation EULA §§1–2 and GNU GPL v2 §§1–3",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Server": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "Embedding the font or unaltered portions does not itself put the document under GPL v2. Check font distribution obligations and whether modified fonts retain the exception."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Keep notices and supply GPL v2 terms and corresponding source as required by the GPL. For physical products, allow access to and modification of the font source and reinstallation of the modified font on the same product."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Keep notices and supply GPL v2 terms and corresponding source as required by the GPL. For physical products, allow access to and modification of the font source and reinstallation of the modified font on the same product."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Keep notices and supply GPL v2 terms and corresponding source as required by the GPL. For physical products, allow access to and modification of the font source and reinstallation of the modified font on the same product."
+    ],
+    "Modification": [
+      "Conditional",
+      "Keep notices and supply GPL v2 terms and corresponding source as required by the GPL. For physical products, allow access to and modification of the font source and reinstallation of the modified font on the same product. When distributing a modified font, mark and date changes, license the derivative under GPL v2 and remove Red Hat trademarks, including LIBERATION, from filenames, references and promotion."
+    ]
+  },
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

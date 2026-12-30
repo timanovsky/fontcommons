@@ -93,6 +93,86 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect(data, item, preview=True)
 
+    def test_encoded_spaces_only_for_exact_files(self):
+        root = "https://example.com/fonts/"
+        approved = root + "Icons%20Regular.otf"
+        check_url(approved, root, exact_files=[approved])
+        for url in (approved, root+"Other%20Regular.otf"):
+            with self.assertRaises(ValueError):
+                check_url(url, root)
+        with self.assertRaises(ValueError):
+            check_url(root+"Other%20Regular.otf", root, exact_files=[approved])
+
+    def test_woff_limits(self):
+        for blob in (b"wOFF", b"wOFF"+bytes(40),
+                     b"wOFF"+bytes(4)+(44).to_bytes(4, "big")+bytes(4)+b"\xff"*4+bytes(24)):
+            entry = dict(format="woff", sha256=digest(blob), bytes=len(blob))
+            with self.assertRaises(ValueError):
+                unpack(blob, entry)
+
+    @patch("checks.scan.additional_members")
+    def test_archive_rules_shared(self, stream):
+        raw = b"package"
+        for fmt in ("7z", "tar.gz"):
+            member = "dir/Regular.ttf"
+            blob = b"font"
+            record = dict(sha256=digest(raw), format=fmt, bytes=len(raw),
+                          members={member:digest(blob)})
+            stream.return_value = [(member, False, blob)]
+            self.assertEqual(unpack(raw, record), {member:blob})
+            for bad in ("../a.ttf", "a.exe", "dir/other.ttf", member.upper(), member):
+                stream.return_value = [(member, False, blob), (bad, False, blob)]
+                with self.assertRaises(ValueError):
+                    unpack(raw, record)
+            stream.return_value = []
+            with self.assertRaises(ValueError):
+                unpack(raw, record)
+
+    def test_targz_reader(self):
+        import importlib.util
+        import tarfile
+        if not importlib.util.find_spec("libarchive"):
+            self.skipTest("libarchive is installed in the verification container")
+        for link in (False, True):
+            buf = io.BytesIO()
+            with tarfile.open(fileobj=buf, mode="w:gz") as package:
+                item = tarfile.TarInfo("Regular.ttf")
+                if link:
+                    item.type = tarfile.SYMTYPE
+                    item.linkname = "outside"
+                else:
+                    item.size = 4
+                package.addfile(item, io.BytesIO(b"font"))
+            raw = buf.getvalue()
+            entry = dict(sha256=digest(raw), format="tar.gz", bytes=len(raw),
+                         members={"Regular.ttf":digest(b"font")})
+            if link:
+                with self.assertRaises(ValueError):
+                    unpack(raw, entry)
+            else:
+                self.assertEqual(unpack(raw, entry), {"Regular.ttf":b"font"})
+
+    @patch("checks.scan.subprocess.run")
+    @patch("checks.scan.antivirus")
+    def test_scan_all_but_retain_only_requested_faces(self, antivirus, ots):
+        ots.return_value.returncode = 0
+        ots.return_value.stderr = b""
+        parts = {"regular.ttf": b"\0\1\0\0regular", "bold.ttf": b"\0\1\0\0bold",
+                 "LICENSE": b"terms"}
+        buf = io.BytesIO()
+        with ZipFile(buf, "w") as archive:
+            for name, part in parts.items():
+                archive.writestr(name, part)
+        data = buf.getvalue()
+        entry = dict(sha256=digest(data), bytes=len(data), format="zip",
+                     members={k:digest(v) for k,v in parts.items()})
+        self.assertEqual(inspect(data, entry, False, {"regular.ttf"}), {"regular.ttf":parts["regular.ttf"]})
+        self.assertEqual(ots.call_count, 2)
+        self.assertEqual(antivirus.call_count, 4)
+        entry["members"]["bold.ttf"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            inspect(data, entry, False, {"regular.ttf"})
+
     def test_archive(self):
         for name in ["../x.ttf","/x.ttf","folder/../x.ttf","x\\y.otf","x.zip","app.exe"]:
             with self.assertRaises(ValueError):

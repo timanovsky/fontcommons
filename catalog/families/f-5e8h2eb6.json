@@ -1,0 +1,14 @@
+{
+  "face_id": "a-r15ccjfn",
+  "name": "Liberation Sans Narrow",
+  "designer": "Red Hat and Liberation contributors",
+  "category": "Sans Serif",
+  "publisher": "Liberation · Narrow",
+  "source": "https://github.com/liberationfonts/liberation-sans-narrow/tree/1.07.6",
+  "license": "LicenseRef-Liberation-Narrow",
+  "download": "p-80760610",
+  "aliases": [],
+  "credit": "Copyright 2010 Oracle and/or its affiliates. Liberation font software © 2007–2011 Red Hat, Inc. LIBERATION is a trademark of Red Hat, Inc.",
+  "member": "liberation-narrow-fonts-ttf-1.07.6/LiberationSansNarrow-Regular.ttf",
+  "specimen": "Liberation Sans Narrow"
+}

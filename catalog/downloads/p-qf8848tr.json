@@ -1,0 +1,20 @@
+{
+  "bytes": 64177741,
+  "format": "7z",
+  "sha256": "f7f5a71a58edefb2dabf0380e830183727827b69a068aaf73b41789266059625",
+  "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53",
+  "members": {
+    "SarasaUiHC-Bold.ttf": "e8111718ead0ea1e99f59a48cfbb914385614c41c8e8998300a6246a81812c51",
+    "SarasaUiHC-BoldItalic.ttf": "ba07de052caa212f9e6c776f4737ba34eef65d82774f04390f20bdcbba62f17f",
+    "SarasaUiHC-ExtraLight.ttf": "9dfdd5179414977c9f8a06c74ead98519fd9eb5d7208020295a365e0ec08a7ba",
+    "SarasaUiHC-ExtraLightItalic.ttf": "295b01044e3dbf099c0bab055770204747bdbc052d43a806041deb37a4639de1",
+    "SarasaUiHC-Italic.ttf": "3089c721b9d0bd673e0fbedc8fe40c3d0733ef24aba8a08f56e2f1a5d5b4b845",
+    "SarasaUiHC-Light.ttf": "70bbd9c220e4d98cefe640bf255f17fa776f5e938959e925b1aa46d61504e097",
+    "SarasaUiHC-LightItalic.ttf": "d23406dd6ef1152a640e381f9ec7fccc5bc4bbaf9afd4a1f1b9043990820ffcd",
+    "SarasaUiHC-Regular.ttf": "74270a9ed3d885e50c08435de79099e8d512dd79099850a7f7c74ed26670dbb6",
+    "SarasaUiHC-SemiBold.ttf": "59bba04919494f85080fd55cbccb83303ba587969e5846fe6f98a506cb6ae262",
+    "SarasaUiHC-SemiBoldItalic.ttf": "4e8acd400bc970efd632116670769abc56fa66c16a4636f942f3829128069361"
+  },
+  "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiHC-TTF-1.0.44.7z",
+  "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE"
+}

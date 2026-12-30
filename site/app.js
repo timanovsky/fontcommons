@@ -113,7 +113,7 @@ function refresh(extend = false) {
     const match = (!selected || saved.has(d.key)) &&
       terms.every(t => haystack.includes(t)) &&
       fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&
-      (!$('#variable').checked || Number(d.variable)) && (!chars || !missing(chars,card).length);
+      (!$('#variable').checked || Number(d.variable)) && (!chars || (d.category !== 'Icons' && !missing(chars,card).length));
     const img = card.querySelector('.sample img');
     const versions = variant && match ? (img.variants ||= JSON.parse(img.dataset.variants)) : {};
     const sample = versions[variant];

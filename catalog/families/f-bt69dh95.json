@@ -1,0 +1,14 @@
+{
+  "face_id": "a-kzm4wyqf",
+  "name": "Liberation Mono",
+  "designer": "Red Hat and Liberation contributors",
+  "category": "Monospace",
+  "publisher": "Liberation",
+  "source": "https://github.com/liberationfonts/liberation-fonts/tree/2.1.5",
+  "license": "OFL-1.1",
+  "download": "p-wj0v8cmd",
+  "aliases": [],
+  "credit": "Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine. Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.",
+  "member": "liberation-fonts-ttf-2.1.5/LiberationMono-Regular.ttf",
+  "specimen": "Liberation Mono"
+}

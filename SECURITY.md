@@ -19,10 +19,12 @@ uses a fresh temporary directory per fetch and never installs a font.
 
 A nonroot, networkless container runs ClamAV with signatures less than
 48 hours old. The job tests both a clean file and a harmless marker
-with a local control signature before starting the scan. It scans the original and, for ZIP files, the extracted
+with a local control signature before starting the scan. It scans the original and, for archives, the extracted
 members. Encrypted archives, ambiguous paths, unexpected members and
 over-limit content are rejected. Only declared font files and bounded
-documentation are inspected. OpenType validation is a separate gate.
+documentation are inspected, plus six inert fontconfig XML files in the
+exact DejaVu 2.37 ZIP. The verifier never applies these settings. Archive
+paths are never used as extraction destinations. OpenType validation is a separate gate.
 A format rejection alone is not a malware verdict. Font rendering,
 parsing, dependencies and CI runners remain part of the trust boundary.
 
@@ -31,7 +33,7 @@ parsing, dependencies and CI runners remain part of the trust boundary.
 1. Add affected SHA-256 digests, package IDs or stable URLs to
    [the blocklist](catalog/blocked.json) and rebuild on main. If a scan
    cannot run during an incident, unpublish the site immediately. Remove
-   affected retained artifacts. Check shared ZIPs and matching digests.
+   affected retained artifacts. Check shared archives and matching digests.
 2. Check the publisher, provenance, license, archived checks and any
    downstream use. Reject stale results and inherited permissions.
    Previous downloads and downstream copies cannot be recalled.

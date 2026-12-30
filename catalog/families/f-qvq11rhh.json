@@ -1,0 +1,15 @@
+{
+  "face_id": "a-0j55z2a8",
+  "name": "Jessen",
+  "designer": "Rafael Ribas, Alexis Faudot and ANRT workshop participants",
+  "specimen": "Historia",
+  "category": "Serif",
+  "publisher": "ANRT",
+  "source": "https://github.com/anrt-type/GoticoAntiqua/tree/e13b3f5a59f8bcccd743190da50838b55352f479",
+  "license": "OFL-1.1",
+  "download": "p-3wzqqyxx",
+  "aliases": [
+    "Bibel-Gotisch"
+  ],
+  "credit": "Copyright 2019 Gotico-Antiqua project authors (Alexis Faudot, Rafael Ribas, Jérôme Knebusch)."
+}

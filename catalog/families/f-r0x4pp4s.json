@@ -1,0 +1,13 @@
+{
+  "face_id": "a-g7qqgnqv",
+  "name": "IBM Plex Math",
+  "designer": "IBM Plex contributors",
+  "category": "Math",
+  "publisher": "IBM",
+  "source": "https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b",
+  "license": "OFL-1.1",
+  "download": "p-hjjx03ye",
+  "aliases": [],
+  "credit": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+  "specimen": "∫ ∑ √ ∞"
+}

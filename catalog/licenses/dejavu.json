@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-gz1et7jz",
+  "id": "LicenseRef-DejaVu",
+  "name": "DejaVu · Bitstream Vera, Arev and math font terms",
+  "short": "DejaVu",
+  "terms": "https://github.com/dejavu-fonts/dejavu-fonts/blob/version_2_37/LICENSE",
+  "open": true,
+  "summary": "DejaVu changes are public domain. The original fonts and imported glyphs have separate terms. Check which components your file includes.",
+  "reference": "DejaVu 2.37 LICENSE, including Arev and AMS provisions",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Server": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "When embedding font software, preserve the applicable notices. Check the modification and naming conditions before converting or subsetting the font."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Retain all applicable copyright, trademark and permission notices. Sell the fonts only within a larger software package. Obtain prior written authorization for promotional use of the names Bitstream, Gnome and the Gnome Foundation. Arev requires prior written authorization for promotion using Tavmjong Bah’s name."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Retain all applicable copyright, trademark and permission notices. Sell the fonts only within a larger software package. Obtain prior written authorization for promotional use of the names Bitstream, Gnome and the Gnome Foundation. Arev requires prior written authorization for promotion using Tavmjong Bah’s name."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Retain all applicable copyright, trademark and permission notices. Sell the fonts only within a larger software package. Obtain prior written authorization for promotional use of the names Bitstream, Gnome and the Gnome Foundation. Arev requires prior written authorization for promotion using Tavmjong Bah’s name."
+    ],
+    "Modification": [
+      "Conditional",
+      "Rename modified fonts to avoid Bitstream and Vera. For Arev material also avoid Tavmjong Bah and Arev. Remove the AMS copyright notice from altered AMS derivatives. A distinct name is requested for metric changes. Retain all applicable copyright, trademark and permission notices. Sell the fonts only within a larger software package. Obtain prior written authorization for promotional use of the names Bitstream, Gnome and the Gnome Foundation. Arev requires prior written authorization for promotion using Tavmjong Bah’s name."
+    ]
+  },
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

@@ -4,7 +4,7 @@
 <p class="eyebrow">Font file · SHA-256</p>
 <h1>{{lookup.matches|length}} matching revision{{'s' if lookup.matches|length != 1}}</h1>
 <code>{{lookup.font_sha256}}</code>
-<p>These records refer to the same font bytes. For a ZIP download, this fingerprint identifies the extracted font.</p>
+<p>These records refer to the same font bytes. For an archive download, this fingerprint identifies the extracted font.</p>
 {% if not meta.preview %}<p><a href="entity.json">Matching metadata · JSON</a></p>{% endif %}
 {% for key,versions in lookup.matches|groupby('id') %}
 {% set r = versions|last %}

@@ -7,6 +7,9 @@
 <div class="summary"><span class="eyebrow">{{f.category}} · {{info.style}}</span>
 <h1><bdi>{{f.name}}</bdi></h1>
 <p>{{f.designer}}</p>
+{% if f.publisher == "Fonticons" %}<p class="small">The OFL covers the font file. Separate terms apply to SVG icons and code. Use brand icons only to identify their owners or products. No endorsement is implied. <a class="out" href="https://fontawesome.com/license/free">Font Awesome terms ↗</a></p>{% endif %}
+{% if f.publisher == "Bootstrap" %}<p class="small">This download is a WOFF web font. Check trademark rights before using brand icons.</p>{% endif %}
+{% if info.fsType == 4 %}<p class="small">The file signals preview and print embedding. Some applications may limit editing even where the license permits it.</p>{% endif %}
 <small><code>{{r.id}}</code> · {% if r.revision %}<a class="out" href="../{{r.id}}@{{r.revision}}/index.html">Revision {{r.revision}} &amp; history →</a>{% else %}Unpublished edit{% endif %}</small>
 {% if not r.terms.open %}<p class="notice">Free with restrictions · {{r.terms.summary}}</p>{% endif %}
 <small>{{guidance()}} Check the <a class="out" href="{{file.notice}}">{{r.terms.short}} publisher notice ↗</a> for your use.</small>
@@ -18,7 +21,9 @@
 </div></section>
 <section id="writing" class="writing">
 <div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../scripts/index.html">All scripts →</a></div>
-<p class="small">Rendered from this file. Select a sample to compare the same text across families.</p>
+{% if f.category == "Icons" %}<p class="small">This font maps characters to icons. These mappings do not establish language support.</p>
+{% elif not info.writing %}<p class="small">No writing system samples were verified for this file.</p>
+{% else %}<p class="small">Rendered from this file. Select a sample to compare the same text across families.</p>
 <div class="grid">
 {% for code,item in info.writing.items() %}
 {% set group=views.scripts[code] %}
@@ -30,7 +35,7 @@
 <p>{% if sample.image %}Sample verified{% else %}Partial · {{sample.missing|join(' ') or 'No standard rendering'}}{% endif %}</p></div><span class="out">Compare →</span></div></a>
 <div class="examples"><a href="../scripts/{{code|lower}}/letters.html">Letters</a><a href="../scripts/{{code|lower}}/numerals.html">Numerals</a></div>
 </article>
-{% endfor %}</div>
+{% endfor %}</div>{% endif %}
 </section>
 <div class="cols">
 <section id="license"><h2>{{r.terms.name}}</h2>
@@ -43,7 +48,8 @@
 {% endfor %}
 </section>
 <section>
-<h2>Character coverage</h2><p>{{info.scripts|join(' · ')}} · {{'{:,}'.format(info.characters)}} mapped characters</p>
+<h2>Character coverage</h2><p>{% if info.scripts %}{{info.scripts|join(' · ')}} · {% endif %}{{'{:,}'.format(info.characters)}} mapped characters</p>
+{% if f.category != "Icons" %}
 <div class="interactive"><input type="text" id="probe" data-ranges="{{info.ranges|tojson}}" aria-label="Check text" dir="auto" maxlength="150" autocomplete="off" placeholder="Check your text in this font…">
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
@@ -58,13 +64,14 @@
 {% if item.review %}<small>Reviewed by {{item.review.reviewer}} · {{item.review.date}}</small>{% endif %}
 <a class="out" href="../languages/{{key}}/index.html">Compare {{lang.name}} →</a></details>
 {% endfor %}
+{% endif %}
 <h2>File details</h2>
 <dl><dt>Face ID</dt><dd>{{f.face_id}}</dd><dt>Package ID</dt><dd>{{f.download}}</dd><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
 <dt>Version</dt><dd>{{info.version}}</dd>
 <dt>Style</dt><dd>{{info.style}} · {{info.size|bytesize}}</dd>
 {% for axis,limit in info.axes.items() %}<dt>{{axis}}</dt><dd>{{limit[0]}}–{{limit[2]}} · Default {{limit[1]}}</dd>{% endfor %}
 <dt>Embedding flag</dt><dd>OS/2 fsType {{info.fsType}} · technical metadata only</dd>
-{% if f.member is defined %}<dt>ZIP member</dt><dd>{{f.member}}</dd>{% endif %}</dl>
+{% if f.member is defined %}<dt>Archive member</dt><dd>{{f.member}}</dd>{% endif %}</dl>
 {% if file.members is defined %}<details><summary>Archive contents ({{file.members|length}})</summary>{% for path in file.members %}<p>{{path}}</p>{% endfor %}</details>{% endif %}
 <h3 id="hash">SHA-256 · {{file.format|upper}}</h3><code>{{file.sha256}}</code>
 {% if f.member is defined %}<h3>SHA-256 · extracted font</h3><code>{{info.font_hash}}</code>{% endif %}

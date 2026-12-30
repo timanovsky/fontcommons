@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-7rv15wjp",
+  "id": "MIT",
+  "name": "MIT License",
+  "short": "MIT",
+  "terms": "https://opensource.org/license/mit",
+  "open": true,
+  "summary": "Use, modification and distribution are permitted with the required notices. Logos and trademarks may have separate conditions.",
+  "reference": "MIT permission grant and notice requirement",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Commercial": [
+      "Conditional",
+      "Keep the MIT notice with copies or substantial portions of the work. Brand marks may require separate permission."
+    ],
+    "Server": [
+      "Allowed",
+      "Private use and ordinary finished design work are permitted. Check separate rights in logos and other artwork."
+    ],
+    "Print & raster": [
+      "Conditional",
+      "Keep the MIT notice with copies or substantial portions of the work. Brand marks may require separate permission."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "Keep the copyright and MIT permission notices with all copies or substantial portions. Check trademark rights separately."
+    ],
+    "Outlines": [
+      "Conditional",
+      "Keep the MIT notice with copies or substantial portions of the work. Brand marks may require separate permission."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Keep the copyright and MIT permission notices with all copies or substantial portions. Check trademark rights separately."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Keep the copyright and MIT permission notices with all copies or substantial portions. Check trademark rights separately."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Keep the copyright and MIT permission notices with all copies or substantial portions. Check trademark rights separately."
+    ],
+    "Modification": [
+      "Conditional",
+      "Keep the copyright and MIT permission notices with all copies or substantial portions. Check trademark rights separately."
+    ]
+  },
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

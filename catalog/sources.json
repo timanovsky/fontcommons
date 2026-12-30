@@ -166,5 +166,427 @@
     "project": "https://github.com/itfoundry/kumar/tree/3192a79a79202eb715d83fd044e9234a6d0dde66",
     "notice": "https://raw.githubusercontent.com/itfoundry/kumar/3192a79a79202eb715d83fd044e9234a6d0dde66/OFL.txt",
     "license": "OFL-1.1"
+  },
+  "ANRT": {
+    "project": "https://github.com/anrt-type/GoticoAntiqua/tree/e13b3f5a59f8bcccd743190da50838b55352f479",
+    "prefix": "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/",
+    "notice": "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Hamlet-Cicero12.otf": "530dfb7f97e9973a65172d2e3c59ed8b4cbd5a37b8879ecaef7c1f94f19f466b",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Jessen-Cicero12.otf": "12a0e08bdadfc68ca3fc156b78f1e94e55caa5564804e2ff3310937994e74f6a",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Parix-Hybrid111R.otf": "d83a99318a8155e521cb31bede3788919f03f652d8b25fc22057d2a76deadc58",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Ptolemy-GreatPrimer18.otf": "a1ec19eba422de27f8f0effc77c66bf4c7595d6b98ea539534f9129df233e866",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Rot-ProtoRoman102R.otf": "932b35f30f9cc4226ae56a0d8cc01b9a5ab91bf530eaf261a3ac7da2283374b4",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Rusch-GoticoAntiqua100G.otf": "cd64db6cdb2a973275d3a80707a81dfa3a0ac8f8041e38c9aff18a13187359d1",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Rusch-R-Bizarre-ProtoRoman103R.otf": "b6881e454c33363da27c605b66165817f8df4191f8c73f5cdf9d3f4ff6ea902d",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/SouffletVert-Hybrid106R.otf": "60b5ace6487917a39e9c5afb073ec6286e41308e1145b25cb08fd59d9e80f383",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Spira-ProtoRoman110R.otf": "1f53aee90fe7200ceca5193cba7b8189bb460dc79002a2eb36c9328caae249b3",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Zainer-GoticoAntiqua96G.otf": "f70fd4012c1a7c5d81e01f4542100d7817b5c6c10ad6300e855ff5d05830deb1",
+      "https://raw.githubusercontent.com/anrt-type/GoticoAntiqua/e13b3f5a59f8bcccd743190da50838b55352f479/fonts/Zainer-Initials45mm.otf": "63b9417faa8ec5e786daef5c3ac78df1191e3749e2014fd52afd9e221d726f4c"
+    },
+    "notice_sha256": "e45b5a4a1006c552bf697c483180298e6a85d3c1c90892ae196252694b30e286"
+  },
+  "GitHub Next": {
+    "project": "https://github.com/githubnext/monaspace/tree/a2ac2b32b959e86fc06d5c365ca912ffafbb079c",
+    "prefix": "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/",
+    "notice": "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/LICENSE",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/MonaspaceArgon-Regular.otf": "695efdd8ad17e84bbb79157413c5b98535047e282a04e65c8b17c9044caf0103",
+      "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/MonaspaceNeon-Regular.otf": "6a7382f15a81b721d97f9a55d9ca64cf4017f2e1d65bd1e4be6eecff548f464d",
+      "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/MonaspaceXenon-Regular.otf": "6d9b8f0efa46ea147973c9b9bc7ec2103d6645b712b0fd9e6327969060cbe892",
+      "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/MonaspaceRadon-Regular.otf": "64bdd87705bedc382b754c0563528ea27a1c719d0f1aa34c523e583682800bb4",
+      "https://raw.githubusercontent.com/githubnext/monaspace/a2ac2b32b959e86fc06d5c365ca912ffafbb079c/fonts/otf/MonaspaceKrypton-Regular.otf": "365d926d8bca879d438e5a32e3f63c3d98e37e48c0d88d1ec4b19026fb959b85"
+    },
+    "notice_sha256": "0e84e5f7dd6f05e74a00f2fb828ca43e489d954f5509ff0fa439ea18c0d35fe9"
+  },
+  "Velvetyne Type Foundry · Sporting Grotesque": {
+    "project": "https://github.com/velvetyne/Sporting-Grotesque/tree/cf0a5a6350d61f9d299ca1c82f42f4c92dc2ff8c",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Sporting-Grotesque/cf0a5a6350d61f9d299ca1c82f42f4c92dc2ff8c/fonts/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Sporting-Grotesque/cf0a5a6350d61f9d299ca1c82f42f4c92dc2ff8c/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Sporting-Grotesque/cf0a5a6350d61f9d299ca1c82f42f4c92dc2ff8c/fonts/SportingGrotesque-Regular.otf": "59ea725ea45c16574bbcbb47f106c8392e347c9b810b745f01a1a419cee0a4c3"
+    },
+    "notice_sha256": "1e9e59efac76fab65ff029db1a5e8729e1bed75371c9b36222b25928ab1db096"
+  },
+  "Velvetyne Type Foundry · Boeticher": {
+    "project": "https://github.com/velvetyne/Boeticher/tree/57388369a5a1e2554a93dff872d2c50a62f36bc5",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Boeticher/57388369a5a1e2554a93dff872d2c50a62f36bc5/fonts/Boeticher_Desktop_OTF/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Boeticher/57388369a5a1e2554a93dff872d2c50a62f36bc5/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Boeticher/57388369a5a1e2554a93dff872d2c50a62f36bc5/fonts/Boeticher_Desktop_OTF/Boeticher-Roman.otf": "505cebe4b27f39239eeb556a66dc54198297587c12099d10bae3402f79938cd2"
+    },
+    "notice_sha256": "ee63cdef0af5eb1899d67b5662534cfbce5712536e9bddd9ae6b2619da2b332c"
+  },
+  "Velvetyne Type Foundry · Format 1452": {
+    "project": "https://github.com/velvetyne/Format_1452/tree/2ec54c3e070225266956ed1406e5e089d3c49fe8",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Format_1452/2ec54c3e070225266956ed1406e5e089d3c49fe8/fonts/format_1452_Desktop_OTF/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Format_1452/2ec54c3e070225266956ed1406e5e089d3c49fe8/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Format_1452/2ec54c3e070225266956ed1406e5e089d3c49fe8/fonts/format_1452_Desktop_OTF/Format_1452.otf": "2dc54152c44374ad933c4cbfbb40ae46ce46e5f33ba587de9456ea8a8a34622b"
+    },
+    "notice_sha256": "ee63cdef0af5eb1899d67b5662534cfbce5712536e9bddd9ae6b2619da2b332c"
+  },
+  "Velvetyne Type Foundry · Mourier": {
+    "project": "https://github.com/velvetyne/Mourier/tree/344849db8495978f01d28cc9230f82a1628da7fe",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Mourier/344849db8495978f01d28cc9230f82a1628da7fe/fonts/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Mourier/344849db8495978f01d28cc9230f82a1628da7fe/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Mourier/344849db8495978f01d28cc9230f82a1628da7fe/fonts/Mourier.otf": "68f1bb619af94fa112097aca1880409c01bacb038344a8ff12b02287c03916b8"
+    },
+    "notice_sha256": "ee63cdef0af5eb1899d67b5662534cfbce5712536e9bddd9ae6b2619da2b332c"
+  },
+  "Velvetyne Type Foundry · Trickster": {
+    "project": "https://github.com/velvetyne/Trickster/tree/751b1fa5fd5293614d0eb4df4962ec195fa243ab",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Trickster/751b1fa5fd5293614d0eb4df4962ec195fa243ab/fonts/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Trickster/751b1fa5fd5293614d0eb4df4962ec195fa243ab/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Trickster/751b1fa5fd5293614d0eb4df4962ec195fa243ab/fonts/Trickster-Reg.otf": "c28b8fbf3b5fa2d587526be3ac20899ee404de51544d1cd58c8986f7d2f75a7b"
+    },
+    "notice_sha256": "ee63cdef0af5eb1899d67b5662534cfbce5712536e9bddd9ae6b2619da2b332c"
+  },
+  "Velvetyne Type Foundry · Bluu Next": {
+    "project": "https://github.com/velvetyne/BluuNext/tree/a1d39f03faef4288ed99dca9f9a757b30e0b2627",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/BluuNext/a1d39f03faef4288ed99dca9f9a757b30e0b2627/Fonts/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/BluuNext/a1d39f03faef4288ed99dca9f9a757b30e0b2627/OFL_BluuNext.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/BluuNext/a1d39f03faef4288ed99dca9f9a757b30e0b2627/Fonts/BluuNext-Bold.otf": "43f02dd67aa13a6eaceba7fb9aac0081a4bca72cabe3c1a9428b9afd1987148b"
+    },
+    "notice_sha256": "8fe83859eb724952fde6687b8f05189a04890f03e7a4880d69a121634628aac3"
+  },
+  "Adobe · Source Han Sans": {
+    "project": "https://github.com/adobe-fonts/source-han-sans/tree/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2",
+    "prefix": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/",
+    "notice": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/Japanese/SourceHanSans-Regular.otf": "6fe3b72967986ccdef600128752d1ade57c13c68129a548cdebe4c7d3c0f8543",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/TraditionalChineseHK/SourceHanSansHC-Regular.otf": "b2ec9fbf96fc77d9d471a1e05d9dfa208c1e8ba539c394519b8d776b972ba17b",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/Korean/SourceHanSansK-Regular.otf": "14f0ac1c902bdb973136a80c7f45bfcbe0cea9306bee323886dd94d98061941b",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/SimplifiedChinese/SourceHanSansSC-Regular.otf": "f1d8611151880c6c336aabeac4640ef434fa13cbfbf1ffe82d0a71b2a5637256",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/a4f7cf94edfb9d7ffbdfc4841de276358bd7e0f2/OTF/TraditionalChinese/SourceHanSansTC-Regular.otf": "10e6d832bc73650840aa7fbfec4e10c527f8136ae2aec71c3e1c13a67475c24a"
+    },
+    "notice_sha256": "fcac737e761ec63dbfbdce11030a1780161920d80315edba9c8beff1c2bac5a2"
+  },
+  "Adobe · Source Han Serif": {
+    "project": "https://github.com/adobe-fonts/source-han-serif/tree/7889f11bf31170b5d092a083b357c8c8130f89e0",
+    "prefix": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/",
+    "notice": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/Japanese/SourceHanSerif-Regular.otf": "066dfd35dbcb96f953ebd72eb182169c3cec6b7c0f18be22f1b6e3936ac6ac20",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/TraditionalChineseHK/SourceHanSerifHC-Regular.otf": "d190946a74e76a643ca9cab808db63cfca8fd1c382e0f3e0047fc6ef72f82abd",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/Korean/SourceHanSerifK-Regular.otf": "04060f03c5e998bfce5bc46896bf996974a3b4186aa30c434f8d84ac98afb6db",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/SimplifiedChinese/SourceHanSerifSC-Regular.otf": "78aa7a328fd974df2d688c8a9fd74a33d8334dfa84ab24d9d11efb2ffc464117",
+      "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/7889f11bf31170b5d092a083b357c8c8130f89e0/OTF/TraditionalChinese/SourceHanSerifTC-Regular.otf": "659c9606d8fda03372247b99ec5e5bbc5a034e06a70d80fb00546772c582d3e5"
+    },
+    "notice_sha256": "9ff5bb567e1b92c801fc1069e5fbf992ff8efccacb9db94e5959a5b3ba9bb903"
+  },
+  "LXGW": {
+    "project": "https://github.com/lxgw/LxgwWenKai/tree/b3c80faad2a95745a1733ca96efabf3c169b3746",
+    "prefix": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/b3c80faad2a95745a1733ca96efabf3c169b3746/fonts/TTF/",
+    "notice": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/b3c80faad2a95745a1733ca96efabf3c169b3746/OFL.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKai/b3c80faad2a95745a1733ca96efabf3c169b3746/fonts/TTF/LXGWWenKai-Regular.ttf": "9fe0868ce1910bfab748506c4d01015f257a1bcbc4ef08658b1744a6548ddc90",
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKai/b3c80faad2a95745a1733ca96efabf3c169b3746/fonts/TTF/LXGWWenKaiMono-Regular.ttf": "f479a3e3318485e18b41149e934ae326a67ca7e500d84f659fb7231a8e95e45d"
+    },
+    "notice_sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+  },
+  "Spoqa": {
+    "project": "https://github.com/spoqa/spoqa-han-sans/tree/6473330babd9f8e486114f1d9a7e7166e2028c51",
+    "prefix": "https://raw.githubusercontent.com/spoqa/spoqa-han-sans/6473330babd9f8e486114f1d9a7e7166e2028c51/Original/",
+    "notice": "https://raw.githubusercontent.com/spoqa/spoqa-han-sans/6473330babd9f8e486114f1d9a7e7166e2028c51/LICENSE",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/spoqa/spoqa-han-sans/6473330babd9f8e486114f1d9a7e7166e2028c51/Original/SpoqaHanSansNeo/SpoqaHanSansNeo-Regular.ttf": "9c53606e813ee2a94e7bd912d52fc8779ae4117977150b202004ba1c6a088818",
+      "https://raw.githubusercontent.com/spoqa/spoqa-han-sans/6473330babd9f8e486114f1d9a7e7166e2028c51/Original/SpoqaHanSans/SpoqaHanSansRegular.ttf": "1f56c8535b6592672ea7f540a67bb5792c34558d72875fc504166a3e2b28b4b1"
+    },
+    "notice_sha256": "279753543734e7a1846e3cb3f80d4dcdcc91f49c436411adaba82e3913c61cde"
+  },
+  "Fonticons": {
+    "project": "https://github.com/FortAwesome/Font-Awesome/tree/14c65a3747d0f3b751f15831fc719236aea8729d",
+    "prefix": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/14c65a3747d0f3b751f15831fc719236aea8729d/otfs/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/14c65a3747d0f3b751f15831fc719236aea8729d/LICENSE.txt",
+    "files": {
+      "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/14c65a3747d0f3b751f15831fc719236aea8729d/otfs/Font%20Awesome%207%20Brands-Regular-400.otf": "0d1253642b9a55347cf6f020cedf47ac770379b76dd332db91ebe99fea7a06c2",
+      "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/14c65a3747d0f3b751f15831fc719236aea8729d/otfs/Font%20Awesome%207%20Free-Regular-400.otf": "6ea0b33b149ce7e38573067b5d55ceccd49b245b38c053bcfde563e7ed343246"
+    },
+    "notice_sha256": "20c6f40715a567c97b80f6944beb8bb325835cab47ea7dcab89ee3b8e077eced"
+  },
+  "Source Foundry": {
+    "project": "https://github.com/source-foundry/Hack/tree/a737c121cabb337fdfe655d8c7304729f351e30f",
+    "prefix": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/build/ttf/",
+    "license": "LicenseRef-Hack",
+    "notice": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/LICENSE.md",
+    "files": {
+      "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/build/ttf/Hack-Regular.ttf": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125"
+    },
+    "notice_sha256": "1f61bb7c790c59b4b0ecdf304628b94e42ae4c8020094a8c3da73381ab212623"
+  },
+  "IBM": {
+    "project": "https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b",
+    "prefix": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-math/fonts/complete/otf/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/LICENSE.txt",
+    "files": {
+      "https://raw.githubusercontent.com/IBM/plex/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages/plex-math/fonts/complete/otf/IBMPlexMath-Regular.otf": "55b36d7d83fe8d319c02bb0dc63749e12a96c910c3aab4e7aaa18b7c176e4d2a"
+    },
+    "notice_sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+  },
+  "JetBrains": {
+    "project": "https://github.com/JetBrains/JetBrainsMono/tree/19371302b95d218af43299bce79ddbddd0bc364d",
+    "prefix": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/archives/ttf/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/OFL.txt",
+    "files": {
+      "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/archives/ttf/JetBrainsMonoNL-Regular.ttf": "0395c48bf1e430b30c487f302d46cd2de034de8ab14df5856fe8e1e74dc39a59"
+    },
+    "notice_sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+  },
+  "JuliaMono": {
+    "project": "https://github.com/cormullion/JuliaMono/tree/5c85612615eb521dde5976b032ac259dd976387c",
+    "prefix": "https://raw.githubusercontent.com/cormullion/JuliaMono/5c85612615eb521dde5976b032ac259dd976387c/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/cormullion/JuliaMono/5c85612615eb521dde5976b032ac259dd976387c/LICENSE",
+    "files": {
+      "https://raw.githubusercontent.com/cormullion/JuliaMono/5c85612615eb521dde5976b032ac259dd976387c/JuliaMono-Regular.ttf": "e93e9eb1084100092412594339f026857b2b8874586718e5d5934319d9db4cd9"
+    },
+    "notice_sha256": "bae3beff9e15f1a680c2764c4bbdb25b995b9bf539aeaf8467482a495c75ad0c"
+  },
+  "LXGW · GB": {
+    "project": "https://github.com/lxgw/LxgwWenKaiGB/tree/20aa2b45ba613e011f101f767ea11395577bf8af",
+    "prefix": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/20aa2b45ba613e011f101f767ea11395577bf8af/fonts/TTF/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/20aa2b45ba613e011f101f767ea11395577bf8af/OFL.txt",
+    "files": {
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/20aa2b45ba613e011f101f767ea11395577bf8af/fonts/TTF/LXGWWenKaiGB-Regular.ttf": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKaiGB/20aa2b45ba613e011f101f767ea11395577bf8af/fonts/TTF/LXGWWenKaiMonoGB-Regular.ttf": "4baa9679b0aae3983a8b03c49f5cccce796b503b95e900120e8e6f3c07a6519c"
+    },
+    "notice_sha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092"
+  },
+  "LXGW · KR": {
+    "project": "https://github.com/lxgw/LxgwWenkaiKR/tree/c46aaf83e7d5e0385f32e13af9f0feb4ab4064a5",
+    "prefix": "https://raw.githubusercontent.com/lxgw/LxgwWenkaiKR/c46aaf83e7d5e0385f32e13af9f0feb4ab4064a5/fonts/TTF/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/lxgw/LxgwWenkaiKR/c46aaf83e7d5e0385f32e13af9f0feb4ab4064a5/OFL.txt",
+    "files": {
+      "https://raw.githubusercontent.com/lxgw/LxgwWenkaiKR/c46aaf83e7d5e0385f32e13af9f0feb4ab4064a5/fonts/TTF/LXGWWenKaiKR-Regular.ttf": "202395030d07b078dfa5ae8f11f6ab0a5575dd5a49357fa560c319fef39bc5b0",
+      "https://raw.githubusercontent.com/lxgw/LxgwWenkaiKR/c46aaf83e7d5e0385f32e13af9f0feb4ab4064a5/fonts/TTF/LXGWWenKaiMonoKR-Regular.ttf": "14cfd38939742552429311ee6d3c8c563bd5e81a5b07ec43c96b7f77b16b546a"
+    },
+    "notice_sha256": "e270ddb6be9ebd4d25c460dcddb7ca2255508ae5ae560c514f2e5b07daed764b"
+  },
+  "LXGW · Lite": {
+    "project": "https://github.com/lxgw/LxgwWenKai-Lite/tree/99ff9e4f4507cbb64ca61588ad8dd89a5d3293e0",
+    "prefix": "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/99ff9e4f4507cbb64ca61588ad8dd89a5d3293e0/fonts/TTF/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/99ff9e4f4507cbb64ca61588ad8dd89a5d3293e0/OFL.txt",
+    "files": {
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/99ff9e4f4507cbb64ca61588ad8dd89a5d3293e0/fonts/TTF/LXGWWenKaiLite-Regular.ttf": "f799a538a3355877e597a0ae04050e897932c9ae7689eb9227c2953c5dd549ea",
+      "https://raw.githubusercontent.com/lxgw/LxgwWenKai-Lite/99ff9e4f4507cbb64ca61588ad8dd89a5d3293e0/fonts/TTF/LXGWWenKaiMonoLite-Regular.ttf": "fcdac2729fab750009af0046b23c5bb6f3a351658adb76ef6f28fdf57037d1c2"
+    },
+    "notice_sha256": "0333a85fe077b6849f8e417acc44e8bd879442ceb681e271acf93e2d57fd4e2e"
+  },
+  "Google · Material Design": {
+    "project": "https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+    "prefix": "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/",
+    "license": "Apache-2.0",
+    "notice": "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
+    "files": {
+      "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/font/MaterialIcons-Regular.ttf": "ef149f08bdd2ff09a4e2c8573476b7b0f3fbb15b623954ade59899e7175bedda",
+      "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf": "f7837ba8573d9a7a74931618ced8307bc81f96d49af296bf6c8052c772ed5282",
+      "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf": "7e74e36533ccee12c2b81e75bfcf3ccf123d3bb7e7e46d65d94445f23db0c97c",
+      "https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont/MaterialSymbolsSharp%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf": "1fd72f99ec1f44ec461c74f99341c1dcfa8c140d7087a2902e747d4ee01e379b"
+    },
+    "notice_sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  "Noto · Sans CJK": {
+    "project": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "prefix": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
+    "files": {
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/TraditionalChineseHK/NotoSansCJKhk-Regular.otf": "97c937514d645eae90415d30ba025e08a94d5bdffdc627404864f90aa0c7d83b",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf": "68a3fc98800b2a27b371f2fb79991daf3633bd89309d4ffaa6946fd587f375b5",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf": "6bcb2a0703aa137e874fc2dffa85f6c21ba9a67fa329e81b8c801663af7e992a",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf": "dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKhk-Regular.otf": "f72d973a07253e24a08b4fd6923d33087ad33324868a9f9bf17e7c824306d1a1",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKjp-Regular.otf": "4d01725be822d144cf9a56ade981e6fb920cd7a610b8fc24cc601a920beea5b9",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKkr-Regular.otf": "d5afed9988a28ae96afb0f4791754d3c9f4f08d08477eb1a7d6e2d905679a472",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKsc-Regular.otf": "ec04cc376b34887cedbdf84074e2e226ed2761eeabdcb9173fc1dd7bfd153ef7",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/Mono/NotoSansMonoCJKtc-Regular.otf": "82a040aed900bba51b5990bc158a86b264c8ad5071a2d8911e8696350e0794b3"
+    },
+    "notice_sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+  },
+  "Noto · Serif CJK": {
+    "project": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "prefix": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/LICENSE",
+    "files": {
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/TraditionalChineseHK/NotoSerifCJKhk-Regular.otf": "e687d5674d83acf62d1264da5d002c5401363418abb98dca0836d38d88953708",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/Japanese/NotoSerifCJKjp-Regular.otf": "d9854c7a8ef170b5a7932558856fd64eb8de0b007cd823fed6f9f514ad2803d3",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/Korean/NotoSerifCJKkr-Regular.otf": "77b4b741f864d27f15e90f275b17106dde90b2ad28f82bab72dc95805db5fb42",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+      "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Serif/OTF/TraditionalChinese/NotoSerifCJKtc-Regular.otf": "234301038e76e7c35c43113785024700c4e4fe7bdce1d1fbbc42fca7e6683798"
+    },
+    "notice_sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+  },
+  "Paper Design": {
+    "project": "https://github.com/paper-design/paper-mono/tree/e6eaeceaef02e77e3db997711e07a16378de2bd7",
+    "prefix": "https://raw.githubusercontent.com/paper-design/paper-mono/e6eaeceaef02e77e3db997711e07a16378de2bd7/fonts/otf/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/paper-design/paper-mono/e6eaeceaef02e77e3db997711e07a16378de2bd7/LICENSE.txt",
+    "files": {
+      "https://raw.githubusercontent.com/paper-design/paper-mono/e6eaeceaef02e77e3db997711e07a16378de2bd7/fonts/otf/PaperMono-Regular.otf": "daccd3837a3d32cbae557e2177e34072416c8468fa89efcad080d2e6345ad79b"
+    },
+    "notice_sha256": "6c09ddf064a0b0f7cfffd555c674bfa08bb1e1a75a3e4b7b1a63c8f7cbb5a1f2"
+  },
+  "Microsoft · Cascadia": {
+    "project": "https://github.com/microsoft/cascadia-code/releases/tag/v1911.21",
+    "prefix": "https://github.com/microsoft/cascadia-code/releases/download/v1911.21/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/microsoft/cascadia-code/v1911.21/LICENSE",
+    "redirect": "release-assets.githubusercontent.com",
+    "files": {
+      "https://github.com/microsoft/cascadia-code/releases/download/v1911.21/CascadiaPL.ttf": "5b612e4e3bec453bab26299eac8330f7cc68b99d685ab86c01cdc54d5d6203e9",
+      "https://github.com/microsoft/cascadia-code/releases/download/v1911.21/CascadiaMonoPL.ttf": "e39856b0547b2df704520260778ba94bde5fc38c4385fbac3cc9362f2a6ab877"
+    },
+    "notice_sha256": "51882cd3cdba4e16f220f44ddb08a635c38c44ea6e0975db2574f4be6f958238"
+  },
+  "Iosevka": {
+    "project": "https://github.com/be5invis/Iosevka/releases/tag/v34.10.0",
+    "prefix": "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/be5invis/Iosevka/v34.10.0/LICENSE.md",
+    "redirect": "release-assets.githubusercontent.com",
+    "files": {
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-Iosevka-34.10.0.zip": "64e13528e7bc3d3f1865eb7f6546312b4b347ccf4bd2d04747b4aade879f4388",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaCurly-34.10.0.zip": "8852f1f8568fb3314be5b5e154bf075535bde8071b4ab646612f4df8098f12bf",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaCurlySlab-34.10.0.zip": "79dffe8a606f24255fa9154f3a7f01ac67aebc7545bb42bb1c899bfde355a6a4",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaFixed-34.10.0.zip": "2445a89dcad75e47e14d50ff908c396b7c84bb6b5e4e09c6722907273b76aba4",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaFixedSlab-34.10.0.zip": "d58922f04ce7dbb508b2c30d6a36173cb9292c0123cda68a06e41671d4a58193",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaSlab-34.10.0.zip": "3c827e86007e757c7ae4e17a53681d926bfd2170d297d9c60786e9cd1ff72a32",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaTerm-34.10.0.zip": "9cbc188c6a3c376b6f9079a37731b2ee843b816ffae3d6c1eb9416b051fb7b74",
+      "https://github.com/be5invis/Iosevka/releases/download/v34.10.0/PkgTTF-Unhinted-IosevkaTermSlab-34.10.0.zip": "a471dba810afe4cfc8e7d4f5ad3eda920c6222dc9312d5e28d53713607c1d5f8"
+    },
+    "notice_sha256": "4ba53c7c1cb39279aae5f8d7d22054c485c71169920e5a36ed098b115e2e3c5d"
+  },
+  "Maple Mono": {
+    "project": "https://github.com/subframe7536/maple-font/tree/4d847729cbfc5b5d8cbae5795fd2348c70112648",
+    "prefix": "https://raw.githubusercontent.com/subframe7536/maple-font/4d847729cbfc5b5d8cbae5795fd2348c70112648/source/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/subframe7536/maple-font/4d847729cbfc5b5d8cbae5795fd2348c70112648/OFL.txt",
+    "files": {
+      "https://raw.githubusercontent.com/subframe7536/maple-font/4d847729cbfc5b5d8cbae5795fd2348c70112648/source/MapleMono%5Bwght%5D-VF.ttf": "1deea0ecac8a1890336e77d7718e7e12f13fef46cf20ad1327e66ad90f9dd7d2"
+    },
+    "notice_sha256": "eb2d28d2e565a0757e3d64e34ebb452e75a0cad87c0ab3faf4e08ba7596de902"
+  },
+  "Inter": {
+    "project": "https://github.com/rsms/inter/releases/tag/v4.0-beta9",
+    "prefix": "https://github.com/rsms/inter/releases/download/v4.0-beta9/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/rsms/inter/v4.0-beta9/LICENSE.txt",
+    "redirect": "release-assets.githubusercontent.com",
+    "files": {
+      "https://github.com/rsms/inter/releases/download/v4.0-beta9/Inter-4.0-beta9-extras.zip": "59713b39de2d4f27f536b0da466f943bcd144482dab7d4096a06b37cd1014d48"
+    },
+    "notice_sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+  },
+  "Sarasa Gothic": {
+    "project": "https://github.com/be5invis/Sarasa-Gothic/releases/tag/v1.0.44",
+    "prefix": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE",
+    "redirect": "release-assets.githubusercontent.com",
+    "files": {
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoCL-TTF-Unhinted-1.0.44.7z": "97bbbf6db5d195ee69cbe9a37272c557c8439584546a45dd33b3e9ae90f10a54",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoHC-TTF-Unhinted-1.0.44.7z": "300f24ba12ada66470419868054dade0d0d7a5d3fe95c97914da4215371baaf5",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoJ-TTF-Unhinted-1.0.44.7z": "bb00e26829f5538149fd00ac3de21b4ea972a0c96f98465282034504eae70930",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoK-TTF-Unhinted-1.0.44.7z": "37a09fc1b99e365a8db3119d80de55f9989d0ac44c014248c9a248a56e0a8b12",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoSC-TTF-Unhinted-1.0.44.7z": "64f058d5d867836f90d6132522db012b5296f21a4fbeced10e5b7e6cdbfde5ac",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoTC-TTF-Unhinted-1.0.44.7z": "9e644c0407644bdacfab3be297bd3bb1ec060dff34187283de69cae37365ee28",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermCL-TTF-Unhinted-1.0.44.7z": "2864ea46e7e79d3636ee1d54103b60acf2e518233b89bd249e4861ec88da0438",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermHC-TTF-Unhinted-1.0.44.7z": "cfe2e5d594729e7b695f82d8e35171111f4db20b2b6d3a87eb2b6cd4d9fc5da9",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermJ-TTF-Unhinted-1.0.44.7z": "974e55f4c64abdcb38070108d61f653cb35eee9379accb166127b88d40ba50c6",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermK-TTF-Unhinted-1.0.44.7z": "ce7973ed241f25e8fedf294642bb9b7a1410089ff4825c3eeef966a198523540",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermSC-TTF-Unhinted-1.0.44.7z": "7cbbdfad7619265846cfc48fff7c486a68f71331f2659a99e0221199e7c4cb29",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermTC-TTF-Unhinted-1.0.44.7z": "634f28a2c085ffabb0825a8313e76badedc0dd75725ecb0a8294660116cb9de9",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicCL-TTF-1.0.44.7z": "b25070c424163f60a5811aa510051a6d833a63898ec6c0c5e84e99b497dd66e2",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicHC-TTF-1.0.44.7z": "b43fb07a9a6c1ceb907228ed34d294ea0f2c55b418a24fea1b7d34bce9d87133",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicJ-TTF-1.0.44.7z": "f2bd82a763a65d9d1d3c42871c6f80a5d3b53ccd4afa8df3b9862b029a6d03d4",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicK-TTF-1.0.44.7z": "858e31c357db675faec633d4e39a4fe183f79a6c3ac91f5343ff277e062537e7",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicSC-TTF-1.0.44.7z": "86c342ca526ec5b9ca8bd6ed95b97afecf2dfd4cf46d812d0067f76a1b6379ea",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicTC-TTF-1.0.44.7z": "f7b2447d90052afdbe985b5fdc4bbc329965b1d4a1ff228dba4d6118f20836f6",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiCL-TTF-1.0.44.7z": "f3a88fdfcb9719a615dc6e8709cc658e2d71acaa015edac02d1801f06d3aab7d",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiHC-TTF-1.0.44.7z": "f7f5a71a58edefb2dabf0380e830183727827b69a068aaf73b41789266059625",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiJ-TTF-1.0.44.7z": "c28c713fcedd3b3b4e02feba8afc713e7abe84a9311c620df2f923072842b9da",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiK-TTF-1.0.44.7z": "a628ca0cea229c7112902d23a56f5d753978f36fe8e6657db89cd85791dff5f8",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiSC-TTF-1.0.44.7z": "690fcaa6f872fcde520268c307cca6c37993223fadf6c9ff128bdb74c1fc92d2",
+      "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaUiTC-TTF-1.0.44.7z": "fa8e42929b9f024725dafca4926a19ddfe49b70e47dc6ae707930ae2f0f01e63"
+    },
+    "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53"
+  },
+  "Velvetyne Type Foundry · Daubenton": {
+    "project": "https://github.com/velvetyne/Daubenton/tree/71206c4d747b9d37db7b942deff8ed5e54b2f617",
+    "prefix": "https://raw.githubusercontent.com/velvetyne/Daubenton/71206c4d747b9d37db7b942deff8ed5e54b2f617/fonts/",
+    "notice": "https://raw.githubusercontent.com/velvetyne/Daubenton/71206c4d747b9d37db7b942deff8ed5e54b2f617/LICENSE.txt",
+    "license": "OFL-1.1",
+    "files": {
+      "https://raw.githubusercontent.com/velvetyne/Daubenton/71206c4d747b9d37db7b942deff8ed5e54b2f617/fonts/Daubenton.ttf": "2efa0bd743ea5ca582d2b432c589d54b9c459d2d62147f0d08cc4dc681ee97c1"
+    },
+    "notice_sha256": "ee63cdef0af5eb1899d67b5662534cfbce5712536e9bddd9ae6b2619da2b332c"
+  },
+  "Bootstrap": {
+    "project": "https://github.com/twbs/icons/tree/6cfbca3118744b2f112eec7620aaf6fd0ec11465",
+    "prefix": "https://raw.githubusercontent.com/twbs/icons/6cfbca3118744b2f112eec7620aaf6fd0ec11465/font/fonts/",
+    "license": "MIT",
+    "notice": "https://raw.githubusercontent.com/twbs/icons/6cfbca3118744b2f112eec7620aaf6fd0ec11465/LICENSE",
+    "files": {
+      "https://raw.githubusercontent.com/twbs/icons/6cfbca3118744b2f112eec7620aaf6fd0ec11465/font/fonts/bootstrap-icons.woff": "24929e8a44da027588f833d4e82240ee734bd65bf962b08b0545af58a9ce80fa"
+    },
+    "notice_sha256": "0fb3e11bd57e896c5a512afd64864d28a37de45d19835016c87ca1ad19ead969"
+  },
+  "Liberation": {
+    "project": "https://github.com/liberationfonts/liberation-fonts/tree/2.1.5",
+    "prefix": "https://github.com/liberationfonts/liberation-fonts/files/7261482/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/liberationfonts/liberation-fonts/2.1.5/LICENSE",
+    "redirect": "objects.githubusercontent.com",
+    "files": {
+      "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz": "7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0"
+    },
+    "notice_sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+  },
+  "Liberation · Narrow": {
+    "project": "https://github.com/liberationfonts/liberation-sans-narrow/tree/1.07.6",
+    "prefix": "https://github.com/liberationfonts/liberation-sans-narrow/files/2579431/",
+    "license": "LicenseRef-Liberation-Narrow",
+    "notice": "https://raw.githubusercontent.com/liberationfonts/liberation-sans-narrow/1.07.6/License.txt",
+    "redirect": "objects.githubusercontent.com",
+    "files": {
+      "https://github.com/liberationfonts/liberation-sans-narrow/files/2579431/liberation-narrow-fonts-ttf-1.07.6.tar.gz": "8879d89b5ff7b506c9fc28efc31a5c0b954bbe9333e66e5283d27d20a8519ea3"
+    },
+    "notice_sha256": "c40dd6adebad817defd68c7edad151d9c13d2ac3b4e1790ce2b727b024438b6d"
+  },
+  "DejaVu": {
+    "project": "https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37",
+    "prefix": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/",
+    "license": "LicenseRef-DejaVu",
+    "notice": "https://raw.githubusercontent.com/dejavu-fonts/dejavu-fonts/version_2_37/LICENSE",
+    "redirect": "release-assets.githubusercontent.com",
+    "files": {
+      "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip": "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a"
+    },
+    "notice_sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
   }
 }

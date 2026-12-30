@@ -1,0 +1,14 @@
+{
+  "face_id": "a-k5m29wx6",
+  "name": "DejaVu Math TeX Gyre",
+  "designer": "DejaVu contributors",
+  "category": "Math",
+  "publisher": "DejaVu",
+  "source": "https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37",
+  "license": "LicenseRef-DejaVu",
+  "download": "p-7vxxqcr5",
+  "aliases": [],
+  "credit": "Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. DejaVu changes are in public domain, math extensions are in public domain.",
+  "member": "dejavu-fonts-ttf-2.37/ttf/DejaVuMathTeXGyre.ttf",
+  "specimen": "DejaVu Math TeX Gyre"
+}

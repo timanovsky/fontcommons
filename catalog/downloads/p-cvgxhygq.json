@@ -1,0 +1,8 @@
+{
+  "bytes": 229376,
+  "format": "ttf",
+  "sha256": "5b612e4e3bec453bab26299eac8330f7cc68b99d685ab86c01cdc54d5d6203e9",
+  "notice_sha256": "51882cd3cdba4e16f220f44ddb08a635c38c44ea6e0975db2574f4be6f958238",
+  "url": "https://github.com/microsoft/cascadia-code/releases/download/v1911.21/CascadiaPL.ttf",
+  "notice": "https://raw.githubusercontent.com/microsoft/cascadia-code/v1911.21/LICENSE"
+}

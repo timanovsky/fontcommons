@@ -1,0 +1,20 @@
+{
+  "bytes": 51220669,
+  "format": "7z",
+  "sha256": "2864ea46e7e79d3636ee1d54103b60acf2e518233b89bd249e4861ec88da0438",
+  "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53",
+  "members": {
+    "SarasaTermCL-Bold.ttf": "5697ecdef89a53825c56a48772e9badf4605d5fcb1de4ab8185d32733fc1d9e5",
+    "SarasaTermCL-BoldItalic.ttf": "6e03680e2307c7ee4ffaf91340066a4781eaf201f6d22a5f24172fcdf6d27726",
+    "SarasaTermCL-ExtraLight.ttf": "2ec8fd9a6e7b3f60910524fd1ed7979676aaa7a6adbfb7bede34fb3130588b4d",
+    "SarasaTermCL-ExtraLightItalic.ttf": "ee09090835e41917f3524ae016aa889e95b61b57b2d58eee82b050a80eb05dc7",
+    "SarasaTermCL-Italic.ttf": "32daea5a5c3bcc412b354f422a6e28c5f88c4173322ab421a5aa655da25b33f9",
+    "SarasaTermCL-Light.ttf": "279d6c9475f20ebd85a7b343f973a8a4cf11b75a39c1501179d50b7485d3ade4",
+    "SarasaTermCL-LightItalic.ttf": "94c6a7bea230ce193447f7718d016f3d69a4ab8f2008e56fd3ab0008824d086c",
+    "SarasaTermCL-Regular.ttf": "1cf155db092da6642edc87d60138c1cc0e3abdf144be5a41b1a1c3dba81a3bdf",
+    "SarasaTermCL-SemiBold.ttf": "3f1767b544c74610a10148fc9be8527104f6b37246aa58af3e19da51b58aef9b",
+    "SarasaTermCL-SemiBoldItalic.ttf": "00bb4fdc84670a9f5a3bb630e3dd2237a9e2c38ba91a45031da6ff295bffe4ee"
+  },
+  "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermCL-TTF-Unhinted-1.0.44.7z",
+  "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE"
+}

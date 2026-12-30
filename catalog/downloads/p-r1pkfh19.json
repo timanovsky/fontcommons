@@ -1,0 +1,20 @@
+{
+  "bytes": 63496797,
+  "format": "7z",
+  "sha256": "858e31c357db675faec633d4e39a4fe183f79a6c3ac91f5343ff277e062537e7",
+  "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53",
+  "members": {
+    "SarasaGothicK-Bold.ttf": "e6e6393fe07417b26d76f237198b6c1cf2bcb13890437b4cb8a0db7565cf3ade",
+    "SarasaGothicK-BoldItalic.ttf": "089eca913f84d99526b90907d9c8a25ea407dcd025eb9c019cb9350c77e5ae5a",
+    "SarasaGothicK-ExtraLight.ttf": "4a27a48a4c10bc17f7817ef129371043c588a141cccfbf2a6aa5e6e37eedb3f4",
+    "SarasaGothicK-ExtraLightItalic.ttf": "faa3d25fdbd988da5472dba37e990c2768c5cea509f225a4870b3bab08dbae15",
+    "SarasaGothicK-Italic.ttf": "e21cf3e30fc69737824d27158f3798494aa2a5dcd98a9473da459f40809aa559",
+    "SarasaGothicK-Light.ttf": "29a7ed61f7df8aada3a15fb484dd993014e29f9992da4fab1bd5450552a56e23",
+    "SarasaGothicK-LightItalic.ttf": "6680136a94877777a485871ce5b5b3ca708bd307673870fd457fac25e8f8cd97",
+    "SarasaGothicK-Regular.ttf": "24d3509d6d6e54034720b1e4c49852e65d39e4a594daf22320c1b2581a512d6b",
+    "SarasaGothicK-SemiBold.ttf": "a422f5145284886d8680fe1d79dc5c38fe808a485551f53793b71e05f7388a3d",
+    "SarasaGothicK-SemiBoldItalic.ttf": "0f3f9c3a727a6b71eeb489c312337dbd1df1621d9a533f141977f2a3c3b4d69e"
+  },
+  "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaGothicK-TTF-1.0.44.7z",
+  "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE"
+}

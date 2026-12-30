@@ -53,11 +53,24 @@ class ReleaseTests(unittest.TestCase):
             for name in ("families","downloads"):
                 (root/"catalog"/name).mkdir(parents=True)
             (root/"catalog/blocked.json").write_text("[]")
-            (root/"catalog/families/f.json").write_text('{"download":"p"}')
-            (root/"catalog/downloads/p.json").write_text('{"sha256":"hash","url":"url","notice":"terms"}')
+            family = dict(name="Family", download="p", publisher="Source", license="L", credit="", member="A.ttf")
+            entry = dict(sha256="hash", url="url", notice="terms", notice_sha256="notice", members={"A.ttf":"face"})
+            terms = {"id":"L"}
+            (root/"catalog/licenses").mkdir()
+            (root/"catalog/licenses/l.json").write_text(json.dumps(terms))
+            (root/"catalog/families/f.json").write_text(json.dumps(family))
+            (root/"catalog/downloads/p.json").write_text(json.dumps(entry))
             meta = dict(preview=False,commit="one",policy="p",generated=0,expires=48*3600)
-            (root/"catalog.json").write_text(json.dumps(dict(meta,families=[{"id":"f"}])))
+            row = dict(id="f", family=family, file=dict(entry, publisher="Source"),
+                       terms=terms, info=dict(font_hash="face", notice="notice"))
             (root/"restricted.json").write_text(json.dumps(dict(meta,families=[])))
+            for invalid in ([row, row], [dict(row, terms={})],
+                            [dict(row, info=dict(font_hash="hash", notice="notice"))],
+                            [dict(row, info=dict(font_hash="face", notice="old"))]):
+                (root/"catalog.json").write_text(json.dumps(dict(meta,families=invalid)))
+                with self.assertRaises(ValueError):
+                    check(root,3600)
+            (root/"catalog.json").write_text(json.dumps(dict(meta,families=[row])))
             check(root,3600)
             with self.assertRaises(ValueError):
                 check(root,31*3600)

@@ -21,7 +21,10 @@
       "enum": [
         "ttf",
         "otf",
-        "zip"
+        "zip",
+        "7z",
+        "tar.gz",
+        "woff"
       ]
     },
     "notice": {
@@ -69,5 +72,28 @@
         "notice_sha256"
       ]
     }
-  ]
+  ],
+  "if": {
+    "properties": {
+      "format": {
+        "enum": [
+          "zip",
+          "7z",
+          "tar.gz"
+        ]
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "members"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "members"
+      ]
+    }
+  }
 }

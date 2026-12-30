@@ -38,7 +38,8 @@ Repository visibility controls the contribution links independently.
 The [inventory](catalog/google.json) records all 1,961 family names from
 [Google's directory](https://fonts.google.com/metadata/fonts) on 2026-12-30.
 Each maps to one permanent family ID and one selected face. It is a dated
-snapshot. Daily verification rechecks existing entries. It does not import
+snapshot. Additional families from the same publisher’s repository can
+appear in the catalog without being counted in that directory. Daily verification rechecks existing entries. It does not import
 new releases. Compare the upstream names with this file when refreshing
 the directory. Preserve IDs and review changes before updating its date.
 
@@ -209,7 +210,7 @@ host's root rules until the custom domain is active.
 | `v1/font_sha256/<sha256>/entity.json` | Full frozen records in the `matches` array |
 
 Use a lowercase, 64-character SHA-256 digest of the exact font bytes.
-For ZIPs, hash the extracted font. You can also paste a digest into the
+For archives, hash the extracted font. You can also paste a digest into the
 homepage search for active matches. For example, from a local site build
 
 ```sh

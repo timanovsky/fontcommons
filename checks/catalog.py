@@ -1,6 +1,7 @@
 """Read and validate the catalog without network or font access."""
 from __future__ import annotations
 
+from collections.abc import Collection
 from datetime import date
 import hashlib
 import json
@@ -58,13 +59,15 @@ def read(path: Path) -> dict | list:
     return json.loads(path.read_bytes(), object_pairs_hook=strict)
 
 
-def check_url(url: str, prefix: str) -> None:
+def check_url(url: str, prefix: str, *, exact_files: Collection[str] = ()) -> None:
     parts = urlsplit(url)
+    # Only explicitly listed artifacts may contain encoded spaces.
+    encoded = url.replace("%20", " ") if url in exact_files else url
     if (not url.startswith(prefix) or parts.scheme != "https" or
             parts.netloc != parts.hostname or parts.fragment or
             not re.fullmatch(r"[a-zA-Z0-9._/~%+,=?-]+", url[8:]) or
             ("?" in url and url != prefix) or
-            re.search(r"%(?!5[BbDd]|2[Cc])", url) or
+            re.search(r"%(?!5[BbDd]|2[Cc])", encoded) or
             any(segment in (".", "..") for segment in unquote(parts.path).split("/"))):
         raise ValueError(f"Outside reviewed source: {url}")
 
@@ -145,18 +148,29 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         check_url(family["source"], source["project"])
         if family["license"] != source["license"] or family["license"] not in licenses:
             raise ValueError("Missing or conflicting license")
-        check_url(entry["url"], source["prefix"])
+        check_url(entry["url"], source["prefix"], exact_files=source.get("files", []))
         check_url(entry["notice"], source.get("notice", source["project"] if "notice_phrase" in entry else source["prefix"]))
         if "notice_phrase" in entry and family["publisher"] not in ("C-DAC", "IPA"):
             raise ValueError("Pin notice digest")
         if "notice_phrase" in entry and (entry["notice_phrase"] != source.get("required_phrase")
                 or not re.fullmatch("[0-9a-f]{64}", source.get("notice_text_sha256", ""))):
             raise ValueError("Unapproved license evidence")
-        if entry["format"] == "zip":
-            if family.get("member") not in entry["members"] or not family["member"].lower().endswith((".ttf",".otf")):
-                raise ValueError("Missing ZIP member")
+        if "files" in source and (
+                source["files"].get(entry["url"]) != entry["sha256"] or
+                entry["notice"] != source["notice"] or
+                entry.get("notice_sha256") != source["notice_sha256"] or
+                family["source"] != source["project"]):
+            raise ValueError("Unapproved source pairing")
+        if entry["format"] in ("7z", "tar.gz", "woff") and (
+                "files" not in source or not entry["url"].endswith("." + entry["format"])):
+            raise ValueError("Unapproved package")
+        if entry["format"] == "woff" and family["category"] != "Icons":
+            raise ValueError("Only reviewed web icon fonts are supported")
+        if entry["format"] in ("zip", "7z", "tar.gz"):
+            if family.get("member") not in entry.get("members", {}) or not family["member"].lower().endswith((".ttf",".otf")):
+                raise ValueError("Missing archive member")
         elif "member" in family or "members" in entry:
-            raise ValueError("Members require a ZIP")
+            raise ValueError("Members require an archive")
         identity = (entry["sha256"], family.get("member"))
         if identity in seen:
             raise ValueError(f"Duplicate file {key}")

@@ -15,17 +15,38 @@ def check(root: Path, now: int) -> None:
             raise ValueError("Snapshot stale or unavailable. Review the last Pages deployment.")
         if any(doc[k] != main[k] for k in ("generated", "commit", "policy", "expires")):
             raise ValueError("Inconsistent snapshot versions")
-    current = {r["id"] for r in main["families"] + restricted["families"]}
+    rows = main["families"] + restricted["families"]
+    published = {r["id"]: r for r in rows}
+    if len(published) != len(rows):
+        raise ValueError("Duplicate family in live exports")
+    current = set(published)
     catalog = root/"catalog"
     denied = set(json.loads((catalog/"blocked.json").read_bytes()))
-    expected = set()
+    expected, errors = set(), []
+    terms = {}
+    for path in (catalog/"licenses").glob("*.json"):
+        rule = json.loads(path.read_bytes())
+        terms[rule["id"]] = rule
     for path in (catalog/"families").glob("*.json"):
-        key = json.loads(path.read_bytes())["download"]
+        family = json.loads(path.read_bytes())
+        family.setdefault("credit", "")
+        key = family["download"]
         entry = json.loads((catalog/"downloads"/(key+".json")).read_bytes())
-        if not blocked(key, entry, denied):
-            expected.add(path.stem)
-    if not current or expected != current:
-        raise ValueError(f"Review missing listings {sorted(expected-current)} and unexpected listings {sorted(current-expected)}")
+        if blocked(key, entry, denied):
+            continue
+        expected.add(path.stem)
+        label = f"{path.stem} ({family['name']})"
+        if path.stem not in current:
+            errors.append(f"missing {label}")
+            continue
+        row = published[path.stem]
+        face = entry["members"][family["member"]] if "member" in family else entry["sha256"]
+        if (row["family"] != family or row["file"] != dict(entry, publisher=family["publisher"]) or
+                row["terms"] != terms[family["license"]] or row["info"]["font_hash"] != face or
+                ("notice_sha256" in entry and row["info"]["notice"] != entry["notice_sha256"])):
+            errors.append(f"metadata or digest mismatch for {label}")
+    if errors or not current or current != expected:
+        raise ValueError(f"Review {sorted(errors)} and unexpected listings {sorted(current-expected)}")
     print(len(current), "families online")
 
 

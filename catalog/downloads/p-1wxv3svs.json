@@ -1,0 +1,20 @@
+{
+  "bytes": 50816214,
+  "format": "7z",
+  "sha256": "9e644c0407644bdacfab3be297bd3bb1ec060dff34187283de69cae37365ee28",
+  "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53",
+  "members": {
+    "SarasaMonoTC-Bold.ttf": "13139d6222a994148058445d11b44ec7110ad1ee2312856434bbb443c90c8b45",
+    "SarasaMonoTC-BoldItalic.ttf": "6905c7a9a0220e212081b466bd923490ba7b50fc29b8f55e987774b5d567df8a",
+    "SarasaMonoTC-ExtraLight.ttf": "1c45905124d8c65fe42c3bd76c9f44d90fd9fb3fb4144340eb77698041c8f27c",
+    "SarasaMonoTC-ExtraLightItalic.ttf": "36315e06def7ff3ed1ec44310e1528cf6255e042704481cdad746672bf9684fd",
+    "SarasaMonoTC-Italic.ttf": "22112a0e546781b53a5126b8125d5c3abfdaad6a743e1f6ff20fb08f26a5f7e0",
+    "SarasaMonoTC-Light.ttf": "49bdc87ee8c2760b1b5cd332e2f7e984731ae3472961386e74c5d2f69eab32d4",
+    "SarasaMonoTC-LightItalic.ttf": "26b96a2df650ff29ae6a88ef577616886ef613a1eac7b83b34be309cd571cbbe",
+    "SarasaMonoTC-Regular.ttf": "cbf8903975c4f94832984f0394bdf7f0fdf644a201b54291a8207821787be2f1",
+    "SarasaMonoTC-SemiBold.ttf": "1c9bfd50c5872e062fd8e0841b1cd38042c1ab7bf121482a4119f5f50e1086cc",
+    "SarasaMonoTC-SemiBoldItalic.ttf": "68513cf55bfa382649fd5249f051f9364a1b78ad712ad5999a127ca69c2280a2"
+  },
+  "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaMonoTC-TTF-Unhinted-1.0.44.7z",
+  "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE"
+}

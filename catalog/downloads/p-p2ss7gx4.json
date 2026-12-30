@@ -1,0 +1,20 @@
+{
+  "bytes": 51624343,
+  "format": "7z",
+  "sha256": "974e55f4c64abdcb38070108d61f653cb35eee9379accb166127b88d40ba50c6",
+  "notice_sha256": "32c932e0dbae4f6e6386964bbc2d04178707665a05ca65cf636241af13d50a53",
+  "members": {
+    "SarasaTermJ-Bold.ttf": "02196d36dd3266f4796ac648cecb187056e5fd2ef223be38ed41e55b14b1bfd3",
+    "SarasaTermJ-BoldItalic.ttf": "6b1f56cb6b60daeef35ac5ecb6cb1c724f5fdc496363fb99ef5201f8922cd86c",
+    "SarasaTermJ-ExtraLight.ttf": "701b9043e8a5c9126f6c3800fa38ccc623a91268f397dd9c2d2ca966399fe301",
+    "SarasaTermJ-ExtraLightItalic.ttf": "b5f4fcbbd717ef93e5754a31a2f8bc4c312aef60ebff57b78d0b6988e944b1b4",
+    "SarasaTermJ-Italic.ttf": "ade2aebafa8e69300736b0260fae3fb923d17f60b6c1328656421ef25ef3a008",
+    "SarasaTermJ-Light.ttf": "2d2fcb3a3e454da7fbc35f87b19dea7719dd78b7f71b3a7cd504fe626c200077",
+    "SarasaTermJ-LightItalic.ttf": "e70a032bdd4b991290f63b877087d5179d1065edcb9648e71ef2dab16288519f",
+    "SarasaTermJ-Regular.ttf": "f59e83fc825d882ea54dadb623fd3e2db5b02e5d16f1a8b8c9b977573aa0bec7",
+    "SarasaTermJ-SemiBold.ttf": "68df0ac74d1958669252284b677b72481b69d54a76a68a2489e0212349729a66",
+    "SarasaTermJ-SemiBoldItalic.ttf": "5cd38a970f0a595741dd83f48f6fb89ead3778fa33572b5c57dfb6082ebc6c64"
+  },
+  "url": "https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.44/SarasaTermJ-TTF-Unhinted-1.0.44.7z",
+  "notice": "https://raw.githubusercontent.com/be5invis/Sarasa-Gothic/v1.0.44/LICENSE"
+}
