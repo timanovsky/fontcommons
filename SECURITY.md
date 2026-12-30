@@ -28,6 +28,16 @@ paths are never used as extraction destinations. OpenType validation is a separa
 A format rejection alone is not a malware verdict. Font rendering,
 parsing, dependencies and CI runners remain part of the trust boundary.
 
+On main pushes, a successful inspection from the most recent successful
+main release can cover the same package for up to 24 hours. The verifier
+checks the release commit, package and family records, licenses, policy,
+installed tools and signature files before reuse. It reapplies blocks and
+runs the scanner controls every time. Only file and notice pairs pinned to
+Git commits on `raw.githubusercontent.com` can reuse prior download checks.
+Other URLs must pass fresh checks. Reuse preserves the original inspection
+age and limits snapshot expiry to 48 hours from the oldest reused check.
+Scheduled and manually dispatched runs always start fresh.
+
 Only connection failures and HTTP error responses qualify for retaining
 an official link during an outage. A changed file or license, rejected
 redirect, failed inspection or blocklist match cannot reuse a prior check.

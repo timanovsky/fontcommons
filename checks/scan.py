@@ -16,6 +16,7 @@ import unicodedata
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
+from checks import cache
 from checks.writing import is_text_face, normalize, registry, specimens
 from checks.catalog import ROOT, blocked, inspection_key, load, read, digest
 
@@ -276,7 +277,7 @@ def scan_one(job: tuple) -> tuple[str, dict, str]:
         return key, {}, f"{type(exc).__name__}: {str(exc)[:110]}"
 
 
-def scan(preview: bool) -> None:
+def scan(preview: bool, use_cache: bool = False) -> None:
     families, downloads, licenses = load()
     rules = registry()
     workspace = ROOT / ".work"
@@ -288,15 +289,25 @@ def scan(preview: bool) -> None:
     results, errors = {}, {}
     engine = "Preview only" if preview else scanner_version()
     hb = subprocess.check_output(["hb-shape", "--version"], text=True, timeout=5).splitlines()[0]
-    grouped = {k: {} for k in downloads}
-    for slug, meta in families.items():
-        grouped[meta["download"]][slug] = meta
+    grouped = cache.group(families, downloads)
+    commit = os.getenv("GITHUB_SHA", "local")
+    reused = {}
+    if use_cache and not preview and (workspace/"reused.json").is_file():
+        reused = json.loads((workspace/"reused.json").read_bytes())
+    reused_dates = []
     jobs = []
     for key, entry in downloads.items():
         if blocked(key, entry, denied):
             errors[key] = "Blocked"
             continue
-        jobs.append((key, entry, grouped[key], checks.get(key, {}), rules, preview))
+        outcome = checks.get(key, {})
+        if key in reused and ("checked" in outcome or (outcome.get("cached") and cache.pinned(entry))):
+            # Mutable URLs must pass the current download and notice checks.
+            evidence = outcome if "checked" in outcome else {}
+            results.update({slug: info | evidence for slug, info in reused[key]["results"].items()})
+            reused_dates.append(reused[key]["since"])
+            continue
+        jobs.append((key, entry, grouped[key], outcome, rules, preview))
     start = time.monotonic()
     with ProcessPoolExecutor(max_workers=2) as pool:
         for i, (key, batch, error) in enumerate(pool.map(scan_one, jobs), 1):
@@ -308,11 +319,15 @@ def scan(preview: bool) -> None:
             if i % 100 == 0:
                 print(i, "packages inspected", flush=True)
         inspected = time.monotonic()
-        print(f"Inspection and rendering: {inspected-start:.1f}s", flush=True)
+        print(f"Inspection and rendering: {len(reused_dates)} packages reused in {inspected-start:.1f}s", flush=True)
+        if use_cache and not preview:
+            cache.save(output, commit, downloads, grouped, licenses, results, reused)
+        normalizing = time.monotonic()
         normalize(output, results, pool)
-        print(f"Specimen normalization: {time.monotonic()-inspected:.1f}s", flush=True)
+        print(f"Specimen normalization: {time.monotonic()-normalizing:.1f}s", flush=True)
     print(len(results), "families,", len(errors), "excluded downloads")
-    report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
+    report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=commit,
+                  reused=len(reused_dates), oldest_reused=min(reused_dates, default=None),
                   records=inspection_key(families, downloads, licenses),
                   results=results, errors=errors,
                   unavailable=[key for key in errors if checks.get(key, {}).get("unavailable")])
@@ -321,5 +336,8 @@ def scan(preview: bool) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--preview",action="store_true")
-    scan(parser.parse_args().preview)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preview",action="store_true")
+    mode.add_argument("--cache", action="store_true")
+    args = parser.parse_args()
+    scan(args.preview, args.cache)

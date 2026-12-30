@@ -84,6 +84,23 @@ verifier pins the whole manifest and checks the reference on every run.
 Kumar One and Kumar One Outline use the [foundry's original OTFs](https://github.com/itfoundry/kumar/tree/3192a79a79202eb715d83fd044e9234a6d0dde66/products).
 Google directory membership is independent of download publisher.
 
+## Verification performance
+
+On pushes to main, the verifier can reuse successful package inspections
+from the previous successful main release for up to 24 hours. The one-day
+`verified-packages` artifact holds inspection results and unscaled PNGs.
+It contains no fonts or publisher archives. Files and notices pinned to
+specific Git commits on `raw.githubusercontent.com` can skip both requests.
+All other packages must pass live file and notice checks before reuse.
+The workflow summary reports how many inspections were reused.
+
+Package changes, including edits to any family sharing an archive or its
+license, require a fresh inspection. Changes to the verifier, dependencies,
+source policy, writing rules or antivirus signatures invalidate the cache.
+Missing entries and failures are retried. Scheduled runs and manual
+dispatches check the entire catalog and refresh the cache. Use **Run workflow**
+on **Verify directory** to force a full check.
+
 Verification runs up to eight Google Fonts downloads alongside four other
 publisher downloads. Two isolated workers inspect the files. The same workers
 normalize comparison images after the dimensions for each group are known.

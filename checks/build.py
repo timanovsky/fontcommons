@@ -63,13 +63,19 @@ def safe_cell(value: str) -> str:
     return "'"+value if value.lstrip().startswith(("=", "-", "+", "@")) else value
 
 
+def scan_expiry(report: dict) -> int:
+    # A new snapshot cannot extend the lifetime of a reused inspection.
+    oldest = report.get("oldest_reused")
+    return (report["at"] if oldest is None else min(oldest, report["at"])) + 2*DAY
+
+
 def assemble(report: dict, preview: bool, now: int) -> list[dict]:
     families, downloads, licenses = load()
     if report["preview"] != preview:
         raise ValueError("Preview and verified reports are not interchangeable")
     if report["records"] != inspection_key(families, downloads, licenses):
         raise ValueError("Metadata changed since inspection")
-    if not preview and (not 0 <= now-report["at"] < 2*DAY or not report["engine"].startswith("ClamAV ")):
+    if not preview and (not report["at"] <= now < scan_expiry(report) or not report["engine"].startswith("ClamAV ")):
         raise ValueError("Missing current scan")
     denied = set(read(ROOT/"catalog/blocked.json"))
     records = []
@@ -178,7 +184,7 @@ def main(preview: bool = False) -> None:
         else:
             row["revision"] = len(versions)
     # A historical observation must never expire an otherwise fresh snapshot.
-    expiry = min([report["at"] + 2*DAY] + [
+    expiry = min([scan_expiry(report)] + [
         r["info"]["checked"] + 7*DAY for r in records if not preview and r["availability"] == "verified"
     ])
     views = indexes(records, rules)
