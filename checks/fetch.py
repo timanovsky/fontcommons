@@ -1,7 +1,7 @@
 """Fetch reviewed public URLs only. No cookies, proxies or implicit redirects."""
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from html.parser import HTMLParser
 import ipaddress
 import json
@@ -142,12 +142,21 @@ def main() -> None:
                     time.sleep(3)
         return key, error | {'unavailable': offline}
 
-    # A slow external publisher must not hold up the Google directory.
-    with ThreadPoolExecutor(max_workers=8) as workers:
-        for key, evidence in workers.map(check, entries.items()):
+    # Start the slowest publishers alongside the bulk Google queue. Bound
+    # concurrent large archives separately from the small directory files.
+    start = time.monotonic()
+    with ThreadPoolExecutor(max_workers=8) as google, ThreadPoolExecutor(max_workers=4) as other:
+        jobs = []
+        for key, item in sorted(entries.items(), key=lambda pair: (
+                "notice_phrase" not in pair[1], -pair[1]["bytes"])):
+            pool = google if item["publisher"] == "Google Fonts" else other
+            jobs.append(pool.submit(check, (key, item)))
+        for job in as_completed(jobs):
+            key, evidence = job.result()
             results[key] = evidence
             if len(results) % 200 == 0:
                 print(len(results), "downloads checked", flush=True)
+    print(f"Download and notice checks: {len(results)} packages in {time.monotonic()-start:.1f}s", flush=True)
     (work / "checks.json").write_text(json.dumps(results))
 
 

@@ -10,6 +10,7 @@ from unittest.mock import patch
 from jsonschema import ValidationError, Draft202012Validator
 
 from checks import build
+from checks.browse import deltas
 from checks.catalog import inspection_key, load, ROOT
 from checks.contracts import contracts
 from checks.indexes import indexes
@@ -39,6 +40,14 @@ class WritingTests(unittest.TestCase):
                 self.assertEqual("connect-src https://cloudflareinsights.com/cdn-cgi/rum" in html, enabled)
                 self.assertEqual("connect-src 'none'" in html, not enabled)
                 self.assertNotIn("unsafe-inline", html)
+
+    def test_character_deltas(self):
+        self.assertEqual(deltas([]), [])
+        self.assertEqual(deltas([[0, 2], [5, 5], [0x10ffff, 0x10ffff]]),
+                         [0, 2, 2, 0, 0x10ffff-6, 0])
+        for ranges in ([[4, 3]], [[3, 4], [4, 5]], [[0, 0x110000]]):
+            with self.assertRaises(ValueError):
+                deltas(ranges)
 
     def test_evidence(self):
         points = set(map(ord, "ѢѣІіѲѳ"))
@@ -106,8 +115,16 @@ class WritingTests(unittest.TestCase):
                 page = (out/"f-mv68490v/index.html").read_text()
                 self.assertLess(page.index("not legal advice"), page.index("Download TTF"))
                 self.assertNotIn(build.REPO,page)
-                self.assertIn('/fontcommons/assets/main.css', (out/"404.html").read_text())
-                self.assertIn('Private server rendering', (out/"index.html").read_text())
+                self.assertRegex((out/"404.html").read_text(), r'/fontcommons/assets/main\.[a-f0-9]{16}\.css')
+                home = (out/"index.html").read_text()
+                self.assertIn('Private server rendering', home)
+                self.assertNotIn('data-ranges=', home)
+                coverage = next((out/"assets").glob("coverage.*.js"))
+                self.assertIn(f'data-coverage="assets/{coverage.name}"', home)
+                self.assertNotIn(f'src="assets/{coverage.name}"', home)
+                coverage.write_text("window.fontCoverage={};")
+                with self.assertRaisesRegex(ValueError, "fingerprint"):
+                    validate(out, folder)
                 with patch.dict(os.environ, SITE_URL="https://fontcommons.org", PUBLIC_REPO="true"):
                     build.main()
                     validate(out,folder)

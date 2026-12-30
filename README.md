@@ -84,10 +84,25 @@ verifier pins the whole manifest and checks the reference on every run.
 Kumar One and Kumar One Outline use the [foundry's original OTFs](https://github.com/itfoundry/kumar/tree/3192a79a79202eb715d83fd044e9234a6d0dde66/products).
 Google directory membership is independent of download publisher.
 
-Verification limits concurrency to eight downloads and two isolated scan
-workers. The published site has an 850 MB ceiling. Script comparison PNGs
-use a 16-level transparency palette. Local search and filtering cover every
-published family even when the grid shows the first 60 results.
+Verification runs up to eight Google Fonts downloads alongside four other
+publisher downloads. Two isolated workers inspect the files. The same workers
+normalize comparison images after the dimensions for each group are known.
+The build logs report times for all three phases. The published site has an
+850 MB ceiling. Script comparison PNGs use a 16-level transparency palette.
+
+## Browser performance
+
+The homepage includes the first 60 cards and loads a separate search index
+covering all listed families. Show more appends another batch. The static
+browse pages also link through the entire directory without JavaScript.
+Opening Filters loads a compact character table once. The browser checks
+characters locally and pauses matching if the table is unavailable.
+
+The build fingerprints CSS, application JS and both data scripts. These are
+internal browser assets. Clients should use the stable [v1 directory](https://fontcommons.org/v1/index.json).
+Hosted navigation uses directory URLs. The generated HTML keeps explicit
+index filenames so the downloaded site also works from disk.
+
 
 ## Contents
 

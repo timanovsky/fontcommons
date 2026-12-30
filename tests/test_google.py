@@ -66,7 +66,9 @@ class GoogleImportTests(unittest.TestCase):
             mask.save(root/"latn-standard.png")
             sample = {"image":"latn-standard.png"}
             info = dict(writing={"Latn":{"samples":{"standard":sample}}}, orthographies={})
-            normalize(root, {"test":info})
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max_workers=2) as pool:
+                normalize(root, {"test":info}, pool)
             with Image.open(root/sample["image"]) as img:
                 rgba = img.convert("RGBA")
                 self.assertEqual(rgba.getpixel((420,120)), (28,27,25,255))

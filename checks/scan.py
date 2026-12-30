@@ -290,6 +290,7 @@ def scan(preview: bool) -> None:
             errors[key] = "Blocked"
             continue
         jobs.append((key, entry, grouped[key], checks.get(key, {}), rules, preview))
+    start = time.monotonic()
     with ProcessPoolExecutor(max_workers=2) as pool:
         for i, (key, batch, error) in enumerate(pool.map(scan_one, jobs), 1):
             if error:
@@ -299,7 +300,10 @@ def scan(preview: bool) -> None:
                 results.update(batch)
             if i % 100 == 0:
                 print(i, "packages inspected", flush=True)
-    normalize(output, results)
+        inspected = time.monotonic()
+        print(f"Inspection and rendering: {inspected-start:.1f}s", flush=True)
+        normalize(output, results, pool)
+        print(f"Specimen normalization: {time.monotonic()-inspected:.1f}s", flush=True)
     print(len(results), "families,", len(errors), "excluded downloads")
     report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),
                   records=inspection_key(families, downloads, licenses),

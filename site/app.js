@@ -52,37 +52,181 @@ function missing(text, element) {
     .filter(n => !ranges.some(([first,last]) => first <= n && n <= last));
 }
 
+// Prefer the canonical hosted URL, but keep explicit filenames on disk.
+const hosted = /^https?:$/.test(location.protocol);
+const directory = path => path + (hosted ? '' : 'index.html');
+if (hosted) {
+  for (const a of all('a[href*="index.html"]')) {
+    const href = a.getAttribute('href');
+    if (/^(?!\/\/)(?![a-z]+:)[\w.@/-]*\bindex\.html(?:[?#]|$)/i.test(href)) {
+      a.setAttribute('href', href.replace(/^(.*\/)?index\.html/, (_, path) => path || './'));
+    }
+  }
+}
+
+function updateSave(button) {
+  const selected = saved.has(button.dataset.save);
+  button.setAttribute('aria-pressed',String(selected));
+  button.title = selected ? 'Remove from saved' : 'Save on this device';
+}
 function syncSaved() {
   $('#total').textContent = saved.size;
-  all('[data-save]').forEach(button => {
-    const selected = saved.has(button.dataset.save);
-    button.setAttribute('aria-pressed',String(selected));
-    button.title = selected ? 'Remove from saved' : 'Save on this device';
-  });
+  all('[data-save]').forEach(updateSave);
 }
 syncSaved();
-all('[data-save]').forEach(button => button.addEventListener('click',() => {
+document.addEventListener('click',event => {
+  const button = event.target.closest('[data-save]');
+  if (!button) return;
   const id = button.dataset.save;
   if (saved.has(id)) saved.delete(id); else saved.add(id);
   try { localStorage.setItem(storageKey,JSON.stringify([...saved])); } catch { /* session only */ }
-  syncSaved();
-  if ($('#query')) refresh();
-}));
+  $('#total').textContent = saved.size;
+  updateSave(button);
+  if (location.hash === '#saved' && grid && rows) refresh(true);
+});
 
-const cards = all('.card');
+const grid = $('#results');
+const rows = window.fontRows;
 const fields = all('[data-field]:not([data-field=use])');
 const use = $('[data-field=use]');
 const states = all('[data-state]');
 const rules = use && JSON.parse($('#assessment').dataset.licenses);
 let assessment = 'All';
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
-const pageSize = 60;
+const pageSize = Number(grid?.dataset.limit);
 let visibleLimit = pageSize;
-function refresh(extend = false) {
+let sort = 'featured';
+let coverage, loading = false;
+const hint = $('#coverage-status')?.textContent;
+
+function loadCoverage() {
+  if (coverage || loading) return;
+  loading = true;
+  $('#coverage-error').hidden = true;
+  $('#coverage-status').textContent = 'Loading character coverage…';
+  const tag = document.createElement('script');
+  tag.src = grid.dataset.coverage;
+  function failed() {
+    tag.remove();
+    loading = false;
+    $('#coverage-status').textContent = 'Character coverage unavailable.';
+    $('#coverage-error').hidden = false;
+    if ($('#chars').value) refresh();
+  }
+  tag.onerror = failed;
+  tag.onload = () => {
+    const table = window.fontCoverage;
+    if (!table || !rows.every(r => Array.isArray(table[r.key]) && table[r.key].length % 2 === 0)) {
+      failed();
+      return;
+    }
+    for (const intervals of Object.values(table)) {
+      let next = 0;
+      for (let i=0; i<intervals.length; i+=2) {
+        intervals[i] += next;
+        intervals[i+1] += intervals[i];
+        next = intervals[i+1]+1;
+      }
+    }
+    coverage = table;
+    loading = false;
+    $('#coverage-status').textContent = hint;
+    if ($('#chars').value) refresh();
+  };
+  document.head.append(tag);
+}
+
+function covers(intervals, point) {
+  let low = 0, high = intervals.length/2;
+  while (low < high) {
+    const mid = (low+high) >> 1;
+    if (point < intervals[2*mid]) high = mid;
+    else if (point > intervals[2*mid+1]) low = mid+1;
+    else return true;
+  }
+  return false;
+}
+
+function makeCard(row) {
+  const card = $('#font-card').content.firstElementChild.cloneNode(true);
+  card.dataset.key = row.key;
+  const link = card.firstElementChild;
+  link.href = directory(row.key+'/');
+  card.querySelector('.use-detail').href = link.href+'#license';
+  card.querySelector('.sample').classList.add('tint'+row.rank%9);
+  card.querySelector('bdi').textContent = row.name;
+  const dot = document.createElement('span');
+  dot.textContent = '·';
+  card.querySelector('p').append(row.category,dot,row.style);
+  card.querySelector('.tag').textContent = row.label;
+  if (row.availability !== 'verified' && document.body.dataset.preview !== '1') {
+    const note = document.createElement('div');
+    note.className = 'last-check';
+    if (row.availability === 'warning') {
+      note.classList.add('prolonged');
+      const warning = document.createElement('strong');
+      warning.textContent = '⚠ No successful check for over 7 weeks';
+      note.append(warning);
+    }
+    const stamp = new Date(row.checked*1000).toUTCString();
+    note.append(' Last verified '+stamp.slice(5,16)+' · '+stamp.slice(17,22)+' UTC.');
+    link.append(note);
+  }
+  const button = card.querySelector('.save');
+  button.dataset.save = row.key;
+  button.setAttribute('aria-label','Save '+row.name);
+  updateSave(button);
+  return card;
+}
+
+function render(matches, variant, append) {
+  const previous = append ? new Map() : new Map(Array.from(grid.children,card => [card.dataset.key,card]));
+  const batch = append ? matches.slice(grid.childElementCount) : matches;
+  const next = batch.map(row => {
+    const card = previous.get(row.key) || makeCard(row);
+    const img = card.querySelector('img');
+    const sample = variant && row.variants[variant];
+    const src = sample ? 'v1/'+sample[0] : row.specimen ? 'assets/'+row.key+'.png' : 'assets/icon.svg';
+    if (img.getAttribute('src') !== src) img.setAttribute('src',src);
+    img.alt = sample ? sample[1] : row.specimen ? 'Specimen reading '+row.specimen : 'Specimen unavailable';
+    const detail = card.querySelector('.use-detail');
+    detail.hidden = !use.value;
+    if (use.value) {
+      const [state, reason] = rules[row.terms].uses[use.value];
+      detail.firstElementChild.textContent = state;
+      detail.firstElementChild.className = 'state '+state;
+      detail.lastElementChild.textContent = reason;
+    }
+    return card;
+  });
+  if (append) {
+    grid.append(...next);
+  } else if (next.length !== grid.children.length || next.some((card,i) => grid.children[i] !== card)) {
+    grid.replaceChildren(...next);
+  }
+}
+
+let lastInputs;
+function inputs() {
+  return JSON.stringify([...fields.map(f=>f.value),use.value,$('#sort').value,$('#query').value,
+    $('#chars').value,$('#variable').checked,location.hash]);
+}
+
+function refresh(extend = false, append = false) {
+  lastInputs = inputs();
   if (extend !== true) visibleLimit = pageSize;
   const terms = normalize($('#query').value.trim()).split(/\s+/);
   const selected = location.hash === '#saved';
   const chars = $('#chars').value;
+  if (chars && !coverage && $('#coverage-error').hidden) loadCoverage();
+  grid.hidden = !!chars && !coverage;
+  if (grid.hidden) {
+    $('#count').textContent = loading ? 'Checking characters…' : 'Character check unavailable';
+    $('#assessment').hidden = $('#empty').hidden = $('#more-results').hidden = $('#compare-link').hidden = true;
+    $('#reset').hidden = false;
+    return;
+  }
+  const points = chars ? Array.from(new Set(chars),c => c.codePointAt(0)) : [];
   const script = $('[data-field=script]');
   const language = $('[data-field=language]').value;
   const variant = language ? 'lang-'+language : script.value;
@@ -93,55 +237,38 @@ function refresh(extend = false) {
   $('#compare-link').hidden = !script.value;
   if (script.value) {
     link.textContent = 'Compare '+script.value+' samples →';
-    link.href = 'scripts/'+script.selectedOptions[0].dataset.path+'/index.html';
+    link.href = directory('scripts/'+script.selectedOptions[0].dataset.path+'/');
   }
-  const sort = $('#sort').value;
-  const comparators = {
-    featured:(a,b) => a.dataset.rank-b.dataset.rank,
-    name:(a,b) => a.dataset.name.localeCompare(b.dataset.name),
-    size:(a,b) => a.dataset.size-b.dataset.size,
-    coverage:(a,b) => b.dataset.chars-a.dataset.chars
-  };
-  if ($('.grid').dataset.sort !== sort) {
-    cards.sort(comparators[sort]).forEach(card => $('.grid').append(card));
-    $('.grid').dataset.sort = sort;
+  const order = $('#sort').value;
+  if (sort !== order) {
+    sort = order;
+    const comparators = {
+      featured:(a,b) => a.rank-b.rank,
+      name:(a,b) => a.name.localeCompare(b.name),
+      size:(a,b) => a.size-b.size,
+      coverage:(a,b) => b.chars-a.chars
+    };
+    rows.sort(comparators[sort]);
   }
+  const active = fields.filter(f=>f.value).map(f=>[f.dataset.field,f.value]);
+  const variable = $('#variable').checked;
+  const matches = [];
   let count = 0;
-  cards.forEach(card => {
-    const d = card.dataset;
-    const haystack = card.searchText ||= normalize([card.querySelector('.info').textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
-    const match = (!selected || saved.has(d.key)) &&
-      terms.every(t => haystack.includes(t)) &&
-      fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&
-      (!$('#variable').checked || Number(d.variable)) && (!chars || (d.category !== 'Icons' && !missing(chars,card).length));
-    const img = card.querySelector('.sample img');
-    const versions = variant && match ? (img.variants ||= JSON.parse(img.dataset.variants)) : {};
-    const sample = versions[variant];
-    if (!match || (variant && !sample) || (script.value && !versions[script.value])) {
-      card.hidden = true;
-      return;
-    }
+  for (const row of rows) {
+    if ((selected && !saved.has(row.key)) || (variable && !row.variable) ||
+        !terms.every(t => row.search.includes(t)) ||
+        !active.every(([key,value]) => Array.isArray(row[key]) ? row[key].includes(value) : row[key] === value) ||
+        (variant && !row.variants[variant]) || (script.value && !row.variants[script.value]) ||
+        (points.length && (row.category === 'Icons' || !points.every(n => covers(coverage[row.key],n))))) continue;
     totals.All++;
-    const detail = card.querySelector('.use-detail');
-    detail.hidden = !use.value;
     if (use.value) {
-      const [state, reason] = rules[d.terms].uses[use.value];
+      const [state] = rules[row.terms].uses[use.value];
       totals[state]++;
-      if (assessment !== 'All' && assessment !== state) {
-        card.hidden = true;
-        return;
-      }
-      detail.firstElementChild.textContent = state;
-      detail.firstElementChild.className = 'state '+state;
-      detail.lastElementChild.textContent = reason;
+      if (assessment !== 'All' && assessment !== state) continue;
     }
-    card.hidden = ++count > visibleLimit;
-    if (card.hidden) return;
-    img.dataset.original ||= img.alt;
-    const src = variant ? 'v1/specimens/'+d.key+'/'+sample[0] : 'assets/'+d.key+'.png';
-    if (img.getAttribute('src') !== src) img.setAttribute('src',src);
-    img.alt = variant ? sample[1] : img.dataset.original;
-  });
+    if (++count <= visibleLimit) matches.push(row);
+  }
+  render(matches,variant,append);
   states.forEach(button => {
     const state = button.dataset.state;
     button.querySelector('span').textContent = totals[state];
@@ -156,10 +283,25 @@ function refresh(extend = false) {
   $('#reset').hidden = !selected && !use.value && !chars && !$('#query').value && !$('#variable').checked &&
       fields.every(s => s.selectedIndex === 0);
 }
-if ($('#query')) {
+if (grid && !rows) {
+  $('#browse-error').hidden = false;
+  $('#filters').hidden = true;
+  $('.sort').hidden = true;
+}
+if (grid && rows) {
+  for (const row of rows) {
+    row.label = row.license + (row.collection === 'restricted' ? ' · Restricted' : '');
+    row.search = normalize([row.name,row.category,row.style,row.label,row.keywords,row.key,
+      ...row.script,...row.language,row.publisher].join(' '));
+  }
+  if ($('#pagination')) $('#pagination').hidden = true;
+  $('#retry').onclick = () => {
+    loadCoverage();
+    refresh();
+  };
   $('#more-results').onclick = () => {
     visibleLimit += pageSize;
-    refresh(true);
+    refresh(true,true);
   };
   const params = new URLSearchParams(location.search);
   const preset = params.get('license');
@@ -169,6 +311,7 @@ if ($('#query')) {
   $('.more').onclick = () => {
     const extra = $('#extra');
     extra.hidden = !extra.hidden;
+    if (!extra.hidden) loadCoverage();
     $('.more').setAttribute('aria-expanded',String(!extra.hidden));
   };
   for (const field of [...fields,$('#sort'),$('#query'),$('#chars'),$('#variable')]) field.addEventListener('input',refresh);
@@ -198,7 +341,9 @@ if ($('#query')) {
   };
   window.addEventListener('hashchange',refresh);
   // Browsers may restore form controls after pageshow, without input events.
-  window.addEventListener('pageshow', () => setTimeout(() => refresh(true), 0));
+  window.addEventListener('pageshow', event => setTimeout(() => {
+    if (event.persisted || inputs() !== lastInputs) refresh(true);
+  }, 0));
   refresh();
 }
 if ($('#probe')) $('#probe').oninput = event => {
@@ -209,6 +354,7 @@ if ($('#probe')) $('#probe').oninput = event => {
     'All entered characters are mapped.';
 };
 if ($('.comparison')) {
+  const cards = all('.comparison .card');
   const filters = all('[data-refine]');
   function compare() {
     let count = 0;

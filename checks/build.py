@@ -16,6 +16,7 @@ from urllib.parse import quote, urlsplit
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
+from checks.browse import PAGE_SIZE, browser_assets
 from checks.availability import evidence, previous, retained
 from checks.revisions import archived, histories, metadata
 from checks.contracts import contracts
@@ -190,8 +191,8 @@ def main(preview: bool = False) -> None:
                 shutil.rmtree(old)
     (out/"assets").mkdir(parents=True)
     (out/".nojekyll").touch()
-    for name in ["main.css","app.js","icon.svg"]:
-        shutil.copyfile(ROOT/"site"/name, out/"assets"/name)
+    shutil.copyfile(ROOT/"site/icon.svg", out/"assets/icon.svg")
+    assets = browser_assets(out/"assets", ROOT/"site", records, views, cached)
     env = Environment(loader=FileSystemLoader(ROOT/"site"), autoescape=select_autoescape(),
                       undefined=StrictUndefined, trim_blocks=True,lstrip_blocks=True)
     env.policies["json.dumps_kwargs"] = dict(sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -209,7 +210,7 @@ def main(preview: bool = False) -> None:
               "Format":sorted({r["file"]["format"].upper() for r in records})}
     base = site_url()
     repo = REPO if os.getenv("PUBLIC_REPO") == "true" else ""
-    env.globals.update(report_email=report_email(), use_labels=USE_LABELS,
+    env.globals.update(assets=assets, page_size=PAGE_SIZE, report_email=report_email(), use_labels=USE_LABELS,
                        cached_specimens=set(cached))
     by_id = {r["id"]:r for r in records}
     def page(destination: str, template: str, title: str, **values: object) -> None:
@@ -232,7 +233,12 @@ def main(preview: bool = False) -> None:
             fonts=records, groups=groups, licenses=licenses, meta=snapshot, views=views,
             by_id=by_id, rules=rules, history=history, **values)
         target.write_text(text)
-    page("index.html","index","FontCommons — Free fonts, clear licenses")
+    pages = max(1, (len(records)+PAGE_SIZE-1)//PAGE_SIZE)
+    for number in range(1, pages+1):
+        offset = (number-1)*PAGE_SIZE
+        page("index.html" if number == 1 else f"browse-{number}.html", "index",
+             "FontCommons — Free fonts, clear licenses" if number == 1 else f"Browse fonts · Page {number} · FontCommons",
+             offset=offset, number=number, pages=pages)
     page("licenses/index.html","licenses","License guide · FontCommons")
     page("about/index.html","about","About · FontCommons", google=google_coverage(records))
     page("404.html","missing","Page unavailable · FontCommons")
@@ -258,8 +264,8 @@ def main(preview: bool = False) -> None:
                 (prefix/path).parent.mkdir(exist_ok=True, parents=True)
                 shutil.copyfile(source, prefix/path)
         if key in cached or row["availability"] == "verified":
-            assets = cached[key]/"assets" if key in cached else result
-            source = assets/(key+".png")
+            specimens = cached[key]/"assets" if key in cached else result
+            source = specimens/(key+".png")
             if source.resolve() != source or not source.is_file():
                 raise ValueError("Missing or unsafe family specimen")
             shutil.copyfile(source, out/"assets"/(key+".png"))

@@ -79,7 +79,7 @@ def specimens(raw: bytes, chars: list[int], counts: dict, image: Path, rules: di
             if not pic.getbbox():
                 return result
             path = target/(key+".png")
-            pic.save(path)
+            pic.save(path, compress_level=1)  # Intermediate, re-encoded after sizing.
             result["image"] = path.relative_to(image.parent).as_posix()
             return result
 
@@ -121,7 +121,7 @@ def images(info: dict):
         yield sample
 
 
-def normalize(output: Path, results: dict) -> None:
+def normalize(output: Path, results: dict, pool) -> None:
     """Use the same scale for each comparison, without resizing individual faces."""
     from PIL import Image
 
@@ -132,16 +132,30 @@ def normalize(output: Path, results: dict) -> None:
                 path = output/sample["image"]
                 with Image.open(path) as pic:
                     groups[path.name].append((path, pic.width, pic.height))
-    for items in groups.values():
-        width = max(840, max(w for _, w, _ in items)+40)
-        height = max(240, max(h for _, _, h in items)+24)
-        for path, w, h in items:
-            alpha = Image.new("L", (width, height))
-            with Image.open(path) as pic:
-                alpha.paste(pic, ((width-w)//2, (height-h)//2))
-            alpha.thumbnail((1500, 500), Image.Resampling.LANCZOS)
-            # Every pixel uses the same ink. Store coverage in a 4-bit
-            # palette instead of repeating four color channels per pixel.
-            ink = alpha.point([round(v / 17) for v in range(256)])
-            ink.putpalette([28, 27, 25] * 16)
-            ink.save(path, bits=4, transparency=bytes(range(0, 256, 17)))
+
+    def tasks():
+        for items in groups.values():
+            width = max(840, max(w for _, w, _ in items)+40)
+            height = max(240, max(h for _, _, h in items)+24)
+            for path, w, h in items:
+                yield path, w, h, width, height
+
+    # Keep common dimensions across the whole catalog. Each worker owns
+    # distinct PNGs. Consume every result so errors abort the release.
+    for _ in pool.map(normalize_image, tasks(), chunksize=32):
+        pass
+
+
+def normalize_image(task: tuple) -> None:
+    from PIL import Image
+
+    path, w, h, width, height = task
+    alpha = Image.new("L", (width, height))
+    with Image.open(path) as pic:
+        alpha.paste(pic, ((width-w)//2, (height-h)//2))
+    alpha.thumbnail((1500, 500), Image.Resampling.LANCZOS)
+    # Every pixel uses the same ink. Store coverage in a 4-bit
+    # palette instead of repeating four color channels per pixel.
+    ink = alpha.point([round(v / 17) for v in range(256)])
+    ink.putpalette([28, 27, 25] * 16)
+    ink.save(path, bits=4, transparency=bytes(range(0, 256, 17)))

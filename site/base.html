@@ -17,8 +17,9 @@
 {% if resource %}<link rel="alternate" type="application/json" href="{{root}}v1/{{resource}}.json">{% endif %}
 {% endif %}
 <link rel="icon" href="{{ root }}assets/icon.svg">
-<link rel="stylesheet" href="{{ root }}assets/main.css">
-<script defer src="{{ root }}assets/app.js"{% if analytics %} data-analytics-token="bc87b4d79b2748368b4bb2bf83e53a62"{% endif %}></script>
+<link rel="stylesheet" href="{{ root }}{{ assets.css if assets is defined else "assets/main.css" }}">
+{% block preload %}{% endblock %}
+<script defer src="{{ root }}{{ assets.app if assets is defined else 'assets/app.js' }}"{% if analytics %} data-analytics-token="bc87b4d79b2748368b4bb2bf83e53a62"{% endif %}></script>
 </head>
 <body data-expires="{{ meta.expires }}" data-preview="{{ meta.preview|int }}">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
