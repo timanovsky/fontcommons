@@ -1,0 +1,51 @@
+{
+  "name": "X11 with document exception",
+  "short": "X11 + exception",
+  "terms": "https://raw.githubusercontent.com/MihailJP/Russkopis/e099c389d9a4ccfca7da474aa49734083ba4db7b/LICENSE",
+  "open": true,
+  "summary": "A permissive grant with notice requirements and an explicit document exception for original fonts and unaltered portions.",
+  "reference": "Permission grant and final document exception",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Server": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "Check if the original or unaltered portions are embedded. Retain notices for copies."
+    ],
+    "Outlines": [
+      "Conditional",
+      "Include copyright and permission notices with copies and documentation."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Include copyright and permission notices with copies and documentation."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Include copyright and permission notices with copies and documentation."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Include copyright and permission notices with copies and documentation."
+    ],
+    "Modification": [
+      "Conditional",
+      "Include copyright and permission notices with copies and documentation."
+    ]
+  },
+  "id": "LicenseRef-Russkopis"
+}

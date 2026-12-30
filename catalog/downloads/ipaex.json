@@ -1,0 +1,14 @@
+{
+  "url": "https://moji.or.jp/wp-content/ipafont/IPAexfont/IPAexfont00401.zip",
+  "sha256": "bcf8374ab3f9672c421120430dd19a51c99f5265cf06fc340d9a661ddfd7974b",
+  "bytes": 9738669,
+  "format": "zip",
+  "notice": "https://moji.or.jp/ipafont/ipaex00401/",
+  "notice_phrase": "IPAexfont00401.zip",
+  "members": {
+    "IPAexfont00401/ipaexg.ttf": "3b9955a5e437ffb24c41548e79296fa724822da21ee75dc1b94f6ccdb8f400dd",
+    "IPAexfont00401/ipaexm.ttf": "7a306386f930fee80922f71eebf4ffe0f1ff2817da8e619230953487673d71c7",
+    "IPAexfont00401/IPA_Font_License_Agreement_v1.0.txt": "4c84dd528ec3044638ec346fc1ee27cd1eb95dfc04cbc6a881b3ca7a7f517e54",
+    "IPAexfont00401/Readme_IPAexfont00401.txt": "9538f22fdfb7eb1a1b49448c32bec5baa9bb5abf0197739f707e6ab9d8ea46e7"
+  }
+}

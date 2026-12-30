@@ -1,0 +1,51 @@
+{
+  "name": "GNU General Public License v3",
+  "short": "GPL v3",
+  "terms": "https://opensource.org/license/gpl-3.0",
+  "open": true,
+  "summary": "The publisher identifies GPL version 3. Review embedding and copied outlines separately before sharing files.",
+  "reference": "GPLv3 §§0–6 and the publisher’s release statement",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Server": [
+      "Allowed",
+      "Running the unmodified font privately is permitted."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Ordinary finished pages without embedded font software."
+    ],
+    "PDF embedding": [
+      "Unresolved",
+      "Review the particular output with the publisher. No blanket clearance is recorded."
+    ],
+    "Outlines": [
+      "Unresolved",
+      "Review the particular output with the publisher. No blanket clearance is recorded."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Distribution of font software requires compliance with GPLv3, including corresponding source where applicable."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Distribution of font software requires compliance with GPLv3, including corresponding source where applicable."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Distribution of font software requires compliance with GPLv3, including corresponding source where applicable."
+    ],
+    "Modification": [
+      "Conditional",
+      "Distribution of font software requires compliance with GPLv3, including corresponding source where applicable."
+    ]
+  },
+  "id": "LicenseRef-18cent"
+}

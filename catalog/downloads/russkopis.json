@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/MihailJP/Russkopis/releases/download/0.0.1/russkopis-0.0.1.zip",
+  "sha256": "755ebc4632b1048428602114504116e650fc916c5fdabdcb97380d320f8a829a",
+  "bytes": 60514,
+  "format": "zip",
+  "notice": "https://raw.githubusercontent.com/MihailJP/Russkopis/e099c389d9a4ccfca7da474aa49734083ba4db7b/LICENSE",
+  "notice_sha256": "87f06ebf2a36fc3eb4fa26253f97889cd4a938c95021fbbc06dfccf261948ae5",
+  "members": {
+    "russkopis/README.ru.utf8": "0f02ae03488a8359d75643702ea5391b5a563aa05b9abe7d9d4fc5e510556a13",
+    "russkopis/README.ru.cp1251": "19b4a29bf9d0c089f929fba4d3087706d66da7ba77a3fed0302537b63bd5982f",
+    "russkopis/README.ja.euc": "fe475c165eb7c621093bddd31011b68b71162b26fda7633bccf4d35c08d24529",
+    "russkopis/AUTHORS": "fb800ed9386a24fee42e81c89af44d8b3e85876404ea0d27a2a0a28b003b2374",
+    "russkopis/Russkopis-Zhirny.otf": "eed26631f7af5ee659f424a004ffdb08139ddbea6a4a69d1899aecc148fbe601",
+    "russkopis/Russkopis-Normalny.otf": "3ab9d8fecc10a2c4cf9a3445e737b7984e57cb93df8d4efbd5df2ba24badc954",
+    "russkopis/README.ja.sjis": "2a1b370b8609b53593e2a1a0f0a81bc2cace61d755665d31fce0498c722086fa",
+    "russkopis/README.ja.utf8": "d0e9e91e31d2d0b7351eeea8d0581843b8d9181642061ca28b010b5e0c4ab189",
+    "russkopis/README": "d391d3769a482be19d86686466ea48daea5b8d79030f80d728054413b891167c",
+    "russkopis/README.ru.koi8": "71f9a037402969773692fccade8d174f1bfbeff26f400233c5472d18de83ca27",
+    "russkopis/README.ru.iso8859-5": "987f28fc165a14fc9aef32eb7df3a57c2001e792173541ae161e2c5b913d57c6",
+    "russkopis/LICENSE": "87f06ebf2a36fc3eb4fa26253f97889cd4a938c95021fbbc06dfccf261948ae5"
+  }
+}

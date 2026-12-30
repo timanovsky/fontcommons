@@ -1,0 +1,51 @@
+{
+  "name": "SIL Open Font License 1.1",
+  "short": "OFL 1.1",
+  "terms": "https://openfontlicense.org/open-font-license-official-text/",
+  "open": true,
+  "summary": "Open for creative work, including commercial projects. Keep the notice with redistributed fonts and check reserved names before making changes.",
+  "reference": "Permissions and conditions 1–5, OFL FAQ §§1–2",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Server": [
+      "Allowed",
+      "Private rendering is permitted."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "PDF embedding": [
+      "Allowed",
+      "Embedding in documents is permitted."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Ordinary graphic artwork is permitted. A reusable font is a separate case."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Include copyright and license notices. Do not sell the font on its own."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Include copyright and license notices. Do not sell the font on its own."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Include copyright and license notices. Do not sell the font on its own."
+    ],
+    "Modification": [
+      "Conditional",
+      "Retain the OFL and respect reserved font names and attribution requirements."
+    ]
+  },
+  "id": "OFL-1.1"
+}

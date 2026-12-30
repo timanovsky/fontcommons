@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "designer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "specimen": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 36,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^https://"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "download": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "member": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 650,
+        "pattern": "^[^\\u0000-\\u001F]+$"
+      },
+      "maxItems": 20
+    },
+    "credit": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "required": [
+    "name",
+    "designer",
+    "specimen",
+    "category",
+    "publisher",
+    "source",
+    "license",
+    "download"
+  ],
+  "additionalProperties": false
+}

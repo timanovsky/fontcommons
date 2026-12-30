@@ -1,0 +1,29 @@
+{
+  "Google Fonts": {
+    "prefix": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/",
+    "project": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/",
+    "license": "OFL-1.1"
+  },
+  "IPA": {
+    "prefix": "https://moji.or.jp/wp-content/ipafont/IPAexfont/",
+    "project": "https://moji.or.jp/ipafont/ipaex00401/",
+    "license": "IPA"
+  },
+  "MihailJP": {
+    "prefix": "https://github.com/MihailJP/Russkopis/releases/download/",
+    "project": "https://github.com/MihailJP/Russkopis/",
+    "notice": "https://raw.githubusercontent.com/MihailJP/Russkopis/",
+    "redirect": "release-assets.githubusercontent.com",
+    "license": "LicenseRef-Russkopis"
+  },
+  "nevmenandr": {
+    "prefix": "https://raw.githubusercontent.com/nevmenandr/18cent-font/",
+    "project": "https://nevmenandr.github.io/18cent-font/",
+    "license": "LicenseRef-18cent"
+  },
+  "C-DAC": {
+    "prefix": "https://www.cdac.in/index.aspx?id=dl_SakalBharati_Ship",
+    "project": "https://www.cdac.in/index.aspx?id=dl_sakal_bharati_font",
+    "license": "OFL-1.1"
+  }
+}

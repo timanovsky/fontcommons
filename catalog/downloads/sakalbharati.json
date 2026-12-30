@@ -1,0 +1,11 @@
+{
+  "url": "https://www.cdac.in/index.aspx?id=dl_SakalBharati_Ship",
+  "sha256": "9cfc6b881bdb06e11a5555e264c673e9f9158f2cea63b808aae5c5c8fd147154",
+  "bytes": 1130895,
+  "format": "zip",
+  "notice": "https://www.cdac.in/index.aspx?id=dl_sakal_bharati_font",
+  "notice_phrase": "SIL OFL 1.1",
+  "members": {
+    "SakalBharati.ttf": "f27cf39cfae18b05929792fc2610f5be55d27e31afeeca2a7d6d6040733b0805"
+  }
+}

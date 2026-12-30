@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "short": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "terms": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^https://"
+    },
+    "open": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    },
+    "uses": {
+      "type": "object",
+      "required": [
+        "Personal",
+        "Commercial",
+        "Server",
+        "Print & raster",
+        "PDF embedding",
+        "Outlines",
+        "Web hosting",
+        "Bundling",
+        "Redistribution",
+        "Modification"
+      ],
+      "properties": {
+        "Personal": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Commercial": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Server": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Print & raster": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "PDF embedding": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Outlines": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Web hosting": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Bundling": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Redistribution": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "Modification": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "enum": [
+                "Allowed",
+                "Conditional",
+                "Prohibited",
+                "Unresolved"
+              ]
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 650,
+              "pattern": "^[^\\u0000-\\u001F]+$"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 650,
+      "pattern": "^[^\\u0000-\\u001F]+$"
+    }
+  },
+  "required": [
+    "name",
+    "short",
+    "terms",
+    "open",
+    "summary",
+    "reference",
+    "uses",
+    "id"
+  ],
+  "additionalProperties": false
+}
