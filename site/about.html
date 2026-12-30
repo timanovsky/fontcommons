@@ -21,5 +21,18 @@
 <p class="related">Machine-readable indexes {% for name in ['scripts','languages','licenses','specimens','restricted'] %}<a class="live" hidden href="../v1/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
 <p class="related">JSON Schemas {% for name in ['catalog','family','revision','history','lookup','scripts','script','languages','language','licenses','specimens'] %}<a href="../v1/schemas/{{name}}.json">{{name|title}}</a>{% endfor %}</p>
 {% endif %}
-<h2>Help improve the index</h2><p><a href="{{repo}}/blob/main/CONTRIBUTING.md">Read the contributor guide</a>, propose a correction on a font’s page, or <a href="{{repo}}/issues/new?template=font.yml">suggest a family</a>. Submit links and evidence only. Never upload fonts.</p>
+<h2 id="disclaimer">Disclaimer and privacy</h2>
+<p>{{guidance()}} Check the publisher’s terms for the exact file and your intended use. Our assessments reflect the evidence available on the license review date. A later file check does not update that assessment.</p>
+<p>Downloads come from other sites. Files and terms can change, and scans can miss threats. Check the file hash before use. Stop if it differs from the listing.</p>
+<p>Searches and character checks run in your browser. Bookmarks use local storage on this device. Clear site data to remove them. Bookmarks do not transfer between domains. We use no analytics or advertising cookies. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages logs IP addresses for security</a>. External sites apply their own privacy policies when you follow a link.</p>
+<h2 id="report">Corrections and security</h2>
+{% if repo %}
+<p><a href="{{repo}}/issues/new?template=fix.yml">Report a correction</a>, <a href="{{repo}}/issues/new?template=font.yml">suggest a family</a> or <a href="{{repo}}/blob/main/CONTRIBUTING.md">submit a pull request</a>. Include publisher links and evidence only.</p>
+<p>For suspected malicious files, <a href="{{repo}}/security/advisories/new">submit a private security report</a>. Keep the details out of public issues.</p>
+{% elif report_email %}
+<p><a href="mailto:{{report_email}}">Email the maintainer</a> for corrections and confidential security reports.</p>
+{% else %}
+<p>Public submissions will open with the source repository. If you suspect a harmful download, stop using it and contact the publisher privately.</p>
+{% endif %}
+<p>Include the family ID, URL, observed hash and time. Never attach fonts or share credentials or temporary download links.</p>
 </section>{% endblock %}

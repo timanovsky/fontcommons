@@ -34,6 +34,14 @@ class RevisionTests(unittest.TestCase):
                 else:
                     self.assertIn("Current listing unavailable", html)
 
+        html = template.render(
+            lookup={"matches":[row,row | {"revision":2}], "font_sha256":row["info"]["font_hash"]},
+            by_id={key:{"revision":2}}, root="../../../", title="Lookup", active="lookup",
+            repo="", fonts=[], meta={"preview":False, "expires":123})
+        self.assertEqual(html.count("Current listing"), 1)
+        self.assertIn("Matching revision 1",html)
+        self.assertNotIn("Matching revision 2",html)
+
     def test_generator_cli(self):
         output = subprocess.check_output([sys.executable, "-m", "checks.catalog",
                                           "--new", "f", "a", "p", "l", "f"], cwd=ROOT, text=True)

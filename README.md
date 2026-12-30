@@ -5,7 +5,8 @@ the terms that accompany them and what a specific file can draw.
 
 Browse by script, language sample, category, publisher, license and intended use.
 Paste text to check the font's character map on your device. Save families in
-local browser storage. No tracking, accounts, font hosting or runtime API.
+local browser storage. The directory uses no analytics, accounts, font hosting or runtime API.
+[GitHub Pages logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
 ## See the private preview
 
@@ -22,8 +23,9 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 The build uses relative paths for GitHub project Pages. It withholds
 unverified records. Buttons expire within 48 hours of the last full scan.
-Dispatch a fresh run for a new snapshot. Private repositories skip the
-scheduled job and the Pages upload and deployment jobs.
+Dispatch a fresh run for a new snapshot. Pages, scheduled verification
+and the separate health check remain off until `PAGES_ENABLED=true`.
+Repository visibility controls the contribution links independently.
 
 ## Contents
 
@@ -97,22 +99,34 @@ generated output directory.
 
 ## Public launch checklist
 
-1. Review the sample records and license summaries, configure a reporting
-   contact and review the security policy. Enable private vulnerability
-   reporting on GitHub when the repository becomes public.
-2. Protect main, require the PR validation check, fresh code owner review,
-   and approval for fork workflows. Restrict write access and the
-   `github-pages` environment to the protected default branch. Test a real
-   external submission and a simulated withdrawal before launch.
-3. When ready, make the repository public and select GitHub Actions under
-   Settings → Pages. Set the Actions variable `PAGES_ENABLED` to `true`.
-   Dispatch Verify directory on main. Only the deployment job has Pages
-   write permissions. No custom domain is required.
-4. Check the published pages, sample links and snapshot time. The public
-   schedule runs daily at 04:37 UTC. Monitor failures and [GitHub schedule
-   limitations](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-   To stop deployments clear the variable. To remove an existing site,
-   unpublish it in Pages settings.
+1. **Public website with private source.** On a [qualifying plan](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site),
+   restrict the `github-pages` environment to main, configure GitHub Actions
+   as the Pages source and review a private artifact for public suitability.
+   Private builds omit GitHub actions visitors cannot access. Optionally
+   set the Actions variable `REPORT_EMAIL` to a monitored **public** address.
+   When ready to publish, set `PAGES_ENABLED` to `true` and dispatch Verify
+   directory on main. Verify the signed-out project URL, a missing deep link,
+   a family, a publisher notice, download hash and JSON expiry.
+2. **Custom domain.** Verify ownership in the account and retain the DNS TXT
+   record. [Configure the Pages domain before pointing DNS](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+   Set `SITE_URL` to `https://fontcommons.org/` and rebuild. The unset default
+   is `https://timanovsky.github.io/fontcommons/`. Check HTTPS, www redirection,
+   the sitemap and the 404 home link. Browser bookmarks stay on their original domain.
+3. **Public repository.** Review Git history, workflow logs and artifacts,
+   credentials, code, rights, policies and settings. Protect main, require
+   current branches, fresh review and the `validate` and `Reviewed catalog`
+   checks. Require fork workflow approval. After changing visibility enable
+   issues and [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository).
+   Rebuild from main to expose contribution links. Check corrections, suggestions
+   and security reporting with a non-maintainer account. Test an outside PR
+   and a simulated withdrawal before inviting contributions.
+
+Verification runs at 04:37 UTC. A separate workflow checks the live snapshots
+every six hours against the expected unblocked families, with an alert at
+30 hours of age. Watch Actions failure notifications. Both jobs depend on the
+[GitHub scheduler](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+Clearing the opt-in stops future deployments. To remove a site, unpublish
+it in Pages settings and remove any DNS pointing there.
 
 ## Data
 
@@ -124,6 +138,13 @@ seconds in UTC. Reject expired snapshots. The policy hash binds the catalog, ver
 while the font digest identifies the selected archive member if applicable.
 Ranges are inclusive Unicode code points. These files are snapshots, not
 guarantees that a publisher will serve identical bytes tomorrow.
+
+Current license records contain `assessment: "editorial"` and `reviewed_on`
+(ISO date). Historical records may predate these fields. CSV includes
+`license_assessment` and `license_reviewed_on`. File verification dates are
+independent. The stable keys `Server` and `Commercial` describe private
+server rendering and commercial design work respectively. Always read the
+reason and publisher notice. A conditional match requires further checks.
 
 ### Stable family URLs
 

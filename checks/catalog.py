@@ -1,6 +1,7 @@
 """Read and validate the catalog without network or font access."""
 from __future__ import annotations
 
+from datetime import date
 import hashlib
 import json
 import re
@@ -9,6 +10,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 from jsonschema import Draft202012Validator
+
+from checks.withdrawals import blocked
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,12 +44,6 @@ def inspection_key(families: dict, downloads: dict, licenses: dict) -> str:
                           *sorted((ROOT/"checks").glob("*.py")), ROOT/"checks/clamd.conf",
                           ROOT/"checks/Dockerfile", *sorted((ROOT/"schema").glob("*.json"))]}
     return digest(json.dumps([families, downloads, licenses, rules], sort_keys=True).encode())
-
-
-def blocked(key: str, item: dict, denied: set[str]) -> bool:
-    # Every link to a ZIP delivers all its members.
-    return bool(denied.intersection([key, item["sha256"], item["url"], item["notice"],
-                                     *item.get("members", {}).values()]))
 
 
 def strict(pairs: list[tuple[str, object]]) -> dict:
@@ -98,6 +95,7 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
     if len(licenses) != len(list((ROOT / "catalog/licenses").glob("*.json"))):
         raise ValueError("Duplicate license identifier")
     for rule in licenses.values():
+        date.fromisoformat(rule["reviewed_on"])
         if urlsplit(rule["terms"]).scheme != "https" or not urlsplit(rule["terms"]).hostname:
             raise ValueError("Missing license terms")
     if len({r["catalog_id"] for r in licenses.values()}) != len(licenses):
@@ -120,7 +118,8 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         check_url(entry["notice"], source.get("notice", source["project"] if "notice_phrase" in entry else source["prefix"]))
         if "notice_phrase" in entry and family["publisher"] not in ("C-DAC", "IPA"):
             raise ValueError("Pin notice digest")
-        if "notice_phrase" in entry and entry["notice_phrase"] != source.get("required_phrase"):
+        if "notice_phrase" in entry and (entry["notice_phrase"] != source.get("required_phrase")
+                or not re.fullmatch("[0-9a-f]{64}", source.get("notice_text_sha256", ""))):
             raise ValueError("Unapproved license evidence")
         if family["publisher"] == "Google Fonts":
             folder = family["source"].removeprefix(source["project"])

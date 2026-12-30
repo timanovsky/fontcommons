@@ -1,4 +1,5 @@
 """Exercise comparison projections and the complete offline publication contract."""
+import os
 import json
 from pathlib import Path
 import tempfile
@@ -45,6 +46,7 @@ class WritingTests(unittest.TestCase):
         result = indexes([dict(id="example", terms={"open":True}, info=info)], registry())
         self.assertEqual(result["scripts"]["Brai"]["verified"],0)
 
+    @patch.dict(os.environ, PUBLIC_REPO="false", SITE_URL="", REPORT_EMAIL="")
     def test_verified_snapshot_and_withdrawal(self):
         families, downloads, licenses = load()
         now = int(time.time())
@@ -80,6 +82,23 @@ class WritingTests(unittest.TestCase):
             with patch.object(build,"ROOT",root):
                 build.main()
                 validate(out,folder)
+                page = (out/"f-mv68490v/index.html").read_text()
+                self.assertLess(page.index("not legal advice"), page.index("Download TTF"))
+                self.assertNotIn(build.REPO,page)
+                self.assertIn('/fontcommons/assets/main.css', (out/"404.html").read_text())
+                self.assertIn('Private server rendering', (out/"index.html").read_text())
+                with patch.dict(os.environ, SITE_URL="https://fontcommons.org", PUBLIC_REPO="true"):
+                    build.main()
+                    validate(out,folder)
+                    self.assertIn(build.REPO+"/issues/new", (out/"index.html").read_text())
+                    self.assertIn('href="/index.html"', (out/"404.html").read_text())
+                    self.assertIn('https://fontcommons.org/f-mv68490v/', (out/"sitemap.txt").read_text())
+                    self.assertIn('/security/advisories/new', (out/"about/index.html").read_text())
+                with patch.dict(os.environ, REPORT_EMAIL="contact@example.org"):
+                    build.main()
+                    validate(out,folder)
+                    self.assertIn("mailto:contact@example.org", (out/"about/index.html").read_text())
+                build.main()
                 current = out/"v1/f-mv68490v.json"
                 frozen = out/"v1/f-mv68490v@1.json"
                 snapshot = frozen.read_bytes()

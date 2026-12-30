@@ -39,9 +39,18 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || inputs.commit }}
           path: candidate
           persist-credentials: false
+          fetch-depth: 0
           sparse-checkout: |
             catalog/families
             catalog/downloads
+            catalog/revisions
+      - name: Reject modifications or removals of existing revisions
+        working-directory: candidate
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          git diff --exit-code --no-renames --diff-filter=MDT "$BASE" HEAD -- catalog/revisions/
+          git diff --name-status --no-renames --diff-filter=D "$BASE" HEAD -- catalog/families/ catalog/downloads/
       - name: Check candidate metadata against trusted schemas and source policy
         run: |
           sudo apt-get update -qq
@@ -70,3 +79,26 @@ jobs:
           if failed:
               raise SystemExit('Changed families withheld: '+', '.join(failed))
           PY
+          /usr/bin/python3 -m checks.candidate --revisions
+
+  reviewed:
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Record verification result on the exact reviewed head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.number }}
+          REVIEWED: ${{ inputs.commit }}
+          RESULT: ${{ needs.validate.result }}
+        run: |
+          [[ "$NUMBER" =~ ^[0-9]+$ && "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
+          if [[ "$RESULT" != success ]]; then RESULT=failure; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha)" = "$REVIEWED"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$REVIEWED" \
+            -f state="$RESULT" -f context='Reviewed catalog' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

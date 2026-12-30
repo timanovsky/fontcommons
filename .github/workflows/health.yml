@@ -1,0 +1,28 @@
+name: Check published snapshot
+on:
+  schedule:
+    - cron: '19 0,6,12,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    if: github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check age and expected families on the live site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          set -euo pipefail
+          url="${SITE_URL:-https://timanovsky.github.io/fontcommons/}"
+          for name in catalog restricted; do
+            curl -fsS --proto '=https' --max-time 40 --retry 2 "${url%/}/v1/$name.json" -o "$name.json"
+          done
+          python3 -m checks.health

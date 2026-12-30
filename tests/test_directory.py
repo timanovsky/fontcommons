@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 from checks.build import assemble, safe_cell
 from checks.catalog import check_url, digest, inspection_key, load, strict
-from checks.fetch import fetch, verify
+from checks.fetch import fetch, verify, notice_text_hash
 from checks.scan import unpack, antivirus, inspect
 
 
@@ -61,20 +61,25 @@ class CatalogTests(unittest.TestCase):
         item.update(sha256=digest(body), bytes=len(body))
         check_url(item["url"], item["url"])
         hit = (body, "www.cdac.in", "application/zip")
-        notice = (item["notice_phrase"].encode(), "www.cdac.in", "text/html")
+        notice = (b"<main>"+item["notice_phrase"].encode()+b"</main>", "www.cdac.in", "text/html")
         get.side_effect = [hit, notice]
-        self.assertEqual(verify(item, {})[0], body)
+        policy = {"notice_text_sha256":notice_text_hash(notice[0])}
+        self.assertEqual(verify(item, policy)[0], body)
+        self.assertEqual(notice_text_hash(b"token"+notice[0]),policy["notice_text_sha256"])
+        get.side_effect = [hit, (notice[0].replace(b"</main>", b" new terms</main>"), *notice[1:])]
+        with self.assertRaisesRegex(ValueError, "Publisher text changed"):
+            verify(item, policy)
         for responses in ([(body, "example.org", "text/html")],
                           [(b"change", "example.org", "application/zip")],
                           [hit, (b"changed", "example.org", "text/html")]):
             get.side_effect = responses
             with self.assertRaises(ValueError):
-                verify(item, {})
+                verify(item, policy)
         item.pop("notice_phrase")
         item["notice_sha256"] = "0"*64
         get.side_effect = [hit, notice]
         with self.assertRaises(ValueError):
-            verify(item, {})
+            verify(item, policy)
 
     def test_deferred_and_invalid_fonts(self):
         for data in [b"ttcf", b"woff", b"nonsense"]:

@@ -9,13 +9,12 @@
 <p>{{f.designer}}</p>
 <small><code>{{r.id}}</code> · {% if r.revision %}<a class="out" href="../{{r.id}}@{{r.revision}}/index.html">Revision {{r.revision}} &amp; history →</a>{% else %}Unpublished edit{% endif %}</small>
 {% if not r.terms.open %}<p class="notice">Free with restrictions · {{r.terms.summary}}</p>{% endif %}
+<small>{{guidance()}} Check the <a class="out" href="{{file.notice}}">{{r.terms.short}} publisher notice ↗</a> for your use.</small>
+{% if not meta.preview %}<small>External download · {{file.url.split('/')[2]}} · Checked {{info.checked|stamp}}. Scans can miss threats. <a class="out" href="#hash">Compare the SHA-256</a> before use.</small>{% endif %}
 <div class="row">
 {% if not meta.preview %}<a hidden class="btn live" href="{{file.url}}">Download {{file.format|upper}} · {{file.bytes|bytesize}} {{icon('arrow')}}</a>{% endif %}
 {{save(r)}}</div>
 <a class="out" href="{{f.source}}">{{f.publisher}} source {{icon('arrow')}}</a>
-{% if not meta.preview %}<small>{{file.url.split('/')[2]}} · File checked {{info.checked|stamp}}</small>{% endif %}
-<small><a class="out" href="{{file.notice}}">{{r.terms.short}} · Publisher notice ↗</a></small>
-<small>Our license summaries may contain errors. They do not grant permission or provide legal advice. Check the original terms for this file.</small>
 </div></section>
 <section id="writing" class="writing">
 <div class="bar"><h2>Writing systems · {{info.writing|length}}</h2><a class="out" href="../scripts/index.html">All scripts →</a></div>
@@ -34,12 +33,13 @@
 {% endfor %}</div>
 </section>
 <div class="cols">
-<section><h2>{{r.terms.name}}</h2>
+<section id="license"><h2>{{r.terms.name}}</h2>
 <p>{{r.terms.summary}}</p>
 <p><a class="out" href="{{file.notice}}">Publisher notice {{icon('arrow')}}</a> · <a class="out" href="{{r.terms.terms}}">License text {{icon('arrow')}}</a></p>
-<small>{{r.terms.reference}} · Editorial guidance only. Original terms govern.</small>
+<small>{{r.terms.reference}} · Editorial review {{r.terms.reviewed_on}}. Original terms govern.</small>
+{% if 'Reserved Font Name' in f.credit %}<p class="small">{{f.credit}}</p>{% endif %}
 {% for use,rule in r.terms.uses.items() %}
-<details><summary>{{use}} <span class="state {{rule[0]}}">{{rule[0]}}</span></summary><p>{{rule[1]}}</p></details>
+<details><summary>{{use_labels.get(use, use)}} <span class="state {{rule[0]}}">{{rule[0]}}</span></summary><p>{{rule[1]}}</p></details>
 {% endfor %}
 </section>
 <section>
@@ -66,14 +66,14 @@
 <dt>Embedding flag</dt><dd>OS/2 fsType {{info.fsType}} · technical metadata only</dd>
 {% if f.member is defined %}<dt>ZIP member</dt><dd>{{f.member}}</dd>{% endif %}</dl>
 {% if file.members is defined %}<details><summary>Archive contents ({{file.members|length}})</summary>{% for path in file.members %}<p>{{path}}</p>{% endfor %}</details>{% endif %}
-<h3>SHA-256 · {{file.format|upper}}</h3><code>{{file.sha256}}</code>
+<h3 id="hash">SHA-256 · {{file.format|upper}}</h3><code>{{file.sha256}}</code>
 {% if f.member is defined %}<h3>SHA-256 · extracted font</h3><code>{{info.font_hash}}</code>{% endif %}
 {% if not meta.preview %}
 <h3>SHA-256 · publisher notice</h3><code>{{info.notice}}</code>
 <p><a class="out" href="../v1/font_sha256/{{info.font_hash}}/index.html">Find this font by SHA-256 →</a></p>
 <h3>Inspection</h3><small>HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>No known malware detected · {{meta.generated|stamp}}</p><small>{{meta.engine}} · OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
 {% endif %}
-<p class="small">{{f.credit or info.copyright}}</p>
+{% if 'Reserved Font Name' not in f.credit %}<p class="small">{{f.credit or info.copyright}}</p>{% endif %}
 </section></div>
-<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../v1/{{r.id}}.json">Family JSON</a>{% endif %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a></div>
+<div class="row links">{% if not meta.preview %}<a hidden class="live" href="../v1/{{r.id}}.json">Family JSON</a>{% endif %}{% if repo %}<a href="{{repo}}/issues/new?template=fix.yml&amp;title={{ ('Correction · '+f.name)|quote }}">Report a problem</a><a href="{{repo}}/edit/main/catalog/families/{{r.id}}.json">Edit on GitHub {{icon('arrow')}}</a>{% endif %}<a href="../about/index.html#report">Security and corrections</a></div>
 {% endblock %}

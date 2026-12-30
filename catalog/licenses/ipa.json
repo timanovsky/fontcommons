@@ -13,11 +13,11 @@
     ],
     "Commercial": [
       "Allowed",
-      "Use in design work is permitted."
+      "Commercial design work with finished artwork. Check separate conditions for distributing font software."
     ],
     "Server": [
       "Allowed",
-      "Use for digital content is permitted."
+      "Private server rendering with the original font. Sending a font to a browser or customer is a separate use."
     ],
     "Print & raster": [
       "Allowed",
@@ -33,20 +33,22 @@
     ],
     "Web hosting": [
       "Conditional",
-      "Preserve the license and follow Article 3 for the original or derived program."
+      "Include the license with the original font, unchanged and without renaming it. For a derived font, follow Article 3 on licensing, renaming, access to the derived program and restoring the original."
     ],
     "Bundling": [
       "Conditional",
-      "Preserve the license and follow Article 3 for the original or derived program."
+      "Include the license with the original font, unchanged and without renaming it. For a derived font, follow Article 3 on licensing, renaming, access to the derived program and restoring the original."
     ],
     "Redistribution": [
       "Conditional",
-      "Preserve the license and follow Article 3 for the original or derived program."
+      "Include the license with the original font, unchanged and without renaming it. For a derived font, follow Article 3 on licensing, renaming, access to the derived program and restoring the original."
     ],
     "Modification": [
       "Conditional",
-      "Check redistribution, restoration and naming rules in Article 3."
+      "Include the license with the original font, unchanged and without renaming it. For a derived font, follow Article 3 on licensing, renaming, access to the derived program and restoring the original."
     ]
   },
-  "id": "IPA"
+  "id": "IPA",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
 }

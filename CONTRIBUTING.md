@@ -22,7 +22,10 @@ links and automated checks. Never upload binaries, archives or screenshots.
    Submit only JSON under `catalog/families` and `catalog/downloads`.
 2. Pin the file and notice SHA-256 independently. Prefer a full commit or
    versioned release URL. A published HTML terms page needs a separate
-   maintainer-approved policy for dynamic text. Use stable publisher links,
+   maintainer-approved policy for dynamic text. IPA and C-DAC pin the
+   normalized text inside the publisher’s main element in `catalog/sources.json`.
+   Review changed text and packaged terms before updating that digest.
+   Use stable publisher links,
    never expiring CDN redirects.
 3. Supply a short, non-sensitive specimen the file can actually draw. Include
    aliases for local spellings and transliterations. Provide upstream credits.
@@ -60,6 +63,10 @@ renames. Do not change an old revision or reuse an ID.
   notice matches the actual license. The scanner may exclude individual
   families while still producing a site. Reject unexplained exclusions.
   Repeat after any change. Require up-to-date branches before merge.
+  The manual workflow records the result as `Reviewed catalog` on that head.
+  A first pass can report missing revision files. Prepare them as below, then
+  rerun against the updated head. Withdrawals use the separate blocklist
+  procedure in SECURITY.md. The data workflow rejects family deletions.
 - Before merging a new family or material correction, verify the final
   candidate in a disposable environment using the README's Docker build
   and `bash checks/verify.sh`. Run `python -m checks.revisions f-mv68490v`

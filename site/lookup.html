@@ -6,15 +6,16 @@
 <code>{{lookup.font_sha256}}</code>
 <p>These records refer to the same font bytes. For a ZIP download, this fingerprint identifies the extracted font.</p>
 {% if not meta.preview %}<p><a href="entity.json">Matching metadata · JSON</a></p>{% endif %}
-{% for r in lookup.matches|reverse %}
+{% for key,versions in lookup.matches|groupby('id') %}
+{% set r = versions|last %}
 <section>
 <h2><bdi>{{r.family.name}}</bdi> · {{r.info.style}}</h2>
 <p>{{r.info.version or 'Version unspecified'}} · {{r.family.face_id}} · {{r.id}}@{{r.revision}}</p>
 {% set current = by_id.get(r.id) %}
 <div class="related">
-{% if not current or current.revision != r.revision %}
-<a href="{{root}}{{r.id}}@{{r.revision}}/index.html">Matching revision {{r.revision}}</a>
-{% endif %}
+{% for version in versions|reverse if not current or current.revision != version.revision %}
+<a href="{{root}}{{key}}@{{version.revision}}/index.html">Matching revision {{version.revision}}</a>
+{% endfor %}
 {% if current %}
 <a href="{{root}}{{r.id}}/index.html">Current listing{% if current.revision %} (revision {{current.revision}}){% endif %} →</a>
 {% else %}

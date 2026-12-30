@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 from checks.catalog import ROOT
+from checks.build import site_url, REPO
+import os
 from checks.revisions import archived, histories
 
 
@@ -62,6 +64,12 @@ def validate_exports(root: Path, history: dict) -> None:
 
 def validate(folder: Path, revision_folder: Path = ROOT/"catalog/revisions") -> None:
     preview = folder.name == "preview"
+    base = site_url()
+    prefix = urlsplit(base).path
+    sitemap = [base+p.relative_to(folder).as_posix().removesuffix("index.html")
+               for p in sorted(folder.rglob("*.html")) if p.name != "404.html"]
+    if (folder/"sitemap.txt").read_text().splitlines() != sitemap:
+        raise ValueError("Sitemap and deployed URL differ")
     total = 0
     for path in folder.rglob("*"):
         if path.is_dir():
@@ -75,11 +83,17 @@ def validate(folder: Path, revision_folder: Path = ROOT/"catalog/revisions") -> 
             for key, url in parser.links:
                 parts = urlsplit(url)
                 if parts.scheme == "https" and key == "href":
+                    if url.startswith(REPO) and os.getenv("PUBLIC_REPO") != "true":
+                        raise ValueError("Private repository link")
                     continue
-                if url == "/fontcommons/" and path.name == "404.html":
+                if parts.scheme == "mailto" and key == "href":
+                    if not parts.path or parts.path != os.getenv("REPORT_EMAIL"):
+                        raise ValueError("Unexpected reporting address")
                     continue
-                if path.name == "404.html" and parts.path.startswith("/fontcommons/"):
-                    parts = parts._replace(path=parts.path.removeprefix("/fontcommons/"))
+                if path.name == "404.html" and parts.path:
+                    if not parts.path.startswith(prefix):
+                        raise ValueError("404 link outside deployment prefix")
+                    parts = parts._replace(path=parts.path.removeprefix(prefix))
                 target = (path.parent / parts.path).resolve() if parts.path else path
                 if parts.scheme or parts.netloc or not target.is_relative_to(folder) or not target.is_file():
                     raise ValueError(f"Invalid link {path}: {url}")

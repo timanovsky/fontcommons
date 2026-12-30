@@ -4,6 +4,8 @@ import re
 import shutil
 from pathlib import Path
 from checks.catalog import ROOT, load, read
+from checks.revisions import histories, pin
+from tempfile import TemporaryDirectory
 
 
 def import_records(source: Path) -> None:
@@ -22,6 +24,9 @@ def import_records(source: Path) -> None:
     previous, old, _ = load()
     changed = [k for k, family in families.items()
                if family != previous.get(k) or downloads[family["download"]] != old.get(family["download"])]
+    removed = sorted(previous.keys() - families.keys())
+    if removed:
+        raise ValueError("Family removals require a separate maintainer withdrawal: " + ", ".join(removed))
     (ROOT/".work").mkdir(exist_ok=True)
     (ROOT/".work/changed.json").write_text(json.dumps(changed))
     for folder in ("families","downloads"):
@@ -31,5 +36,42 @@ def import_records(source: Path) -> None:
         shutil.copytree(data/folder,target,dirs_exist_ok=True)
 
 
+def verify_revisions(source: Path) -> None:
+    """Compare proposed additions with the trusted scan. Never execute PR code."""
+    proposed = source/"catalog/revisions"
+    if proposed.is_symlink() or not proposed.is_dir():
+        raise ValueError("Missing or unsafe proposed history")
+    base = histories(ROOT/"catalog/revisions")
+    report = json.loads((ROOT/".work/results/report.json").read_bytes())
+    changed = read(ROOT/".work/changed.json")
+    families, downloads, licenses = load()
+    with TemporaryDirectory() as name:
+        folder = Path(name)
+        for key in changed:
+            family = families[key]
+            pin(dict(id=key, family=family, file=downloads[family["download"]],
+                     terms=licenses[family["license"]], info=report["results"][key]),
+                base.get(key, []), folder)
+        compare_history(ROOT/"catalog/revisions", folder, proposed)
+
+
+def compare_history(base: Path, additions: Path, proposed: Path) -> None:
+    expected = {file.name:file for directory in (base, additions) for file in directory.iterdir()}
+    if expected.keys() != {file.name for file in proposed.iterdir()}:
+        raise ValueError("Proposed revision list differs from verified changes")
+    for name, original in expected.items():
+        candidate = proposed/name
+        if (candidate.is_symlink() or not candidate.is_file() or
+                original.stat().st_size != candidate.stat().st_size or
+                original.read_bytes() != candidate.read_bytes()):
+            raise ValueError("Unexpected revision data for "+name)
+
+
 if __name__ == "__main__":
-    import_records(ROOT/"candidate")
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--revisions", action="store_true")
+    if parser.parse_args().revisions:
+        verify_revisions(ROOT/"candidate")
+    else:
+        import_records(ROOT/"candidate")

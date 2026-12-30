@@ -13,11 +13,11 @@
     ],
     "Commercial": [
       "Allowed",
-      "Use in design work is permitted."
+      "Commercial design work with finished artwork. Check separate conditions for distributing font software."
     ],
     "Server": [
       "Allowed",
-      "Private rendering is permitted."
+      "Private server rendering with the original font. Sending a font to a browser or customer is a separate use."
     ],
     "Print & raster": [
       "Allowed",
@@ -25,7 +25,7 @@
     ],
     "PDF embedding": [
       "Allowed",
-      "Embedding in documents is permitted."
+      "Embedding for document use is permitted. Supplying a reusable font file is distribution."
     ],
     "Outlines": [
       "Allowed",
@@ -33,20 +33,22 @@
     ],
     "Web hosting": [
       "Conditional",
-      "Include copyright and license notices. Do not sell the font on its own."
+      "Keep the font under the OFL with copyright and license notices. Do not sell the font by itself or use authors’ names to promote modifications without permission. Check reserved names before distributing any modified font, including a subset or conversion."
     ],
     "Bundling": [
       "Conditional",
-      "Include copyright and license notices. Do not sell the font on its own."
+      "Keep the font under the OFL with copyright and license notices. Do not sell the font by itself or use authors’ names to promote modifications without permission. Check reserved names before distributing any modified font, including a subset or conversion."
     ],
     "Redistribution": [
       "Conditional",
-      "Include copyright and license notices. Do not sell the font on its own."
+      "Keep the font under the OFL with copyright and license notices. Do not sell the font by itself or use authors’ names to promote modifications without permission. Check reserved names before distributing any modified font, including a subset or conversion."
     ],
     "Modification": [
       "Conditional",
-      "Retain the OFL and respect reserved font names and attribution requirements."
+      "Keep the font under the OFL with copyright and license notices. Do not sell the font by itself or use authors’ names to promote modifications without permission. Check reserved names before distributing any modified font, including a subset or conversion."
     ]
   },
-  "id": "OFL-1.1"
+  "id": "OFL-1.1",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
 }

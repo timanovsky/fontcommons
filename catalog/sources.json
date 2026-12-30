@@ -8,7 +8,8 @@
     "required_phrase": "IPAexfont00401.zip",
     "prefix": "https://moji.or.jp/wp-content/ipafont/IPAexfont/",
     "project": "https://moji.or.jp/ipafont/ipaex00401/",
-    "license": "IPA"
+    "license": "IPA",
+    "notice_text_sha256": "e4c1c8e5a0d38f0ffc1e4905df6ad7d50767bf74e51b81681a75f23a2305bfe6"
   },
   "MihailJP": {
     "prefix": "https://github.com/MihailJP/Russkopis/releases/download/",
@@ -26,6 +27,7 @@
     "required_phrase": "SIL OFL 1.1",
     "prefix": "https://www.cdac.in/index.aspx?id=dl_SakalBharati_Ship",
     "project": "https://www.cdac.in/index.aspx?id=dl_sakal_bharati_font",
-    "license": "OFL-1.1"
+    "license": "OFL-1.1",
+    "notice_text_sha256": "74d39d2470d705d05d0cdf888b8835f1e16ada61bed573448db5240f6a4b9178"
   }
 }

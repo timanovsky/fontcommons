@@ -4,7 +4,7 @@
   "short": "X11 + exception",
   "terms": "https://raw.githubusercontent.com/MihailJP/Russkopis/e099c389d9a4ccfca7da474aa49734083ba4db7b/LICENSE",
   "open": true,
-  "summary": "A permissive grant with notice requirements and an explicit document exception for original fonts and unaltered portions.",
+  "summary": "Keep notices with copies and supporting documentation. Obtain permission before using copyright holders’ names in advertising. The document exception covers original fonts and unaltered portions.",
   "reference": "Permission grant and final document exception",
   "uses": {
     "Personal": [
@@ -13,11 +13,11 @@
     ],
     "Commercial": [
       "Allowed",
-      "Use in design work is permitted."
+      "Commercial design work with finished artwork. Check separate conditions for distributing font software."
     ],
     "Server": [
       "Allowed",
-      "Use in design work is permitted."
+      "Private server rendering with the original font. Sending a font to a browser or customer is a separate use."
     ],
     "Print & raster": [
       "Allowed",
@@ -48,5 +48,7 @@
       "Include copyright and permission notices with copies and documentation."
     ]
   },
-  "id": "LicenseRef-Russkopis"
+  "id": "LicenseRef-Russkopis",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
 }

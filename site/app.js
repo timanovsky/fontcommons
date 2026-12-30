@@ -3,10 +3,22 @@ const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const saved = new Set();
 const storageKey = 'fontcommons.saved.ids';
-try {
-  const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
-  if (Array.isArray(data)) data.forEach(id => saved.add(id));
-} catch { /* Storage is optional. */ }
+function readSaved() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(data)) {
+      saved.clear();
+      data.forEach(id => saved.add(id));
+    }
+  } catch { /* Storage is optional. */ }
+}
+readSaved();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    readSaved();
+    syncSaved();
+  }
+});
 
 function checkAge() {
   const expired = Date.now() >= Number(document.body.dataset.expires) * 1000;
@@ -48,7 +60,11 @@ all('[data-save]').forEach(button => button.addEventListener('click',() => {
 }));
 
 const cards = all('.card');
-const fields = all('[data-field]');
+const fields = all('[data-field]:not([data-field=use])');
+const use = $('[data-field=use]');
+const states = all('[data-state]');
+const rules = use && JSON.parse($('#assessment').dataset.licenses);
+let assessment = 'All';
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
 function refresh() {
   const terms = normalize($('#query').value.trim()).split(/\s+/);
@@ -56,7 +72,10 @@ function refresh() {
   const chars = $('#chars').value;
   const script = $('[data-field=script]');
   const language = $('[data-field=language]').value;
-  const variant = script.value || (language && 'lang-'+language);
+  const variant = language ? 'lang-'+language : script.value;
+  const totals = {All:0, Allowed:0, Conditional:0, Unresolved:0, Prohibited:0};
+  $('#assessment').hidden = !use.value;
+  $('#use-name').textContent = use.selectedOptions[0].textContent;
   const link = $('#compare-link a');
   $('#compare-link').hidden = !script.value;
   if (script.value) {
@@ -66,7 +85,7 @@ function refresh() {
   let count = 0;
   cards.forEach(card => {
     const d = card.dataset;
-    const haystack = normalize([card.textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
+    const haystack = normalize([card.querySelector('.info').textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
     const match = (!selected || saved.has(d.key)) &&
       terms.every(t => haystack.includes(t)) &&
       fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&
@@ -74,13 +93,34 @@ function refresh() {
     const img = card.querySelector('.sample img');
     const versions = JSON.parse(img.dataset.variants);
     const sample = versions[variant];
-    card.hidden = !match || Boolean(variant && !sample?.image);
+    card.hidden = !match || Boolean(variant && !sample?.image) ||
+      Boolean(script.value && !versions[script.value]?.image);
     if (card.hidden) return;
+    totals.All++;
+    const detail = card.querySelector('.use-detail');
+    detail.hidden = !use.value;
+    if (use.value) {
+      const [state, reason] = rules[d.terms].uses[use.value];
+      totals[state]++;
+      if (assessment !== 'All' && assessment !== state) {
+        card.hidden = true;
+        return;
+      }
+      detail.firstElementChild.textContent = state;
+      detail.firstElementChild.className = 'state '+state;
+      detail.lastElementChild.textContent = reason;
+    }
     img.dataset.original ||= img.alt;
     const src = variant ? 'v1/'+sample.image : 'assets/'+d.key+'.png';
     if (img.getAttribute('src') !== src) img.setAttribute('src',src);
     img.alt = variant ? sample.text : img.dataset.original;
-    if (match) count++;
+    count++;
+  });
+  states.forEach(button => {
+    const state = button.dataset.state;
+    button.querySelector('span').textContent = totals[state];
+    button.setAttribute('aria-pressed',String(assessment === state));
+    button.hidden = state === 'Prohibited' && !totals[state] && assessment !== state;
   });
   const sort = $('#sort').value;
   const comparators = {
@@ -95,7 +135,7 @@ function refresh() {
   }
   $('#count').textContent = count + (selected?' saved':'') + (count===1?' font family':' font families');
   $('#empty').hidden = count !== 0;
-  $('#reset').hidden = !selected && !chars && !$('#query').value && !$('#variable').checked &&
+  $('#reset').hidden = !selected && !use.value && !chars && !$('#query').value && !$('#variable').checked &&
       fields.every(s => s.selectedIndex === 0);
 }
 if ($('#query')) {
@@ -110,14 +150,33 @@ if ($('#query')) {
     $('.more').setAttribute('aria-expanded',String(!extra.hidden));
   };
   for (const field of [...fields,$('#sort'),$('#query'),$('#chars'),$('#variable')]) field.addEventListener('input',refresh);
-  window.addEventListener('hashchange',refresh);
-  $('#reset').onclick = () => {
-    fields.forEach(s => s.selectedIndex = 0);
+  use.addEventListener('input', () => { assessment = 'All'; refresh(); });
+  states.forEach(button => button.onclick = () => {
+    assessment = button.dataset.state;
+    refresh();
+  });
+  function clearFilters() {
+    assessment = 'All';
+    [...fields,use].forEach(s => s.selectedIndex = 0);
     $('#query').value = $('#chars').value = '';
     $('#variable').checked = false;
+  }
+  $('#reset').onclick = () => {
+    clearFilters();
     history.replaceState(null,'',location.pathname);
     refresh();
   };
+  // Saved is a fresh collection even when this is a same-document navigation.
+  $('.saved').onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    clearFilters();
+    if (location.hash !== '#saved') history.pushState(null,'',location.pathname+'#saved');
+    refresh();
+  };
+  window.addEventListener('hashchange',refresh);
+  // Browsers may restore form controls after pageshow, without input events.
+  window.addEventListener('pageshow', () => setTimeout(refresh, 0));
   refresh();
 }
 if ($('#probe')) $('#probe').oninput = event => {
@@ -141,6 +200,7 @@ if ($('.comparison')) {
     $('#no-matches').hidden = count !== 0;
   }
   $('.tools').addEventListener('input',compare);
+  window.addEventListener('pageshow', () => setTimeout(compare, 0));
   compare();
 }
 document.documentElement.classList.add('js');

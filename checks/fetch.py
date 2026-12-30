@@ -1,6 +1,7 @@
 """Fetch reviewed public URLs only. No cookies, proxies or implicit redirects."""
 from __future__ import annotations
 
+from html.parser import HTMLParser
 import ipaddress
 import json
 import socket
@@ -50,6 +51,36 @@ def fetch(url: str, limit: int, redirect: str | None = None) -> tuple[bytes, str
     raise ValueError("Too many redirects")
 
 
+class NoticeText(HTMLParser):
+    """Ignore the dynamic navigation and form tokens outside the publisher's main content."""
+    def __init__(self):
+        super().__init__()
+        self.inside = False
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "main":
+            self.inside = True
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self.inside = False
+
+    def handle_data(self, data):
+        if self.inside:
+            self.parts.append(data)
+
+
+def notice_text_hash(body: bytes) -> str:
+    page = NoticeText()
+    page.feed(body.decode("utf-8"))
+    page.close()
+    text = " ".join(" ".join(page.parts).split())
+    if not text or page.inside:
+        raise ValueError("Missing or incomplete publisher text")
+    return digest(text.encode())
+
+
 def verify(item: dict, source: dict) -> tuple[bytes, dict]:
     body, host, media = fetch(item["url"], item["bytes"], source.get("redirect"))
     if media in ("text/html", "application/xhtml+xml") or body.lstrip().startswith(b"<"):
@@ -60,8 +91,9 @@ def verify(item: dict, source: dict) -> tuple[bytes, dict]:
     if "notice_sha256" in item:
         if digest(notice) != item["notice_sha256"]:
             raise ValueError("Changed notice")
-    elif item["notice_phrase"] not in notice.decode(errors="replace"):
-        raise ValueError("License evidence unavailable")
+    elif (item["notice_phrase"] not in notice.decode("utf-8") or
+          notice_text_hash(notice) != source["notice_text_sha256"]):
+        raise ValueError("Publisher text changed. Review license evidence.")
     return body, {"checked": int(time.time()), "notice": digest(notice),
                   "host": host, "media": media, "status": 200}
 

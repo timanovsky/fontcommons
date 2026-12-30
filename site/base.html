@@ -27,14 +27,18 @@
 {% endfor %}
 </nav>
 <div class="actions"><a class="saved interactive" href="{{root}}index.html#saved">{{icon('bookmark')}} Saved <span id="total">0</span></a>
-<a class="btn dark" href="{{repo}}/issues/new?template=font.yml">Suggest a font {{icon('arrow')}}</a></div>
+{% if repo %}<a class="btn dark" href="{{repo}}/issues/new?template=font.yml">Suggest a font {{icon('arrow')}}</a>{% endif %}</div>
 </div></header>
 <main id="main" class="wrap">
 {% if meta.preview %}<p class="notice">Local preview · Download links and data exports are disabled until verification.</p>{% endif %}
-<p id="stale" class="notice" hidden>Verification expired. Downloads are paused until the next check.</p>
+<p id="stale" class="notice" hidden>Verification expired. Download buttons are hidden until the next check.</p>
 <noscript><p class="notice">Browse the records below. Enable JavaScript to check freshness and use filters.</p></noscript>
+{% macro guidance() -%}
+Free means free to download. Our summaries may contain errors. They grant no rights and are not legal advice.
+{%- endmacro %}
 {% block content %}{% endblock %}
 </main>
 <footer><div class="wrap foot"><span>FontCommons · {{fonts|length}} families</span>
-<a href="{{root}}about/index.html#data">Catalog data</a><a href="{{repo}}">GitHub {{icon('arrow')}}</a></div></footer>
+<a href="{{root}}about/index.html#data">Catalog data</a><a href="{{root}}about/index.html#disclaimer">Disclaimer &amp; privacy</a>
+{% if repo %}<a href="{{repo}}">GitHub {{icon('arrow')}}</a>{% endif %}</div></footer>
 </body></html>

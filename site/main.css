@@ -163,8 +163,8 @@ code,.cols,.summary,.prose,.info {overflow-wrap:anywhere}
 .related a,.examples a {color:var(--blue)}
 .related a:hover,.examples a:hover,.out:hover {text-decoration:underline}
 .tabs {margin-top:24px;gap:6px}
-.tabs a {padding:9px 16px;border-radius:24px;font-size:14px;border:1px solid var(--hair)}
-.tabs a[aria-current] {background:var(--ink);color:white;border-color:var(--ink)}
+.tabs button,.tabs a {padding:9px 16px;border-radius:24px;font-size:14px;border:1px solid var(--hair)}
+.tabs button[aria-pressed=true],.tabs a[aria-current] {background:var(--ink);color:white;border-color:var(--ink)}
 .tabs a:hover {border-color:var(--blue)}
 .tools {border-top:1px solid var(--hair);padding:21px 0;gap:16px}
 .tools .field {width:auto;max-width:210px}
@@ -193,7 +193,7 @@ code,.cols,.summary,.prose,.info {overflow-wrap:anywhere}
  .mast {column-gap:4px}.actions {gap:8px}
  .intro {padding:34px 0 24px}
  .tools {gap:10px}.tools .field {flex:1}
- .tabs {gap:5px}.tabs a {padding:7px 11px;font-size:13px}
+ .tabs {gap:5px}.tabs button,.tabs a {padding:7px 11px;font-size:13px}
  .tabs a:only-child {flex:none}
  .tools .check {font-size:14px}
  nav {justify-content:space-between;gap:6px;font-size:13px}
@@ -204,3 +204,17 @@ code,.cols,.summary,.prose,.info {overflow-wrap:anywhere}
 .comparison.wide img {width:94%;height:58%}
 .card .enlarge {position:absolute;left:14px;top:14px;padding:4px 9px;font-size:12px;border-radius:12px;background:#fffc}
 .enlarge:hover {color:var(--blue)}
+
+p a:not(.btn),small a,.prose a:not(.btn),.textlink {text-decoration:underline;text-underline-offset:.16em}
+.guidance {width:100%;margin:0}
+#assessment {margin-top:18px;padding:16px;background:white;border-radius:12px;border:1px solid var(--hair)}
+#assessment .tabs {margin-top:12px}
+.tabs button:hover {border-color:var(--blue)}
+.card .use-detail {border-top:1px solid var(--hair);border-radius:0;padding:14px 18px;font-size:14px}
+.use-detail .state {float:none;margin-right:4px}
+.use-detail:hover .reason {text-decoration:underline}
+.bar {flex-wrap:wrap}
+summary {display:flex;align-items:center;justify-content:space-between;gap:8px}
+summary::before {content:'+'}
+details[open]>summary::before {content:'−'}
+summary .state {margin-left:auto}

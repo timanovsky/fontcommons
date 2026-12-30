@@ -1,8 +1,10 @@
 # Security and withdrawals
 
-Please report suspected malicious files privately to the maintainer via
-GitHub private vulnerability reporting when enabled. While the repository
-is private, contact its owner through your existing private channel.
+Use [GitHub private vulnerability reporting](https://github.com/timanovsky/fontcommons/security/advisories/new)
+for suspected malicious files once the repository is public and reporting is enabled.
+During the private-source phase, use the contact listed on the website if
+available, or contact the publisher privately. Use issues for ordinary
+catalog corrections only.
 Provide the family, URL, observed hash and time. Never post a suspect file,
 credentials or a temporary signed redirect in an issue.
 

@@ -273,6 +273,14 @@
       "type": "string",
       "pattern": "^l-[0-9abcdefghjkmnpqrstvwxyz]{8}$",
       "maxLength": 10
+    },
+    "assessment": {
+      "const": "editorial"
+    },
+    "reviewed_on": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
     }
   },
   "required": [
@@ -284,7 +292,9 @@
     "reference",
     "uses",
     "id",
-    "catalog_id"
+    "catalog_id",
+    "assessment",
+    "reviewed_on"
   ],
   "additionalProperties": false
 }

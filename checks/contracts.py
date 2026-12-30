@@ -75,8 +75,11 @@ def contracts() -> dict:
     frozen_file["required"].remove("url")
     frozen_file["properties"]["publisher"] = string
     frozen_file["required"].append("publisher")
+    # Historical assessments predate editorial review dates. Never rewrite them.
+    archived_rule = dict(license_rule, required=[k for k in license_rule["required"]
+                                               if k not in ("assessment", "reviewed_on")])
     docs["revision"] = obj(schema={"const":1}, id=slug, revision=revision, family=family,
-                           file=frozen_file, terms=license_rule,
+                           file=frozen_file, terms=archived_rule,
                            info=obj(**{k:info["properties"][k] for k in FACTS}))
     docs["lookup"] = obj(schema={"const":1}, font_sha256=sha, matches=array(docs["revision"],minItems=1))
     docs["history"] = obj(schema={"const":1}, id=slug, current=nullable(revision),
