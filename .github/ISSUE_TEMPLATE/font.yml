@@ -1,0 +1,32 @@
+name: Suggest a font
+description: Propose a public download and its license. No uploads, please.
+title: "Add font · "
+body:
+  - type: input
+    id: family
+    attributes:
+      label: Family name and native spelling
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: Publisher or author page
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: Anonymous HTTPS download link
+      description: Link to a public TTF, OTF or ZIP from an authorized source. Never attach files or share private access tokens.
+    validations:
+      required: true
+  - type: input
+    id: notice
+    attributes:
+      label: Public license notice for this release
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Script, version and sample word

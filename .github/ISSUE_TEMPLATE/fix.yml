@@ -1,0 +1,16 @@
+name: Correct a listing
+description: Report a changed license, unavailable file or inaccurate listing.
+body:
+  - type: markdown
+    attributes:
+      value: If you suspect a malicious file, follow SECURITY.md instead. Never attach a binary.
+  - type: input
+    attributes:
+      label: Family or record URL
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What should change? Include the publisher's evidence.
+    validations:
+      required: true

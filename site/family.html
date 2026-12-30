@@ -27,6 +27,9 @@
 <div class="interactive"><input type="text" id="probe" data-ranges="{{info.ranges|tojson}}" aria-label="Check text" dir="auto" maxlength="150" autocomplete="off" placeholder="Check your text in this font…">
 <p aria-live="polite" id="answer">Text stays on your device.</p></div>
 <small>Presence in this file’s character map does not establish correct shaping or full language support.</small>
+{% if info.languages %}<details><summary>Shaped samples ({{info.languages|length}})</summary>
+{% for lang, text in info.languages.items() %}<p><strong>{{lang}}</strong> · <bdi>{{text}}</bdi></p>{% endfor %}
+<small>HarfBuzz found a glyph for every character in these test strings. This list shows the tested text in your browser’s own fonts.</small></details>{% endif %}
 <h2>File details</h2>
 <dl><dt>Font name</dt><dd>{{info.embedded_name}}</dd>
 <dt>Version</dt><dd>{{info.version}}</dd>

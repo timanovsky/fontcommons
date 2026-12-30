@@ -102,6 +102,23 @@ def inspect(data: bytes, entry: dict, preview: bool) -> dict[str, bytes]:
                         raise ValueError("OpenType validation failed: " + proc.stderr.decode(errors="replace")[:80])
         return parts
 
+def probes(raw: bytes, chars: list[int]) -> dict:
+    points = set(chars)
+    passed = {}
+    with tempfile.NamedTemporaryFile() as file:
+        file.write(raw)
+        file.flush()
+        for name, (tag, sample) in read(ROOT / "catalog/languages.json").items():
+            if not set(map(ord,sample)) <= points:
+                continue
+            output = subprocess.check_output(["hb-shape","-O","json","--no-glyph-names",
+                                             "--language="+tag, file.name, sample],timeout=10)
+            glyphs = json.loads(output)
+            if glyphs and all(x["g"] != 0 for x in glyphs):
+                passed[name] = sample
+    return passed
+
+
 def examine(raw: bytes, family: dict, image: Path) -> dict:
     from fontTools.ttLib import TTFont
     from fontTools.unicodedata import script, script_name
@@ -136,7 +153,7 @@ def examine(raw: bytes, family: dict, image: Path) -> dict:
     ink = Image.new("RGBA",pic.size,(28,27,25,0))
     ink.putalpha(pic)
     ink.save(image, optimize=True)
-    return dict(ranges=ranges, scripts=scripts, characters=len(chars), axes=axes,
+    return dict(ranges=ranges, languages=probes(raw,chars), scripts=scripts, characters=len(chars), axes=axes,
                 font_hash=digest(raw), version=names.getDebugName(5),
                 style=names.getDebugName(17) or names.getDebugName(2) or "Regular",
                 embedded_name=names.getDebugName(1), fsType=font["OS/2"].fsType,

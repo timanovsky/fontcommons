@@ -6,7 +6,7 @@
 <p>Public, no-cost HTTPS downloads with identifiable origins and readable terms. No logins, checkout, invitations or file mirrors. Open licenses are the default collection. Any free fonts with usage restrictions appear separately.</p>
 <h2>How the checks work</h2><p>Before publication we fetch the file and notice, check the pinned SHA-256, inspect archives, run ClamAV, validate font structure and draw a fixed specimen. No font software is served here. The original files remain on external servers. Checks cannot guarantee future downloads are safe.</p>
 <p>Compare the SHA-256 value shown on the record with <code>shasum -a 256 filename</code> on macOS, <code>sha256sum filename</code> on Linux or <code>Get-FileHash filename</code> on Windows. If they differ, stop and report the change.</p>
-<p>Script tags indicate at least ten mapped letters in the script. Search and character checks run locally. They cannot test all languages or combinations of marks. Bookmarks stay in this browser.</p>
+<p>Script tags indicate at least ten mapped letters in the script. A language filter matches a short test string shaped without missing glyphs using HarfBuzz. This is sample evidence only. Search and character checks run locally. They cannot test all languages or combinations of marks. Bookmarks stay in this browser.</p>
 <h2 id="data">Catalog data</h2>
 <p>Snapshot · {{meta.generated|stamp}}. Original catalog metadata is dedicated to the public domain under CC0. Third-party fonts, specimens, credits and notices retain their own terms.</p>
 {% if not meta.preview %}

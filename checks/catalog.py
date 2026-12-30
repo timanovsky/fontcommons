@@ -59,6 +59,11 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
     families = records(root, "families")
     downloads = records(root, "downloads")
     licenses = {v["id"]: v for v in records(ROOT / "catalog", "licenses").values()}
+    if len(licenses) != len(list((ROOT / "catalog/licenses").glob("*.json"))):
+        raise ValueError("Duplicate license identifier")
+    for rule in licenses.values():
+        if urlsplit(rule["terms"]).scheme != "https" or not urlsplit(rule["terms"]).hostname:
+            raise ValueError("Missing license terms")
     seen, labels = set(), set()
     for key, family in families.items():
         label = family["name"].casefold()

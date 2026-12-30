@@ -1,0 +1,61 @@
+name: Review contribution
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: PR number (manually reviewed catalog changes only)
+        required: true
+        type: string
+      commit:
+        description: Exact reviewed PR head hash
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Confirm the maintainer-reviewed commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ inputs.number }}
+          REVIEWED: ${{ inputs.commit }}
+        run: |
+          [[ "$NUMBER" =~ ^[0-9]+$ && "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .head.sha)" = "$REVIEWED"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.commit }}
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            catalog/families
+            catalog/downloads
+      - name: Check candidate metadata against trusted schemas and source policy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-jsonschema
+          /usr/bin/python3 -m checks.candidate
+          /usr/bin/python3 -m checks.catalog
+      - name: Verify files only on explicit dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          docker build -f checks/Dockerfile -t fc-verify .
+          bash checks/verify.sh
+          python3 - <<'PY'
+          import json
+          report=json.load(open('.work/results/report.json'))
+          print('Verified', sorted(report['results']))
+          print('Withheld', report['errors'])
+          PY

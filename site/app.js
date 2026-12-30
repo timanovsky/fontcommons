@@ -57,7 +57,7 @@ function refresh() {
   let count = 0;
   cards.forEach(card => {
     const d = card.dataset;
-    const haystack = normalize([card.textContent,d.keywords,d.key,d.script,d.publisher].join(' '));
+    const haystack = normalize([card.textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
     const match = (!selected || saved.has(d.key)) &&
       terms.every(t => haystack.includes(t)) &&
       fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&

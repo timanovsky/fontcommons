@@ -71,7 +71,11 @@ def main(preview: bool = False) -> None:
     if out.is_symlink():
         raise ValueError("Unsafe output path")
     if out.exists():
-        shutil.rmtree(out)
+        for old in out.iterdir():
+            if old.is_symlink() or old.is_file():
+                old.unlink()
+            else:
+                shutil.rmtree(old)
     (out/"assets").mkdir(parents=True)
     (out/".nojekyll").touch()
     for name in ["main.css","app.js","icon.svg"]:
@@ -83,6 +87,7 @@ def main(preview: bool = False) -> None:
     env.filters["quote"] = lambda value: quote(value,safe="")
     licenses = {r["terms"]["id"]:r["terms"] for r in records}
     groups = {"Category":sorted({r["family"]["category"] for r in records}),
+              "Language":sorted({lang for r in records for lang in r["info"]["languages"]}),
               "Script":sorted({s for r in records for s in r["info"]["scripts"]}),
               "License":sorted({r["terms"]["short"] for r in records}),
               "Publisher":sorted({r["family"]["publisher"] for r in records}),
