@@ -138,8 +138,9 @@ def antivirus(paths: list[Path]) -> None:
     # The container has one resident engine. Inspect every original and every member.
     for path in paths:
         path = path.resolve()
+        # Allow the daemon to report its own bounded scan timeout before killing the client.
         check = subprocess.run(["clamdscan", "-c", "checks/clamd.conf", "--no-summary", str(path)],
-                               capture_output=True, text=True, timeout=120)
+                               capture_output=True, text=True, timeout=270)
         if check.returncode or check.stdout.strip() != f"{path}: OK" or check.stderr.strip():
             raise ValueError("Antivirus detection or incomplete scan")
 

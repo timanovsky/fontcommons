@@ -1,5 +1,6 @@
 import io
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -196,6 +197,16 @@ class CatalogTests(unittest.TestCase):
             run.return_value.stderr = ""
             with self.assertRaises(ValueError):
                 antivirus([Path("sample.ttf")])
+
+    @patch("checks.scan.subprocess.run")
+    def test_scan_timeout_is_bounded_and_fails_closed(self, run):
+        run.side_effect = subprocess.TimeoutExpired("clamdscan", 270)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            antivirus([Path("original")])
+        config = (Path(__file__).resolve().parents[1]/"checks/clamd.conf").read_text()
+        limit = int(next(line.split()[1] for line in config.splitlines() if line.startswith("MaxScanTime ")))
+        self.assertGreater(limit, 0)
+        self.assertLess(limit, run.call_args.kwargs["timeout"]*1000)
 
     def test_publication(self):
         families, downloads, licenses = load()
