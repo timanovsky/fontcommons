@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from checks import build
+from checks import build, restore
 from checks.availability import WARNING, cutoff, evidence, outage_status, retained
 from checks.fetch import network_failure
 from checks.writing import registry
@@ -70,6 +70,54 @@ class AvailabilityTests(unittest.TestCase):
             self.assertEqual(build.retain_outages(rows, report, {key:[row]}, rules), {key:site})
             for field in ("scripts", "languages", "writing", "orthographies"):
                 self.assertFalse(rows[0]["info"][field])
+
+    def test_outage_across_registry_upgrade(self):
+        key = "f-0ch0zqt6"
+        row = json.loads((build.ROOT/f"catalog/revisions/{key}@2.json").read_bytes())
+        family, file = row["family"], row["file"]
+        file["url"] = "official"
+        last = utc(2026, 1, 31)
+        rules = registry()
+        previous = dict(version=2, languages={k: rules["languages"][k] for k in ("hi", "en")})
+        previous["languages"]["en"] = dict(previous["languages"]["en"], repertoire="different")
+        samples = {k:dict(sample=dict(image=f"lang-{k}.png", text=v["text"]), review=None)
+                   for k, v in previous["languages"].items()}
+        row["info"].update(checked=last, notice="notice", status=200, media="application/zip",
+                           host="example.org", writing={}, orthographies=samples)
+        package = family["download"]
+        catalog = ({key:family}, {package:file}, {family["license"]:row["terms"]})
+        run = dict(id=123, head_sha="a"*64)
+        report = dict(commit="next", at=last+1, unavailable=[package])
+        with TemporaryDirectory() as tmp, patch.object(build, "ROOT", Path(tmp)), \
+                patch.object(build, "load", return_value=catalog):
+            root = Path(tmp)
+            for name in ("blocked", "featured"):
+                build.export(root/f"catalog/{name}.json", [])
+            prior = root/".work/previous"
+            build.export(prior/"last-verified.json", dict(families={key:evidence(row)}))
+            site = prior/"site"
+            (site/"assets").mkdir(parents=True)
+            (site/f"assets/{key}.png").touch()
+            meta = dict(preview=False, registry_version=2, commit=run["head_sha"])
+            build.export(site/"v1/index.json", meta)
+            build.export(site/f"v1/{key}.json", dict(meta, record=row))
+
+            def retained_info():
+                rows = []
+                build.retain_outages(rows, report, {key:[row]}, rules)
+                return rows[0]["info"]
+
+            self.assertFalse(retained_info()["languages"])
+            with patch.object(restore, "ROOT", prior), patch.object(restore, "download"), \
+                    patch.object(restore.subprocess, "check_output", return_value=json.dumps(previous).encode()) as git:
+                with self.assertRaisesRegex(ValueError, "Unexpected specimen snapshot"):
+                    restore.restore_site(dict(run, head_sha="b"*64))
+                restore.restore_site(run)
+                git.assert_called_once_with(["git", "show", run["head_sha"]+":catalog/writing.json"])
+            info = retained_info()
+            self.assertEqual(info["checked"], last)
+            self.assertEqual(set(info["orthographies"]), {"hi"})
+            self.assertEqual(info["languages"], {rules["languages"]["hi"]["name"]: samples["hi"]["sample"]["text"]})
 
     def test_rolling_state_and_recovery(self):
         key = "f-0ch0zqt6"

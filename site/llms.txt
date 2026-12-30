@@ -24,7 +24,11 @@ Snapshot generated {{meta.generated|stamp}}. Expires {{meta.expires|stamp}}. Use
 {% else %}
 No current files passed verification. Historical metadata alone cannot establish current availability.
 {% endif %}
-Check availability in the index or family record. The index last_verified and record.info.checked are the last successful verification in Unix seconds. Treat HTTP and scan details as historical when availability is unconfirmed or warning. The publisher link may still work. Warning begins after seven weeks and the entry leaves the index after three calendar months. Require verified for a fresh download check.
+Check availability in the index or family record. The index last_verified and record.info.checked give the last successful file and notice check in Unix seconds. Use those timestamps for download freshness. The snapshot generated time is the build time. Neither timestamp establishes when the antivirus scan ran.
+
+A verified listing can reuse a successful inspection for up to 24 hours on a push to main. Only file and notice URLs both pinned to specific Git commits on raw.githubusercontent.com can reuse the download check. Other URLs require a new download and notice check even if inspection results are reused. Scheduled and manual builds run full checks.
+
+For unconfirmed or warning listings, treat HTTP and scan details as historical. The publisher link may still work. Warning begins after seven weeks and the entry leaves the index after three calendar months.
 
 Use record.file.url only for a current unexpired record. These downloads are external. Verify record.file.sha256 before use. For an archive (ZIP, 7z or tar.gz) select record.family.member and verify the extracted font against record.info.font_hash. Never substitute a different revision. Scans can miss threats. License summaries can be wrong and grant no rights. Check publisher terms for the intended use.
 

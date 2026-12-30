@@ -150,6 +150,8 @@ def retain_outages(records: list[dict], report: dict, history: dict, rules: dict
                 definitions = rules if doc["registry_version"] == rules["version"] else {}
                 if (site/"writing.json").exists():
                     definitions = read(site/"writing.json")
+                    if definitions["version"] != doc["registry_version"]:
+                        definitions = {}
                 for code, sample in prior_info["orthographies"].items():
                     language = rules["languages"].get(code)
                     if (language and definitions.get("languages", {}).get(code) == language and

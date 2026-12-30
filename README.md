@@ -54,8 +54,11 @@ separately and verify the publisher bytes before use.
 The release workflow restores a compact `last-verified` artifact from the
 previous successful main build. Each successful run carries dates forward
 without refreshing them on failures. Prior PNGs come from the short-lived
-site artifact if available. No font binaries are cached. The health check
-uses the same dates to distinguish planned removals from missing records.
+site artifact if available. The build recovers the writing registry from
+the matching release commit and keeps language samples only when their
+definitions and any required review still match. No font binaries are cached.
+The health check uses the same dates to distinguish planned removals from
+missing records.
 Local builds can use `python -m checks.restore` after the scan with read
 access to repository Actions. Offline builds without prior evidence include
 only the current scan results.
@@ -169,6 +172,10 @@ python -m pip install -r requirements.txt
 python -m checks.catalog
 python -m unittest discover -s tests
 ```
+
+Pages deployment requires successful verification and Chromium tests on
+pushes and manual runs. Scheduled builds skip the browser job and still
+require successful verification.
 
 The pagination tests run in headless Chromium against a temporary local
 catalog. To include them in test discovery, install the browser dependencies

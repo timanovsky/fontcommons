@@ -80,7 +80,7 @@
 {% if not meta.preview %}
 <h3>SHA-256 · publisher notice</h3><code>{{info.notice}}</code>
 <p><a class="out" href="../v1/font_sha256/{{info.font_hash}}/index.html">Find this font by SHA-256 →</a></p>
-<h3>Last successful inspection</h3><small>{{info.checked|stamp}} · HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>No known malware detected during that check.</p><small>{% if r.availability == 'verified' %}{{meta.engine}} · {% endif %}OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
+<h3>Last successful download check</h3><small>{{info.checked|stamp}} · HTTP {{info.status}} · {{info.host}} · {{info.media}} · {{file.bytes}} bytes</small><p>ClamAV detected no known malware in the inspected font download. We may <a class="out" href="../about/index.html#checks">reuse an inspection</a> for up to 24 hours.</p><small>{% if r.availability == 'verified' %}{{meta.engine}} · {% endif %}OpenType validation passed. Downloads are external and may change. Compare the hash before use.</small>
 {% endif %}
 {% if 'Reserved Font Name' not in f.credit %}<p class="small">{{f.credit or info.copyright}}</p>{% endif %}
 </section></div>

@@ -36,6 +36,25 @@ def bootstrap(run: int) -> None:
     (ROOT/"last-verified.json").write_text(json.dumps(dict(families=families)))
 
 
+def restore_site(run: dict) -> None:
+    """Pair cached specimens with the registry used by that successful release."""
+    site = ROOT/"site"
+    download(run["id"], "fontcommons", site)
+    index = json.loads((site/"v1/index.json").read_bytes())
+    if index["preview"] or index["commit"] != run["head_sha"]:
+        raise ValueError("Unexpected specimen snapshot")
+    # Full history is checked out for releases. Older artifacts do not contain
+    # the registry, so recover it from the matching commit before going offline.
+    try:
+        data = subprocess.check_output(["git", "show", run["head_sha"] + ":catalog/writing.json"])
+    except subprocess.CalledProcessError:
+        print("::warning::Prior registry unavailable. Skipping cross-version language samples.")
+        return
+    if json.loads(data)["version"] != index["registry_version"]:
+        raise ValueError("Unexpected specimen registry")
+    (site/"writing.json").write_bytes(data)
+
+
 def restore_cache(run: dict) -> None:
     # A partial download must never be mounted by verify.sh.
     folder = ROOT/"incoming"
@@ -85,8 +104,8 @@ def restore(health: bool, cache: bool = False) -> None:
             # The short-lived site artifact is optional. The long-lived ledger
             # preserves the listing and its date even when images have expired.
             try:
-                download(run["id"], "fontcommons", ROOT/"site")
-            except subprocess.CalledProcessError:
+                restore_site(run)
+            except (subprocess.CalledProcessError, OSError, KeyError, ValueError):
                 print("::warning::Prior specimen images unavailable")
                 if (ROOT/"site").exists():
                     (ROOT/"site").rename(ROOT/"incomplete")

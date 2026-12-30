@@ -128,8 +128,13 @@ jobs:
         with:
           path: dist/
   publish:
-    needs: verify
-    if: vars.PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: [verify, browser]
+    # Scheduled verification deliberately skips Chromium. No other skip is safe.
+    if: >-
+      ${{ !cancelled() && vars.PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+          needs.verify.result == 'success' &&
+          (needs.browser.result == 'success' ||
+           (github.event_name == 'schedule' && needs.browser.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read

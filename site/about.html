@@ -13,7 +13,9 @@
 {% endif %}
 <h2>What belongs here?</h2>
 <p>Public, no-cost HTTPS downloads with identifiable origins and readable terms. No logins, checkout, invitations or file mirrors. Open licenses are the default collection. Any free fonts with usage restrictions appear separately.</p>
-<h2>How the checks work</h2><p>Before publication we fetch the file and notice, check the pinned SHA-256, inspect archives, run ClamAV, validate font structure and draw a fixed specimen. No font software is served here. The original files remain on external servers. Checks cannot guarantee future downloads are safe.</p>
+<h2 id="checks">How the checks work</h2>
+<p>Daily and manually requested builds fetch each file and license notice, check the expected SHA-256, inspect archives, run ClamAV, validate font structure and draw specimens. The original files stay on external servers. These checks cannot guarantee that future downloads are safe.</p>
+<p>Between full checks, we may reuse a successful inspection for up to 24 hours if the package, verification rules, tools and antivirus signatures are unchanged. We fetch the file and notice again unless both URLs point to specific Git commits on raw.githubusercontent.com. “Last verified” shows the last successful download check. A newer site update does not reset that date.</p>
 <p>When we cannot reach a publisher, previously verified listings keep their official download link and show the last successful check. The link may work from your location. We show a warning after seven weeks and remove the listing after three calendar months without a successful check. We keep retrying. Changed files, changed license evidence, blocked files and failed safety checks are withheld immediately.</p>
 <p>Compare the SHA-256 value shown on the record with <code>shasum -a 256 filename</code> on macOS, <code>sha256sum filename</code> on Linux or <code>Get-FileHash filename</code> on Windows. If they differ, stop and report the change.</p>
 <h2 id="evidence">Reading the evidence</h2>
