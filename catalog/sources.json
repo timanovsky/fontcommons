@@ -1,8 +1,139 @@
 {
   "Google Fonts": {
-    "prefix": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/",
-    "project": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/",
-    "license": "OFL-1.1"
+    "prefix": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/",
+    "project": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/",
+    "directories": {
+      "OFL-1.1": [
+        "ofl",
+        "OFL.txt"
+      ],
+      "Apache-2.0": [
+        "apache",
+        "LICENSE.txt"
+      ],
+      "Ubuntu-font-1.0": [
+        "ufl",
+        "LICENCE.txt"
+      ]
+    },
+    "manifests": {
+      "Allkin": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/allkin/v10/ieV_2Y5KIGmGKpnzLXRuIUsGCA.ttf"
+      },
+      "Bilbo Swash Caps": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/bilboswashcaps/v23/zrf-0GXbz-H3Wb4XBsGrTgq2PVmdqAPopiRfKp8.ttf"
+      },
+      "Coda": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/coda/v22/SLXHc1jY5nQ8JUIMapaN39I.ttf"
+      },
+      "Donegal One": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/donegalone/v22/m8JWjfRYea-ZnFz6fsK9FZRFRG-K3Mud.ttf"
+      },
+      "DynaPuff": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/dynapuff/v9/z7NXdRvsZDIVHbYPMgxC_pjcTeWU.ttf"
+      },
+      "Edu NSW ACT Cursive": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/edunswactcursive/v3/xn78YGUw02PnIPEjskHSG_2fCaz9DzhQd8_v3bT4Ycc.ttf"
+      },
+      "Edu NSW ACT Hand Pre": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/edunswacthandpre/v3/kmKiZrI-ExGJWUmupHwGgw6Qw4svl-MsLjYwI8Gcw6Oi.ttf"
+      },
+      "Edu QLD Hand": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/eduqldhand/v3/d6lPkaOkTtjy2QhuzWtup1rM1_JgjmRpOA.ttf"
+      },
+      "Edu SA Hand": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/edusahand/v3/mem6YaOmw37C-ogAJfd7Np0ef8xkA76a.ttf"
+      },
+      "Edu VIC WA NT Hand": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/eduvicwanthand/v3/UcC73EsnIXnOaZKmY1Ry0wZjP9YVRBcq0pj6eUcpng.ttf"
+      },
+      "Edu VIC WA NT Hand Pre": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/eduvicwanthandpre/v3/neIazDmioZxjkInM_tLHFudmcN2Uxxc-9Vnv4Y0Eeru2dGg.ttf"
+      },
+      "Federo": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/federo/v20/iJWFBX-cbD_ETsbmjVOe2WTG7Q.ttf"
+      },
+      "Frank Ruhl Libre": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/frankruhllibre/v23/j8_w6_fAw7jrcalD7oKYNX0QfAnPa7fv4JjnmY4.ttf"
+      },
+      "Henny Penny": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/hennypenny/v18/wXKvE3UZookzsxz_kjGSfMQqt3M7tMDT.ttf"
+      },
+      "League Script": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/leaguescript/v30/CSR54zpSlumSWj9CGVsoBZdeaNNUuOwkC2s.ttf"
+      },
+      "M PLUS 1p": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/mplus1p/v33/e3tjeuShHdiFyPFzBRro-D4Ec2jKqw.ttf"
+      },
+      "M PLUS Rounded 1c": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/mplusrounded1c/v22/VdGEAYIAV6gnpUpoWwNkYvrugw9RuPWGzr8C7vav.ttf"
+      },
+      "Noto Color Emoji": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/notocoloremoji/v50/Yq6P-KqIXTD0t4D9z1ESnKM3-HpFab5s79iz64w.ttf"
+      },
+      "PT Sans": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/ptsans/v18/jizaRExUiTo99u79P0WOxOGMMDQ.ttf"
+      },
+      "PT Sans Caption": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/ptsanscaption/v20/0FlMVP6Hrxmt7-fsUFhlFXNIlpcqfQXwQy6yxg.ttf"
+      },
+      "PT Sans Narrow": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/ptsansnarrow/v19/BngRUXNadjH0qYEzV7ab-oWlsYCByxyKeuDp.ttf"
+      },
+      "PT Serif": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/ptserif/v19/EJRVQgYoZZY2vCFuvDFRxL6ddjb-.ttf"
+      },
+      "PT Serif Caption": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/ptserifcaption/v18/ieVl2ZhbGCW-JoW6S34pSDpqYKU059WxDCs5cvI.ttf"
+      },
+      "Playwrite NZ Basic Guides": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/playwritenzbasicguides/v1/R70Ijzkdl_2TLaCpQB6Y1nC0FVKKJvaZ2hDyljkrmGCAdZNU-YI.ttf"
+      },
+      "Sevillana": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/sevillana/v25/KFOlCnWFscmDt1Bfiy1vAx05IsDqlA.ttf"
+      },
+      "Simonetta": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/simonetta/v29/x3dickHVYrCU5BU15c4BfPACvy_1BA.ttf"
+      },
+      "Tinos": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/tinos/v26/buE4poGnedXvwgX8dGVh8TI-.ttf"
+      },
+      "Vampiro One": {
+        "license": "OFL-1.1",
+        "url": "https://fonts.gstatic.com/s/vampiroone/v19/gokqH6DoDl5yXvJytFsdLkqnsvhIor3K.ttf"
+      }
+    },
+    "legacy_ofl": [
+      "jomolhari",
+      "uchen"
+    ]
   },
   "IPA": {
     "required_phrase": "IPAexfont00401.zip",
@@ -29,5 +160,11 @@
     "project": "https://www.cdac.in/index.aspx?id=dl_sakal_bharati_font",
     "license": "OFL-1.1",
     "notice_text_sha256": "74d39d2470d705d05d0cdf888b8835f1e16ada61bed573448db5240f6a4b9178"
+  },
+  "Indian Type Foundry": {
+    "prefix": "https://raw.githubusercontent.com/itfoundry/kumar/3192a79a79202eb715d83fd044e9234a6d0dde66/products/",
+    "project": "https://github.com/itfoundry/kumar/tree/3192a79a79202eb715d83fd044e9234a6d0dde66",
+    "notice": "https://raw.githubusercontent.com/itfoundry/kumar/3192a79a79202eb715d83fd044e9234a6d0dde66/OFL.txt",
+    "license": "OFL-1.1"
   }
 }

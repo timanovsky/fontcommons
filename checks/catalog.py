@@ -7,7 +7,7 @@ import json
 import re
 import secrets
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, quote_plus
 
 from jsonschema import Draft202012Validator
 
@@ -40,7 +40,7 @@ def digest(data: bytes) -> str:
 def inspection_key(families: dict, downloads: dict, licenses: dict) -> str:
     # Reapply emergency blocks even to reports made before the withdrawal.
     rules = {str(path.relative_to(ROOT)): digest(path.read_bytes())
-             for path in [ROOT/"catalog/sources.json", ROOT/"catalog/writing.json",
+             for path in [ROOT/"catalog/sources.json", ROOT/"catalog/google.json", ROOT/"catalog/writing.json",
                           *sorted((ROOT/"checks").glob("*.py")), ROOT/"checks/clamd.conf",
                           ROOT/"checks/Dockerfile", *sorted((ROOT/"schema").glob("*.json"))]}
     return digest(json.dumps([families, downloads, licenses, rules], sort_keys=True).encode())
@@ -87,6 +87,35 @@ def records(root: Path, folder: str) -> dict:
     return data
 
 
+def google_source(family: dict, entry: dict, source: dict) -> dict:
+    """Bind each download and license to the same reviewed Google family."""
+    name, license_id = family["name"], family["license"]
+    if name in source["manifests"]:
+        ref = source["manifests"][name]
+        specimen = "https://fonts.google.com/specimen/" + quote_plus(name)
+        manifest = "https://fonts.google.com/download/list?family=" + quote_plus(name)
+        if (family["source"] != specimen or entry["url"] != ref["url"]
+                or entry["notice"] != manifest or "notice_sha256" not in entry
+                or license_id != ref["license"] or not re.fullmatch(
+                    r"https://fonts[.]gstatic[.]com/s/[a-z0-9_-]+/v[0-9]+/[A-Za-z0-9_-]+[.]ttf", entry["url"])):
+            raise ValueError("Unapproved Google download manifest")
+        return dict(project=specimen, prefix=entry["url"], notice=manifest, license=license_id)
+    area, notice = source["directories"].get(license_id, ("", ""))
+    if license_id == "OFL-1.0":
+        area, notice = "ofl", "OFL.txt"
+    if not area:
+        raise ValueError("Unknown Google license")
+    project = source["project"] + area + "/"
+    folder = family["source"].removeprefix(project)
+    if (folder in source["legacy_ofl"]) != (license_id == "OFL-1.0"):
+        raise ValueError("Incorrect Google OFL version")
+    directory = source["prefix"] + area + "/" + folder + "/"
+    if (not re.fullmatch("[a-z0-9_-]+", folder) or not entry["url"].startswith(directory)
+            or "/" in entry["url"][len(directory):] or entry["notice"] != directory+notice):
+        raise ValueError("Mismatched Google Fonts directory")
+    return dict(project=project, prefix=directory, license=license_id)
+
+
 def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
     sources = read(ROOT / "catalog/sources.json")
     families = records(root, "families")
@@ -110,10 +139,12 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
             raise ValueError(f"Duplicate name {label}")
         labels.add(label)
         source = sources[family["publisher"]]
+        entry = downloads[family["download"]]
+        if family["publisher"] == "Google Fonts":
+            source = google_source(family, entry, source)
         check_url(family["source"], source["project"])
         if family["license"] != source["license"] or family["license"] not in licenses:
             raise ValueError("Missing or conflicting license")
-        entry = downloads[family["download"]]
         check_url(entry["url"], source["prefix"])
         check_url(entry["notice"], source.get("notice", source["project"] if "notice_phrase" in entry else source["prefix"]))
         if "notice_phrase" in entry and family["publisher"] not in ("C-DAC", "IPA"):
@@ -121,12 +152,6 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         if "notice_phrase" in entry and (entry["notice_phrase"] != source.get("required_phrase")
                 or not re.fullmatch("[0-9a-f]{64}", source.get("notice_text_sha256", ""))):
             raise ValueError("Unapproved license evidence")
-        if family["publisher"] == "Google Fonts":
-            folder = family["source"].removeprefix(source["project"])
-            directory = source["prefix"] + folder + "/"
-            if (not re.fullmatch("[a-z0-9_-]+", folder) or not entry["url"].startswith(directory)
-                    or "/" in entry["url"][len(directory):] or entry["notice"] != directory+"OFL.txt"):
-                raise ValueError("Mismatched Google Fonts directory")
         if entry["format"] == "zip":
             if family.get("member") not in entry["members"] or not family["member"].lower().endswith((".ttf",".otf")):
                 raise ValueError("Missing ZIP member")
@@ -141,6 +166,12 @@ def load(root: Path = ROOT / "catalog") -> tuple[dict, dict, dict]:
         entry["publisher"] = family["publisher"]
     if not families or any("publisher" not in x for x in downloads.values()):
         raise ValueError("Empty index or unreferenced download")
+    inventory = read(ROOT / "catalog/google.json")
+    date.fromisoformat(inventory["as_of"])
+    by_name = {row["name"]: row["id"] for row in inventory["families"]}
+    if (len(set(by_name.values())) != len(inventory["families"]) or
+            any(families.get(key, {}).get("name") != name for name, key in by_name.items())):
+        raise ValueError("Google inventory no longer matches family IDs")
     return families, downloads, licenses
 
 
@@ -156,6 +187,7 @@ if __name__ == "__main__":
         for path in (ROOT/"catalog/revisions").glob("*.json"):
             row = read(path)
             used.update([row["id"], row["family"]["face_id"], row["family"]["download"], row["terms"]["catalog_id"]])
+        used.update(r["id"] for r in read(ROOT/"catalog/google.json")["families"])
         for prefix in args.new:
             print(mint(prefix, used))
     else:

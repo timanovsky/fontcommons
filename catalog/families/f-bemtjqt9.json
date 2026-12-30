@@ -1,0 +1,15 @@
+{
+  "face_id": "a-bsmctmyd",
+  "name": "Fira Code",
+  "designer": "The Mozilla Foundation, Telefonica S.A., Nikita Prokopov",
+  "specimen": "Fira Code",
+  "category": "Monospace",
+  "publisher": "Google Fonts",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/firacode",
+  "license": "OFL-1.1",
+  "download": "p-4kttdanb",
+  "aliases": [
+    "Fira Code Light"
+  ],
+  "credit": "Copyright 2014-2020 The Fira Code Project Authors (https://github.com/tonsky/FiraCode)"
+}

@@ -40,7 +40,8 @@ parsing, dependencies and CI runners remain part of the trust boundary.
 
 The initial PT Serif regular digest is withheld because OpenType Sanitizer
 rejected its legacy kerning subtable during [verification](https://github.com/timanovsky/fontcommons/actions/runs/52747847823).
-Use a newly reviewed upstream file to restore it.
+The current PT Serif listing uses a separately verified Google release.
+The rejected digest remains blocked.
 
 Downloads go directly to upstream hosts. Match the file hash before
 use. An unchanged digest proves identity, not safety. Scans can miss

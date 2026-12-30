@@ -1,6 +1,7 @@
 """Fetch reviewed public URLs only. No cookies, proxies or implicit redirects."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import ipaddress
 import json
@@ -88,6 +89,11 @@ def verify(item: dict, source: dict) -> tuple[bytes, dict]:
     if digest(body) != item["sha256"] or len(body) != item["bytes"]:
         raise ValueError("Changed file")
     notice, _, _ = fetch(item["notice"], 2_000_000)
+    if item["notice"].startswith("https://fonts.google.com/download/list?family="):
+        manifest = json.loads(notice.removeprefix(b")]}'\n"))["manifest"]
+        refs = {r["url"] for r in manifest["fileRefs"]}
+        if item["url"] not in refs:
+            raise ValueError("File removed from Google manifest")
     if "notice_sha256" in item:
         if digest(notice) != item["notice_sha256"]:
             raise ValueError("Changed notice")
@@ -105,24 +111,30 @@ def main() -> None:
     work.mkdir(parents=True, exist_ok=True)
     results = {}
     denied = set(read(ROOT/"catalog/blocked.json"))
-    for key, item in entries.items():
+
+    def check(pair: tuple[str, dict]) -> tuple[str, dict]:
+        key, item = pair
         if blocked(key, item, denied):
-            results[key] = {"error": "Blocked"}
-            continue
+            return key, {"error": "Blocked"}
         for attempt in range(2):
             try:
                 body, evidence = verify(item, sources[item["publisher"]])
                 (work / item["sha256"]).write_bytes(body)
-                results[key] = evidence
-                print(key, "matched", flush=True)
-                break
-            except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+                return key, evidence
+            except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
                 # Never log a redirect URL or server-supplied response body.
-                results[key] = {"error": str(exc)[:100] if type(exc) in (ValueError, OSError) else type(exc).__name__}
-                print(key, "unavailable", results[key]["error"], flush=True)
+                error = {"error": str(exc)[:100] if type(exc) in (ValueError, OSError) else type(exc).__name__}
+                print(key, "unavailable", error["error"], flush=True)
                 if attempt == 0:
                     time.sleep(3)
-        time.sleep(0.5)
+        return key, error
+
+    # A slow external publisher must not hold up the Google directory.
+    with ThreadPoolExecutor(max_workers=8) as workers:
+        for key, evidence in workers.map(check, entries.items()):
+            results[key] = evidence
+            if len(results) % 200 == 0:
+                print(len(results), "downloads checked", flush=True)
     (work / "checks.json").write_text(json.dumps(results))
 
 

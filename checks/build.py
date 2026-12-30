@@ -19,7 +19,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 from checks.revisions import archived, histories, metadata
 from checks.contracts import contracts
 from checks.writing import images, registry
-from checks.indexes import indexes, documents
+from checks.indexes import indexes, documents, google_coverage
 from checks.catalog import ROOT, blocked, inspection_key, load, read
 
 REPO = "https://github.com/timanovsky/fontcommons"
@@ -123,6 +123,7 @@ def main(preview: bool = False) -> None:
         shutil.copyfile(ROOT/"site"/name, out/"assets"/name)
     env = Environment(loader=FileSystemLoader(ROOT/"site"), autoescape=select_autoescape(),
                       undefined=StrictUndefined, trim_blocks=True,lstrip_blocks=True)
+    env.policies["json.dumps_kwargs"] = dict(sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     env.filters["markdown_text"] = markdown_text
     env.filters["stamp"] = stamp
     env.filters["bytesize"] = lambda n: f"{n/1048576:.1f} MB" if n>=1048576 else f"{n/1024:.0f} KB"
@@ -161,7 +162,7 @@ def main(preview: bool = False) -> None:
         target.write_text(text)
     page("index.html","index","FontCommons — Free fonts, clear licenses")
     page("licenses/index.html","licenses","License guide · FontCommons")
-    page("about/index.html","about","About · FontCommons")
+    page("about/index.html","about","About · FontCommons", google=google_coverage(records))
     page("404.html","missing","Page unavailable · FontCommons")
     prefix = out/"v1"
     for kind, items in views.items():

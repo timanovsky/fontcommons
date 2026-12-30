@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "scripts": {
     "Arab": {
       "name": "Arabic",
@@ -432,6 +432,24 @@
         "Arab"
       ],
       "text": "اردو ٹھنڈی کہانی",
+      "repertoire": ""
+    },
+    "zh-hans": {
+      "name": "Chinese (Simplified)",
+      "tag": "zh",
+      "scripts": [
+        "Hani"
+      ],
+      "text": "汉字与书法",
+      "repertoire": ""
+    },
+    "zh-hant": {
+      "name": "Chinese (Traditional)",
+      "tag": "zh",
+      "scripts": [
+        "Hani"
+      ],
+      "text": "漢字與書法",
       "repertoire": ""
     }
   },

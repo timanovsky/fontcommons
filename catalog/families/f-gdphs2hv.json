@@ -1,0 +1,15 @@
+{
+  "face_id": "a-xbrhx131",
+  "name": "Linefont",
+  "designer": "Dmitry Ivanov",
+  "specimen": "Linefont",
+  "category": "Display",
+  "publisher": "Google Fonts",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/linefont",
+  "license": "OFL-1.1",
+  "download": "p-cbgadka9",
+  "aliases": [
+    "Linefont Thin"
+  ],
+  "credit": "Copyright 2022 The Linefont Project Authors (https://github.com/dy/linefont)"
+}

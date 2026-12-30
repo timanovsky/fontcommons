@@ -1,0 +1,15 @@
+{
+  "face_id": "a-2gjtrta4",
+  "name": "Wavefont",
+  "designer": "Dmitry Ivanov",
+  "specimen": "Wavefont",
+  "category": "Display",
+  "publisher": "Google Fonts",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/wavefont",
+  "license": "OFL-1.1",
+  "download": "p-g9hz7nn3",
+  "aliases": [
+    "Wavefont Thin"
+  ],
+  "credit": "Copyright 2022 The Wavefont Project Authors (https://github.com/dy/wavefont)"
+}

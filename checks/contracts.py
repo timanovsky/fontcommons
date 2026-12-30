@@ -67,6 +67,8 @@ def contracts() -> dict:
                   language_samples=array({"type":"string","pattern":f"^{language}$"}))
     payloads = {
         "index":dict(families=array(listing)),
+        "google-fonts":dict(as_of=string, families=array(obj(id=slug, name=string,
+                            status={"enum":["verified","withheld"]}, reason=nullable(string)))),
         "catalog":dict(families=array(record)), "family":dict(record=record),
         "scripts":dict(scripts=array(obj(**ss))), "languages":dict(languages=array(obj(**ls))),
         "script":dict(script=obj(**ss, families=array(obj(id=slug, open=boolean, **writing)))),

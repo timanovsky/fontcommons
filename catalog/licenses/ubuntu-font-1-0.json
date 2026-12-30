@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-d5rsqfz3",
+  "name": "Ubuntu Font Licence 1.0",
+  "short": "UFL 1.0",
+  "terms": "https://canonical.com/legal/font-licence",
+  "open": true,
+  "summary": "Documents may use their own terms. Distributed fonts must retain the Ubuntu Font Licence and follow its naming rules.",
+  "reference": "Preamble, definitions and permission conditions 1–4",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Personal design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Commercial design work is permitted. Check separate conditions if distributing the font."
+    ],
+    "Server": [
+      "Allowed",
+      "Private server rendering is permitted. Sending font files to clients is a separate use."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Finished print and raster images are permitted."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Ordinary graphic artwork is permitted. A reusable font requires separate review."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "Keep required notices and licence with the embedded font and check derivative naming for changes. Ordinary documents may have their own terms unless primarily distributing fonts."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Include the copyright and licence with each copy. Keep the Ubuntu Font Licence and the original name for unchanged fonts. Check naming requirements for any modified font, including conversions."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Include the copyright and licence with each copy. Keep the Ubuntu Font Licence and the original name for unchanged fonts. Check naming requirements for any modified font, including conversions."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Include the copyright and licence with each copy. Keep the Ubuntu Font Licence and the original name for unchanged fonts. Check naming requirements for any modified font, including conversions."
+    ],
+    "Modification": [
+      "Conditional",
+      "Substantial changes require a distinct new name. For lesser changes keep the original name and append ‘derivative X’ with the new work’s name. Keep notices and the licence. Observe endorsement and trademark limits."
+    ]
+  },
+  "id": "Ubuntu-font-1.0",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

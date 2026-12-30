@@ -38,7 +38,11 @@ Initially the verifier accepts TTF, OTF and plain ZIP. For collections,
 web-only formats, new upstream repositories, new source revisions and new
 terms, open an issue first. Maintainers review source and license policy
 changes independently. Google Fonts paths are checked against the upstream
-directory in the family source URL. Maintainers can generate new license
+directory in the family source URL. For reviewed Google download manifests,
+the family, license and gstatic URL must also match the source policy.
+Reserve IDs in the dated Google inventory when refreshing that directory.
+Use [the coverage report](https://fontcommons.org/v1/google-fonts.json) to
+confirm which entries passed the published build. Maintainers can generate new license
 record IDs with `python -m checks.catalog --new l`. Keep the original license
 identifier in `id` and the generated ID in `catalog_id`.
 

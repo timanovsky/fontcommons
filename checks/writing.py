@@ -140,6 +140,8 @@ def normalize(output: Path, results: dict) -> None:
             with Image.open(path) as pic:
                 alpha.paste(pic, ((width-w)//2, (height-h)//2))
             alpha.thumbnail((1500, 500), Image.Resampling.LANCZOS)
-            rgba = Image.new("RGBA", alpha.size, (28,27,25,0))
-            rgba.putalpha(alpha)
-            rgba.save(path)
+            # Every pixel uses the same ink. Store coverage in a 4-bit
+            # palette instead of repeating four color channels per pixel.
+            ink = alpha.point([round(v / 17) for v in range(256)])
+            ink.putpalette([28, 27, 25] * 16)
+            ink.save(path, bits=4, transparency=bytes(range(0, 256, 17)))

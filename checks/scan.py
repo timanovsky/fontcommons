@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import io
 import json
 import os
@@ -103,11 +104,12 @@ def inspect(data: bytes, entry: dict, preview: bool) -> dict[str, bytes]:
                         raise ValueError("OpenType validation failed: " + proc.stderr.decode(errors="replace")[:80])
         return parts
 
+
 def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
     from fontTools.ttLib import TTFont
     from fontTools.unicodedata import script, script_name
     from collections import Counter
-    from PIL import Image, ImageDraw, ImageFont, features
+    from PIL import Image, ImageFont, features
 
     font = TTFont(io.BytesIO(raw), lazy=False)
     chars = sorted(c for c, g in (font.getBestCmap() or {}).items() if font.getGlyphID(g))
@@ -127,6 +129,40 @@ def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
         raise RuntimeError("Pillow needs libraqm for shaped specimens")
     face = ImageFont.truetype(io.BytesIO(raw), 220)
     word = family["specimen"]
+    # COLRv1 emoji may contain paints without a monochrome outline.
+    # Ask HarfBuzz to render the color layers rather than showing a blank box.
+    left, top, right, bottom = face.getbbox(word)
+    if right-left >= 12000 or bottom-top >= 1000:
+        raise ValueError("Oversized specimen")
+    if "COLR" in font and font["COLR"].version == 1 and not face.getmask(word).getbbox():
+        with tempfile.NamedTemporaryFile() as source:
+            source.write(raw)
+            source.flush()
+            rendered = subprocess.run(
+                ["hb-view", "-O", "png", "--font-size=220", "--background=00000000",
+                 "--foreground=1c1b19", source.name, "--", word],
+                capture_output=True, timeout=15, check=True)
+        with Image.open(io.BytesIO(rendered.stdout)) as pic:
+            if not (0 < pic.width < 12000 and 0 < pic.height < 1000):
+                raise ValueError("Invalid color specimen size")
+            ink = pic.convert("RGBA")
+            if not ink.getbbox():
+                raise ValueError("Blank color specimen")
+            ink = ink.crop(ink.getbbox())
+            ink.thumbnail((1020,245), Image.Resampling.LANCZOS)
+            ink.save(image)
+    else:
+        monochrome(image, face, word)
+    return dict(ranges=ranges, **specimens(raw, chars, counts, image, rules), scripts=scripts, characters=len(chars), axes=axes,
+                font_hash=digest(raw), version=names.getDebugName(5),
+                style=names.getDebugName(17) or names.getDebugName(2) or "Regular",
+                embedded_name=names.getDebugName(1), fsType=font["OS/2"].fsType,
+                copyright=names.getDebugName(0) or "", size=len(raw))
+
+
+def monochrome(image: Path, face, word: str) -> None:
+    from PIL import Image, ImageDraw
+
     left, top, right, bottom = face.getbbox(word)
     if not (0 < right-left < 12000 and 0 < bottom-top < 1000):
         raise ValueError("Invalid sample dimensions")
@@ -138,12 +174,25 @@ def examine(raw: bytes, family: dict, image: Path, rules: dict) -> dict:
     pic.thumbnail((1020,245), Image.Resampling.LANCZOS)
     ink = Image.new("RGBA",pic.size,(28,27,25,0))
     ink.putalpha(pic)
-    ink.save(image, optimize=True)
-    return dict(ranges=ranges, **specimens(raw, chars, counts, image, rules), scripts=scripts, characters=len(chars), axes=axes,
-                font_hash=digest(raw), version=names.getDebugName(5),
-                style=names.getDebugName(17) or names.getDebugName(2) or "Regular",
-                embedded_name=names.getDebugName(1), fsType=font["OS/2"].fsType,
-                copyright=names.getDebugName(0) or "", size=len(raw))
+    ink.save(image)
+
+
+def scan_one(job: tuple) -> tuple[str, dict, str]:
+    key, entry, families, outcome, rules, preview = job
+    workspace = ROOT / ".work"
+    try:
+        if not preview and "checked" not in outcome:
+            raise ValueError(outcome.get("error", "Missing check"))
+        raw = (workspace / "input" / entry["sha256"]).read_bytes()
+        parts = inspect(raw, entry, preview)
+        batch = {}
+        for slug, meta in families.items():
+            face = parts[meta.get("member", "face."+entry["format"])]
+            image = workspace / "results" / (slug+".png")
+            batch[slug] = examine(face, meta, image, rules) | outcome
+        return key, batch, ""
+    except Exception as exc:
+        return key, {}, f"{type(exc).__name__}: {str(exc)[:110]}"
 
 
 def scan(preview: bool) -> None:
@@ -158,25 +207,24 @@ def scan(preview: bool) -> None:
     results, errors = {}, {}
     engine = "Preview only" if preview else scanner_version()
     hb = subprocess.check_output(["hb-shape", "--version"], text=True, timeout=5).splitlines()[0]
+    grouped = {k: {} for k in downloads}
+    for slug, meta in families.items():
+        grouped[meta["download"]][slug] = meta
+    jobs = []
     for key, entry in downloads.items():
         if blocked(key, entry, denied):
             errors[key] = "Blocked"
             continue
-        try:
-            outcome = checks.get(key, {})
-            if not preview and "checked" not in outcome:
-                raise ValueError(outcome.get("error", "Missing check"))
-            raw = (folder / entry["sha256"]).read_bytes()
-            parts = inspect(raw, entry, preview)
-            batch = {}
-            for slug, meta in families.items():
-                if meta["download"] == key:
-                    face = parts[meta.get("member","face."+entry["format"])]
-                    batch[slug] = examine(face, meta, output / (slug+".png"), rules) | outcome
-            results.update(batch)
-        except Exception as exc:
-            errors[key] = f"{type(exc).__name__}: {str(exc)[:110]}"
-            print(key, ascii(errors[key]), flush=True)
+        jobs.append((key, entry, grouped[key], checks.get(key, {}), rules, preview))
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        for i, (key, batch, error) in enumerate(pool.map(scan_one, jobs), 1):
+            if error:
+                errors[key] = error
+                print(key, ascii(error), flush=True)
+            else:
+                results.update(batch)
+            if i % 100 == 0:
+                print(i, "packages inspected", flush=True)
     normalize(output, results)
     print(len(results), "families,", len(errors), "excluded downloads")
     report = dict(preview=preview, engine=engine, shaping=hb, at=int(time.time()), commit=os.getenv("GITHUB_SHA","local"),

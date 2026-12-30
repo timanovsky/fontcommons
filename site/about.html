@@ -2,6 +2,15 @@
 {% block content %}
 <section class="prose"><h1>About FontCommons</h1>
 <p>A community directory of free fonts. We link to the publisher’s download and the evidence for the license on a specific file. A listing may cover just one style of a larger family.</p>
+{% if not meta.preview %}
+<h2 id="google-fonts">Google Fonts coverage</h2>
+{% set held = google.families|selectattr("status","equalto","withheld")|list %}
+<p>{{google.families|length - held|length}} of {{google.families|length}} families in the {{google.as_of}} Google Fonts directory have a verified download here. We select one face per family. Google may add or change families between imports. <a class="out" href="../v1/google-fonts.json">Coverage data · JSON</a></p>
+{% if held %}<details><summary>Withheld from downloads · {{held|length}}</summary>
+<p>These entries need another file or further checks. A failed check alone does not establish that a font is unsafe.</p>
+<ul>{% for item in held %}<li><bdi>{{item.name}}</bdi> · {{item.reason}}</li>{% endfor %}</ul>
+</details>{% endif %}
+{% endif %}
 <h2>What belongs here?</h2>
 <p>Public, no-cost HTTPS downloads with identifiable origins and readable terms. No logins, checkout, invitations or file mirrors. Open licenses are the default collection. Any free fonts with usage restrictions appear separately.</p>
 <h2>How the checks work</h2><p>Before publication we fetch the file and notice, check the pinned SHA-256, inspect archives, run ClamAV, validate font structure and draw a fixed specimen. No font software is served here. The original files remain on external servers. Checks cannot guarantee future downloads are safe.</p>

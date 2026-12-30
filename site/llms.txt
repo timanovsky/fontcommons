@@ -7,6 +7,7 @@ Snapshot generated {{meta.generated|stamp}}. Expires {{meta.expires|stamp}}. Use
 ## Find fonts
 
 - [Compact directory]({{base}}v1/index.json) lists all current families. Filter families by name, aliases, category, script_samples or language_samples. Require open=true for open licenses.
+- [Google Fonts coverage]({{base}}v1/google-fonts.json) tracks all families in the imported directory. Only verified IDs appear in the live catalog. Withheld entries do not provide downloads.
 - [Directory schema]({{base}}v1/schemas/index.json) describes the fields. Resolve metadata and specimen image paths relative to {{base}}v1/.
 - [Scripts]({{base}}v1/scripts.json) uses ISO 15924 codes. For a script, fetch v1/scripts/{lowercase-code}.json and check script.families[].samples.standard.image.
 - [Language samples]({{base}}v1/languages.json) uses profile keys. Fetch v1/languages/{key}.json and check language.families[].level and sample.image. A null image means the complete sample did not pass. A successful sample does not imply full language coverage.

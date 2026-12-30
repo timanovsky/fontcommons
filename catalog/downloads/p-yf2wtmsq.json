@@ -1,8 +1,8 @@
 {
-  "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/PT_Serif-Web-Regular.ttf",
-  "sha256": "a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a",
-  "bytes": 359048,
+  "url": "https://fonts.gstatic.com/s/ptserif/v19/EJRVQgYoZZY2vCFuvDFRxL6ddjb-.ttf",
+  "sha256": "13d9f82f41fcd7d2813dc0a44a9639dec0c1e9a922ab96c7de8dec467c3dec55",
+  "bytes": 215516,
   "format": "ttf",
-  "notice": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ptserif/OFL.txt",
-  "notice_sha256": "ddf311c28ddf5a5ad9747649837346b67bed9d356789c3072bb27dbce49e514d"
+  "notice": "https://fonts.google.com/download/list?family=PT+Serif",
+  "notice_sha256": "2c5fcf31972dc5114900e03cf5f53bc57aa3278db78768109385d1d2cc52e3af"
 }

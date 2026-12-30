@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from checks.writing import named_images
+from checks.catalog import ROOT, read
 
 
 def indexes(records: list[dict], rules: dict) -> dict:
@@ -31,6 +32,18 @@ def indexes(records: list[dict], rules: dict) -> dict:
     return result
 
 
+def google_coverage(records: list[dict]) -> dict:
+    """Track a complete upstream snapshot separately from live download eligibility."""
+    inventory = read(ROOT / "catalog/google.json")
+    live = {r["id"]: r["family"]["name"] for r in records}
+    rows = []
+    for item in inventory["families"]:
+        active = live.get(item["id"]) == item["name"]
+        rows.append(dict(id=item["id"], name=item["name"], status="verified" if active else "withheld",
+                         reason=None if active else item.get("reason", "No current verification")))
+    return dict(as_of=inventory["as_of"], families=rows)
+
+
 def documents(records: list[dict], rules: dict, snapshot: dict) -> dict:
     # Compact discovery for clients that do not need full Unicode ranges or samples.
     docs = {"index": snapshot | {"families": [
@@ -42,6 +55,7 @@ def documents(records: list[dict], rules: dict, snapshot: dict) -> dict:
              language_samples=sorted(k for k,v in r["info"]["orthographies"].items() if v["sample"]["image"]))
         for r in sorted(records, key=lambda row:row["family"]["name"].casefold())
     ]}}
+    docs["google-fonts"] = snapshot | google_coverage(records)
     for record in records:
         docs[record["id"]] = snapshot | {"record":record}
     for collection, public in (("catalog", True), ("restricted", False)):

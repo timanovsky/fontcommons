@@ -1,0 +1,15 @@
+{
+  "face_id": "a-dj1e2n9j",
+  "name": "Public Sans",
+  "designer": "USWDS, Dan Williams, Pablo Impallari, Rodrigo Fuenzalida",
+  "specimen": "Public Sans",
+  "category": "Sans Serif",
+  "publisher": "Google Fonts",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/publicsans",
+  "license": "OFL-1.1",
+  "download": "p-64070qhn",
+  "aliases": [
+    "Public Sans Thin"
+  ],
+  "credit": "Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)"
+}

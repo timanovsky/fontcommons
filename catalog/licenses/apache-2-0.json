@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-65mv1xfd",
+  "name": "Apache License 2.0",
+  "short": "Apache 2.0",
+  "terms": "https://www.apache.org/licenses/LICENSE-2.0",
+  "open": true,
+  "summary": "Commercial and private use permitted. Distribution of the font requires the license, applicable notices and disclosure of changes.",
+  "reference": "Sections 2–4 and 6",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Personal design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Commercial design work is permitted. Check separate conditions if distributing the font."
+    ],
+    "Server": [
+      "Allowed",
+      "Private server rendering is permitted. Sending font files to clients is a separate use."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Finished print and raster images are permitted."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Ordinary graphic artwork is permitted. A reusable font requires separate review."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "If the document distributes a copy of the font, comply with Apache 2.0 section 4. Include the license and applicable attribution and mark changes such as subsetting."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Give recipients the Apache 2.0 license. Mark changed files, retain applicable source notices and reproduce required NOTICE attributions for derivative works. Trademark rights are separate."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Give recipients the Apache 2.0 license. Mark changed files, retain applicable source notices and reproduce required NOTICE attributions for derivative works. Trademark rights are separate."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Give recipients the Apache 2.0 license. Mark changed files, retain applicable source notices and reproduce required NOTICE attributions for derivative works. Trademark rights are separate."
+    ],
+    "Modification": [
+      "Conditional",
+      "Modification is permitted. When sharing changes, mark changed files prominently. Give recipients the Apache 2.0 license. Mark changed files, retain applicable source notices and reproduce required NOTICE attributions for derivative works. Trademark rights are separate."
+    ]
+  },
+  "id": "Apache-2.0",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

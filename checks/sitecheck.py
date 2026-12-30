@@ -98,7 +98,7 @@ def validate(folder: Path, revision_folder: Path = ROOT/"catalog/revisions") -> 
                 target = (path.parent / parts.path).resolve() if parts.path else path
                 if parts.scheme or parts.netloc or not target.is_relative_to(folder) or not target.is_file():
                     raise ValueError(f"Invalid link {path}: {url}")
-    if total > 500_000_000:
+    if total > 850_000_000:
         raise ValueError("Site over budget")
     if not preview:
         if (folder/"robots.txt").read_text() != f"Sitemap: {base}sitemap.txt\n":

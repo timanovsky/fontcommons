@@ -33,6 +33,34 @@ Dispatch a fresh run for a new snapshot. Pages, scheduled verification
 and the separate health check remain off until `PAGES_ENABLED=true`.
 Repository visibility controls the contribution links independently.
 
+## Google Fonts coverage
+
+The [inventory](catalog/google.json) records all 1,961 family names from
+[Google's directory](https://fonts.google.com/metadata/fonts) on 2026-12-30.
+Each maps to one permanent family ID and one selected face. It is a dated
+snapshot. Daily verification rechecks existing entries. It does not import
+new releases. Compare the upstream names with this file when refreshing
+the directory. Preserve IDs and review changes before updating its date.
+
+Fetch [the coverage report](https://fontcommons.org/v1/google-fonts.json)
+to reconcile the inventory with a published build. A withheld ID has no
+approved download in that build. Only use the current unexpired family
+record for download URLs. The public JSON and the About page include the
+same status counts.
+
+Most files come from the [pinned Google Fonts tree](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317).
+The [source policy](catalog/sources.json) also binds individually reviewed
+Google releases to their exact gstatic URLs. For these, the notice is Google's
+download manifest containing the license text and the file reference. The
+verifier pins the whole manifest and checks the reference on every run.
+Kumar One and Kumar One Outline use the [foundry's original OTFs](https://github.com/itfoundry/kumar/tree/3192a79a79202eb715d83fd044e9234a6d0dde66/products).
+Google directory membership is independent of download publisher.
+
+Verification limits concurrency to eight downloads and two isolated scan
+workers. The published site has an 850 MB ceiling. Script comparison PNGs
+use a 16-level transparency palette. Local search and filtering cover every
+published family even when the grid shows the first 60 results.
+
 ## Contents
 
 - [Families](catalog/families) reference pinned [files or archives](catalog/downloads)

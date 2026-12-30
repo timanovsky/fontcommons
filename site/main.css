@@ -57,6 +57,7 @@ input:not([type=checkbox]) {width:100%}
 .sort {margin-left:auto}
 .sort select {display:block;height:auto;padding:4px 23px 4px 0;background:transparent;border:0;border-radius:0;font-size:14px}
 .sort:after {right:4px}
+.more-results {margin: 32px auto 0;display:block}
 .grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
 .card {border-radius:14px;position:relative;min-width:0;background:white;border:1px solid #00000012;transition:box-shadow .18s}
 .card:hover {box-shadow:0 4px 16px #25231e12}

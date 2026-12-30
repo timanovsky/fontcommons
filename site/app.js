@@ -47,7 +47,7 @@ document.addEventListener('click',event => {
 setInterval(checkAge,60000);
 
 function missing(text, element) {
-  const ranges = JSON.parse(element.dataset.ranges);
+  const ranges = element.ranges ||= JSON.parse(element.dataset.ranges);
   return Array.from(new Set(text)).map(c => c.codePointAt(0))
     .filter(n => !ranges.some(([first,last]) => first <= n && n <= last));
 }
@@ -76,7 +76,10 @@ const states = all('[data-state]');
 const rules = use && JSON.parse($('#assessment').dataset.licenses);
 let assessment = 'All';
 const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
-function refresh() {
+const pageSize = 60;
+let visibleLimit = pageSize;
+function refresh(extend = false) {
+  if (extend !== true) visibleLimit = pageSize;
   const terms = normalize($('#query').value.trim()).split(/\s+/);
   const selected = location.hash === '#saved';
   const chars = $('#chars').value;
@@ -92,20 +95,32 @@ function refresh() {
     link.textContent = 'Compare '+script.value+' samples →';
     link.href = 'scripts/'+script.selectedOptions[0].dataset.path+'/index.html';
   }
+  const sort = $('#sort').value;
+  const comparators = {
+    featured:(a,b) => a.dataset.rank-b.dataset.rank,
+    name:(a,b) => a.dataset.name.localeCompare(b.dataset.name),
+    size:(a,b) => a.dataset.size-b.dataset.size,
+    coverage:(a,b) => b.dataset.chars-a.dataset.chars
+  };
+  if ($('.grid').dataset.sort !== sort) {
+    cards.sort(comparators[sort]).forEach(card => $('.grid').append(card));
+    $('.grid').dataset.sort = sort;
+  }
   let count = 0;
   cards.forEach(card => {
     const d = card.dataset;
-    const haystack = normalize([card.querySelector('.info').textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
+    const haystack = card.searchText ||= normalize([card.querySelector('.info').textContent,d.keywords,d.key,d.script,d.language,d.publisher].join(' '));
     const match = (!selected || saved.has(d.key)) &&
       terms.every(t => haystack.includes(t)) &&
       fields.every(s => !s.value || d[s.dataset.field].split('|').includes(s.value)) &&
       (!$('#variable').checked || Number(d.variable)) && (!chars || !missing(chars,card).length);
     const img = card.querySelector('.sample img');
-    const versions = JSON.parse(img.dataset.variants);
+    const versions = variant && match ? (img.variants ||= JSON.parse(img.dataset.variants)) : {};
     const sample = versions[variant];
-    card.hidden = !match || Boolean(variant && !sample?.image) ||
-      Boolean(script.value && !versions[script.value]?.image);
-    if (card.hidden) return;
+    if (!match || (variant && !sample) || (script.value && !versions[script.value])) {
+      card.hidden = true;
+      return;
+    }
     totals.All++;
     const detail = card.querySelector('.use-detail');
     detail.hidden = !use.value;
@@ -120,11 +135,12 @@ function refresh() {
       detail.firstElementChild.className = 'state '+state;
       detail.lastElementChild.textContent = reason;
     }
+    card.hidden = ++count > visibleLimit;
+    if (card.hidden) return;
     img.dataset.original ||= img.alt;
-    const src = variant ? 'v1/'+sample.image : 'assets/'+d.key+'.png';
+    const src = variant ? 'v1/specimens/'+d.key+'/'+sample[0] : 'assets/'+d.key+'.png';
     if (img.getAttribute('src') !== src) img.setAttribute('src',src);
-    img.alt = variant ? sample.text : img.dataset.original;
-    count++;
+    img.alt = variant ? sample[1] : img.dataset.original;
   });
   states.forEach(button => {
     const state = button.dataset.state;
@@ -132,23 +148,19 @@ function refresh() {
     button.setAttribute('aria-pressed',String(assessment === state));
     button.hidden = state === 'Prohibited' && !totals[state] && assessment !== state;
   });
-  const sort = $('#sort').value;
-  const comparators = {
-    featured:(a,b) => a.dataset.rank-b.dataset.rank,
-    name:(a,b) => a.dataset.name.localeCompare(b.dataset.name),
-    size:(a,b) => a.dataset.size-b.dataset.size,
-    coverage:(a,b) => b.dataset.chars-a.dataset.chars
-  };
-  if ($('.grid').dataset.sort !== sort) {
-    cards.sort(comparators[sort]).forEach(card => $('.grid').append(card));
-    $('.grid').dataset.sort = sort;
-  }
+  const more = $('#more-results');
+  more.hidden = count <= visibleLimit;
+  if (!more.hidden) more.textContent = 'Show more fonts (' + (count-visibleLimit) + ' remaining)';
   $('#count').textContent = count + (selected?' saved':'') + (count===1?' font family':' font families');
   $('#empty').hidden = count !== 0;
   $('#reset').hidden = !selected && !use.value && !chars && !$('#query').value && !$('#variable').checked &&
       fields.every(s => s.selectedIndex === 0);
 }
 if ($('#query')) {
+  $('#more-results').onclick = () => {
+    visibleLimit += pageSize;
+    refresh(true);
+  };
   const params = new URLSearchParams(location.search);
   const preset = params.get('license');
   if (params.get('collection') === 'restricted') $('[data-field=collection]').value = 'restricted';
@@ -186,7 +198,7 @@ if ($('#query')) {
   };
   window.addEventListener('hashchange',refresh);
   // Browsers may restore form controls after pageshow, without input events.
-  window.addEventListener('pageshow', () => setTimeout(refresh, 0));
+  window.addEventListener('pageshow', () => setTimeout(() => refresh(true), 0));
   refresh();
 }
 if ($('#probe')) $('#probe').oninput = event => {

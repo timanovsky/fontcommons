@@ -21,7 +21,7 @@
 <div class="tools interactive">
 <label class="field"><select aria-label="Category" data-refine="category"><option value="">Category</option>{% for value in groups.Category %}<option>{{value}}</option>{% endfor %}</select></label>
 <label class="field"><select aria-label="License" data-refine="license"><option value="">License</option>{% for value in groups.License %}<option>{{value}}</option>{% endfor %}</select></label>
-<label class="check"><input id="include-partial" type="checkbox"> Include partial matches</label>
+<label class="check"><input id="include-partial" type="checkbox"{% if script and (not group[mode] or (mode=="standard" and not group.verified)) %} checked{% endif %}> Include partial matches</label>
 {% if group.families|rejectattr("open")|list %}<label class="check"><input id="include-restricted" type="checkbox"> Include restricted</label>{% endif %}
 <span id="matches" aria-live="polite"></span></div>
 <div class="grid comparison{% if not script and group.text|length > 20 %} wide{% endif %}">

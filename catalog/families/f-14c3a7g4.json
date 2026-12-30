@@ -1,0 +1,15 @@
+{
+  "face_id": "a-bjmc8x0z",
+  "name": "Noto Sans Hebrew",
+  "designer": "Google",
+  "specimen": "עברית",
+  "category": "Sans Serif",
+  "publisher": "Google Fonts",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanshebrew",
+  "license": "OFL-1.1",
+  "download": "p-jbmwj966",
+  "aliases": [
+    "Noto Sans Hebrew Thin"
+  ],
+  "credit": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/hebrew)"
+}

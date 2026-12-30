@@ -1,0 +1,54 @@
+{
+  "catalog_id": "l-671z1mv0",
+  "name": "SIL Open Font License 1.0",
+  "short": "OFL 1.0",
+  "terms": "https://spdx.org/licenses/OFL-1.0.html",
+  "open": true,
+  "summary": "Use the version 1.0 notice with this specific file. Keep copyright and license information with font copies and check reserved names when modifying the font.",
+  "reference": "Version 1.0, permission and conditions 1–5",
+  "uses": {
+    "Personal": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "Commercial": [
+      "Allowed",
+      "Commercial design work with finished artwork. Check separate conditions for distributing font software."
+    ],
+    "Server": [
+      "Allowed",
+      "Private server rendering with the original font. Sending a font to a browser or customer is a separate use."
+    ],
+    "Print & raster": [
+      "Allowed",
+      "Use in design work is permitted."
+    ],
+    "PDF embedding": [
+      "Conditional",
+      "Embedding is permitted. Preserve the copyright and license with the font and check reserved names if the embedded font is modified. Review the version 1.0 conditions."
+    ],
+    "Outlines": [
+      "Allowed",
+      "Ordinary graphic artwork is permitted. A reusable font is a separate case."
+    ],
+    "Web hosting": [
+      "Conditional",
+      "Keep version 1.0 with copyright and license notices. Do not sell the font by itself. For modified versions, remove reserved names unless authorized and observe the restrictions on promotion."
+    ],
+    "Bundling": [
+      "Conditional",
+      "Keep version 1.0 with copyright and license notices. Do not sell the font by itself. For modified versions, remove reserved names unless authorized and observe the restrictions on promotion."
+    ],
+    "Redistribution": [
+      "Conditional",
+      "Keep version 1.0 with copyright and license notices. Do not sell the font by itself. For modified versions, remove reserved names unless authorized and observe the restrictions on promotion."
+    ],
+    "Modification": [
+      "Conditional",
+      "Keep version 1.0 with copyright and license notices. Do not sell the font by itself. For modified versions, remove reserved names unless authorized and observe the restrictions on promotion."
+    ]
+  },
+  "id": "OFL-1.0",
+  "assessment": "editorial",
+  "reviewed_on": "2026-12-30"
+}

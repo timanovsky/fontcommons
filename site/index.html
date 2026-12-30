@@ -37,19 +37,21 @@
 <label class="sort interactive"><select id="sort" aria-label="Sort fonts"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="size">Smallest file</option><option value="coverage">Most characters</option></select></label>
 </div>
 <div id="empty" hidden><h2>No matching fonts</h2><p>Try a different search or clear the filters.</p></div>
-<div class="grid">
+<div class="grid" data-sort="featured">
 {% for r in fonts %}
 {% set f = r.family %}
 <article class="card" data-name="{{f.name}}" data-key="{{r.id}}" data-rank="{{loop.index}}" data-size="{{r.file.bytes}}" data-chars="{{r.info.characters}}" data-variable="{{r.info.axes|length}}" data-collection="{{'open' if r.terms.open else 'restricted'}}" data-category="{{f.category}}" data-language="{{r.info.languages|join('|')}}" data-script="{{r.info.scripts|join('|')}}" data-license="{{r.terms.short}}" data-format="{{r.file.format|upper}}" data-publisher="{{f.publisher}}" data-terms="{{r.terms.id}}" data-keywords="{{r.info.font_hash}} {{f.face_id}} {{f.download}} {{r.id}}@{{r.revision}} {{f.designer}} {{f.aliases|default([])|join(' ')}} {{f.specimen}}" data-ranges="{{r.info.ranges|tojson}}">
 <a href="{{r.id}}/index.html">
 {% set variants = {} %}
-{% for code,item in r.info.writing.items() %}{% set _=variants.update({views.scripts[code].name:item.samples.standard}) %}{% endfor %}
-{% for key,item in r.info.orthographies.items() %}{% set _=variants.update({'lang-'+rules.languages[key].name:item.sample}) %}{% endfor %}
+{% for code,item in r.info.writing.items() %}{% set s=item.samples.standard if item.samples.standard.image else item.samples.partial %}{% if s.image %}{% set _=variants.update({views.scripts[code].name:[s.image.split('/')[-1],s.text]}) %}{% endif %}{% endfor %}
+{% for key,item in r.info.orthographies.items() %}{% if item.sample.image %}{% set _=variants.update({'lang-'+rules.languages[key].name:[item.sample.image.split('/')[-1],item.sample.text]}) %}{% endif %}{% endfor %}
 <div class="sample tint{{(loop.index0%9)}}"><img data-variants='{{variants|tojson}}' src="assets/{{r.id}}.png" alt="Specimen reading {{f.specimen}}" {% if loop.index>6 %}loading="lazy"{% endif %}></div>
 <div class="info"><div><h3><bdi>{{f.name}}</bdi></h3><p>{{f.category}}<span>·</span>{{'Variable' if r.info.axes else r.info.style}}</p></div><span class="tag">{{r.terms.short}}{% if not r.terms.open %} · Restricted{% endif %}</span></div>
 </a><a class="use-detail" hidden href="{{r.id}}/index.html#license"><span></span> <span class="reason"></span></a>{{ save(r) }}
 </article>
 {% endfor %}
 </div>
+<button class="btn dark more-results interactive" id="more-results" hidden>Show more fonts</button>
+{% if not meta.preview %}<p class="data-link"><a class="out" href="about/index.html#google-fonts">Google Fonts coverage and withheld families</a></p>{% endif %}
 {% if not fonts %}<p>No downloads passed the latest checks. Please check back later.</p>{% endif %}
 {% endblock %}
