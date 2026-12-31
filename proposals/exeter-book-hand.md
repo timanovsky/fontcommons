@@ -28,10 +28,29 @@ Searches of the catalog, source policies, Google inventory and revision
 records found no Exeter Book Hand, EBH or `rubywku` match. No open PRs or
 matching open issues were found on 2026-12-31.
 
+## License and hosting review
+
+The notice identifies the font software as OFL 1.1, a license already in the
+catalog. Its named Reserved Font Names matter for modified distributions; the
+OFL also requires its copyright and license notice to accompany redistributed
+copies and prohibits selling the font by itself. The upstream website and
+repository identify the same license. This is a preliminary assessment, not
+the independent second review required for a new license interpretation.
+
+GitHub [documents raw file URLs](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)
+and its [acceptable use policy](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies)
+prohibits excessive automated activity. These facts do not by themselves
+establish that the planned frequency of checks or all publisher terms are
+acceptable. Source-policy review is tracked in [issue #3](https://github.com/timanovsky/fontcommons/issues/3).
+
+The existing catalog passes `python -m checks.catalog` and
+`python -m checks.audit`; neither result verifies the proposed files. The
+required disposable verification cannot run on the research machine because
+Docker is not installed. No alternative scan or preview is substituted.
+
 ## Outstanding before submission
 
-- Open the issue required by CONTRIBUTING.md for a new upstream repository;
-  independently review the publisher, direct-link and automated-check
+- Independently review the publisher, direct-link and automated-check
   permissions, source policy and license interpretation. OFL permission alone
   does not establish hosting or automated-check policy.
 - Decide how to represent the four designs and inspect their metadata and
