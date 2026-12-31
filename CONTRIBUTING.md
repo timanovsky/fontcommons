@@ -62,9 +62,8 @@ links and automated checks. Never upload binaries, archives or screenshots.
 The verifier accepts TTF, OTF and ZIP. Reviewed publisher URLs can also
 supply WOFF icon fonts or 7z and tar.gz archives. Archive processing uses the
 verification container with python3-libarchive-c. List every member hash,
-including documentation. For collections, additional web formats, new
-upstream repositories, new source revisions and new terms, open an issue first. Maintainers review source and license policy
-changes independently. Google Fonts paths are checked against the upstream
+including documentation. Maintainers review source and license policy changes
+independently. Google Fonts paths are checked against the upstream
 directory in the family source URL. For reviewed Google download manifests,
 the family, license and gstatic URL must also match the source policy.
 Reserve IDs in the dated Google inventory when refreshing that directory.

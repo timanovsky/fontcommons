@@ -1,0 +1,15 @@
+{
+  "face_id": "a-7ddv1pm3",
+  "name": "EBH Initials",
+  "designer": "Ruby Wai-Ying Ku",
+  "specimen": "EXETER",
+  "category": "Handwriting",
+  "publisher": "The Digital Exeter-Book Hand",
+  "source": "https://github.com/rubywku/exeterbookhand/tree/d6de2446e32708fd3b1160c77d6fd551f117488b",
+  "license": "OFL-1.1",
+  "download": "p-k32kwqar",
+  "aliases": [
+    "Exeter Book Hand Initials"
+  ],
+  "credit": "Copyright (c) 2022, The Digital Exeter-Book Hand."
+}
