@@ -588,5 +588,18 @@
       "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip": "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a"
     },
     "notice_sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+  },
+  "The Digital Exeter-Book Hand": {
+    "project": "https://github.com/rubywku/exeterbookhand/tree/d6de2446e32708fd3b1160c77d6fd551f117488b",
+    "prefix": "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/fonts/otf/",
+    "license": "OFL-1.1",
+    "notice": "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/OFL.md",
+    "files": {
+      "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/fonts/otf/EBH%20Facsimile.otf": "8959ff2496b85b1349ab16cb3a8a193d7a3b5f93d3004b0fcbf51f39b988632b",
+      "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/fonts/otf/EBH%20Alternates.otf": "f76677eed33eb46ada0310278eed3673b7d89ac2f4dea034e152eaaa27ca9d73",
+      "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/fonts/otf/EBH%20Initials.otf": "e773e1164de709547388ac75d8cf2386082421934c8926bc292884f5d7756f54",
+      "https://raw.githubusercontent.com/rubywku/exeterbookhand/d6de2446e32708fd3b1160c77d6fd551f117488b/fonts/otf/EBH%20Runes.otf": "5f4214a06fa591a103aaae9a5f92d7f819e0526172db1bd522ccc0f53a08dd4a"
+    },
+    "notice_sha256": "c6fd90e9873a2477fd22f58c93be754359a53493c5d2caace794bb98085a9104"
   }
 }
