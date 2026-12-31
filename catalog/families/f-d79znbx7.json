@@ -1,0 +1,15 @@
+{
+  "face_id": "a-synqrqs9",
+  "name": "EBH Facsimile",
+  "designer": "Ruby Wai-Ying Ku",
+  "specimen": "wæter",
+  "category": "Handwriting",
+  "publisher": "The Digital Exeter-Book Hand",
+  "source": "https://github.com/rubywku/exeterbookhand/tree/d6de2446e32708fd3b1160c77d6fd551f117488b",
+  "license": "OFL-1.1",
+  "download": "p-pwwfjdxr",
+  "aliases": [
+    "Exeter Book Hand Facsimile"
+  ],
+  "credit": "Copyright (c) 2022, The Digital Exeter-Book Hand."
+}

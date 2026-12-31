@@ -1,0 +1,15 @@
+{
+  "face_id": "a-g9bm5jgf",
+  "name": "EBH Runes",
+  "designer": "Ruby Wai-Ying Ku",
+  "specimen": "ᚠᚢᚦᚩᚱᚳ",
+  "category": "Handwriting",
+  "publisher": "The Digital Exeter-Book Hand",
+  "source": "https://github.com/rubywku/exeterbookhand/tree/d6de2446e32708fd3b1160c77d6fd551f117488b",
+  "license": "OFL-1.1",
+  "download": "p-q75b8gx5",
+  "aliases": [
+    "Exeter Book Hand Runes"
+  ],
+  "credit": "Copyright (c) 2022, The Digital Exeter-Book Hand."
+}
