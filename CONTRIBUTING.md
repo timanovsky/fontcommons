@@ -18,8 +18,10 @@ and wait for the required checks. GitHub uses squash merges.
 | `test` and `browser` | Run the proposed regression and Chromium tests, with a skip for documentation-only changes. |
 | `Reviewed catalog` | Automatic when the catalog tree matches main. Otherwise the owner dispatches the review for the exact head commit. |
 
-GitHub requests an advisory Copilot review on eligible pull requests when
-they are ready for review. The owner can push directly. Force pushes and
+GitHub requests an advisory Copilot review when an eligible pull request
+is ready for review and again on each subsequent push. See the
+[review instructions](.github/copilot-instructions.md).
+The owner can push directly. Force pushes and
 deletion of `main` are blocked for everyone.
 
 For code or documentation changes, describe the behavior, include relevant
